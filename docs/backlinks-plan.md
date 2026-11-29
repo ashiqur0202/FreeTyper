@@ -62,6 +62,10 @@ Stay in the thread to answer. Don't cross-post the same text to several subs on 
 
 - 2026-11-29: **AlternativeTo listing SUBMITTED by Ashiqur** (user MD-ASHIQUR-RAHMAN; name FreeTyper; tags typing-tutor, touch-typing; Free; Proprietary; Online; features: no registration, dark mode; icon from /icon-512.png; reviewer note that it is a full course, not only a test; no screenshot). Free queue, no date given. Check its status in a week; add a screenshot once listed.
 
+- 2026-11-29: **SaaSHub SUBMITTED by Ashiqur himself** (their submit page asks AI agents to let the human submit, so Claude only gave the text; competitors keybr, Monkeytype, TypingClub, Typing.com; verify via contact@freetyper.com). Goes through their approval queue.
+
+- 2026-11-29: **Indie Hackers product page PUBLISHED**: https://www.indiehackers.com/product/freetyper (filled by Claude, published on Ashiqur's "publish"; business model Free, started Jun 2026, no revenue, no Stripe, no location, no logo; main image is the old "Free Typing Speed Test" share image: swap for a lessons screenshot later).
+
 ## Accounts Ashiqur must create (Claude cannot)
 - [x] Hacker News: **AshiqurRahman**, created 2026-11-29
 - [x] Product Hunt: logged in 2026-11-29, "Submit a product" page opens
