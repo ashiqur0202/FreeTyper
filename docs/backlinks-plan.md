@@ -18,6 +18,32 @@ Made 2026-11-29. Research by a Haiku agent, then checked by Claude against each 
 
 **Order:** Show HN first (one shot; pick a weekday morning US time and be free for 2-3 hours to answer), then Product Hunt (after reading their Launch Guide), then AlternativeTo, then Reddit communities one at a time, at most one a week, only after reading the rules.
 
+## Launch guide: Show HN and Product Hunt (written 2026-11-29)
+
+Time zones in December: US Eastern = UTC-5, US Pacific = UTC-8, Bangladesh = UTC+6 (ET + 11 h, PT + 14 h).
+
+### Show HN (planned Tuesday 2026-12-01, about 19:00-21:00 Bangladesh time = 8-10 am ET)
+Before: blog update live (optional), check freetyper.com loads on phone and laptop, and keep 2-3 hours free.
+1. Logged in as AshiqurRahman, open https://news.ycombinator.com/submit.
+2. Title: "Show HN: FreeTyper – a free typing tutor that opens keys as you learn them" (HN titles max 80 characters).
+3. URL: https://freetyper.com. Text: leave EMPTY when a URL is given (HN shows the URL as the link).
+4. Submit (Claude fills, Ashiqur says yes). Right after, post the draft text below as your OWN first comment on the post (the maker's note).
+5. For 2-3 hours: answer every comment politely, in your own words (Claude drafts on request). Thank people for criticism; say what you will fix; never argue.
+Rules (HN's own pages): don't ask anyone to upvote or comment; don't post it twice; you must be around to discuss. If it gets little attention, HN allows reposting a Show HN that got no attention after some time; don't repost the same week.
+
+### Product Hunt (about a week after Show HN; Ashiqur's account is ready)
+Product Hunt's day starts at 12:01 am Pacific = 14:01 Bangladesh; launches are ranked over that 24-hour day.
+Prepare first (Ashiqur uploads; Claude cannot upload files):
+- Thumbnail: the FT logo, square (freetyper.com/icon-512.png).
+- Gallery: 3-5 screenshots of real pages: Smart lessons, Practice, speed test result popup, keyboard guide, progress page. Use the image size the form asks for.
+- Optional: a short screen recording (YouTube link).
+Steps:
+1. https://www.producthunt.com/posts/new → link https://freetyper.com → Get started.
+2. Name FreeTyper; tagline and description from the drafts below; topics: Education, Productivity, Developer Tools (pick what the form offers).
+3. Makers: add yourself. Pricing: Free.
+4. Schedule the launch date (or save as draft). Read their Launch Guide link on the page first.
+5. On launch day from 14:01 Bangladesh: post the maker's first comment, answer comments during the day, share the link on your own social accounts. Don't ask for upvotes in exchange for anything.
+
 ## Drafts (Ashiqur: edit into your own words before posting)
 
 ### 1. Show HN
