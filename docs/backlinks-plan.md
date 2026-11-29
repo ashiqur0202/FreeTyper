@@ -60,9 +60,11 @@ Stay in the thread to answer. Don't cross-post the same text to several subs on 
 - 2026-11-29: plan made. Nothing posted yet.
 - 2026-11-29 (Haiku agent, read-only in Chrome): **SaaSHub** page offers owners to "submit and verify your product" for free → add as step 4. **Indie Hackers** has an "ADD A PRODUCT" button with a free account → step 5. **GitHub awesome-touch-typing: closed, "not receiving contributions anymore"** → drop. **Hacker News: not logged in** (Ashiqur must create an account). **Product Hunt and AlternativeTo show a bot check to automated browsers** → Ashiqur opens and submits those himself (Claude must not pass bot checks).
 
+- 2026-11-29: **AlternativeTo listing SUBMITTED by Ashiqur** (user MD-ASHIQUR-RAHMAN; name FreeTyper; tags typing-tutor, touch-typing; Free; Proprietary; Online; features: no registration, dark mode; icon from /icon-512.png; reviewer note that it is a full course, not only a test; no screenshot). Free queue, no date given. Check its status in a week; add a screenshot once listed.
+
 ## Accounts Ashiqur must create (Claude cannot)
-- [ ] Hacker News (news.ycombinator.com, username + password)
-- [ ] Product Hunt (personal account; new accounts need posting access, so make it early)
-- [ ] AlternativeTo (verify email)
+- [x] Hacker News: **AshiqurRahman**, created 2026-11-29
+- [x] Product Hunt: logged in 2026-11-29, "Submit a product" page opens
+- [x] AlternativeTo: MD-ASHIQUR-RAHMAN, email confirmed 2026-11-29
 - [ ] SaaSHub
 - [ ] Indie Hackers
