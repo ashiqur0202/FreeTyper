@@ -98,6 +98,13 @@ Each item names the insight it answers (#) and the number that tells us if it wo
 
 ## Log (newest first)
 
+### 2026-11-29 — Country split for the ad network decision (GA4 Demographic details, 28 d = Nov 1 to Nov 28; read by Claude in the signed-in Chrome; views by country and sessions by country not read)
+- **Active users 2,942; engaged sessions 4,175.** US 987 users (33.6 %) / 1,529 engaged sessions; India 627 / 729; Canada 131 / 209; **Singapore 108 / 19 (engagement 16.5 %, looks like bots or data centres)**; UK 94 / 169; Myanmar 91 / 156; Philippines 89 / 132; UAE 77 / 79; Pakistan 60 / 89; Australia 58 / 86.
+- **Tier 1 (US, UK, Canada, Australia):** 1,270 users (43 %), 1,993 engaged sessions (48 % of engaged sessions). New Zealand not in the top 10.
+- **Page views:** 13,503 `page_view` events in 28 d (11-27 read).
+- **30-day window (Oct 30 to Nov 28, the window Journey and Raptive use; GA4 default is 28 d):** 3,061 users, 4,325 engaged sessions; US 1,032 users / 1,590 engaged sessions, Canada 134 / 217, UK 97 / 172 (Australia fell out of the top 10, under 63 users); **tier 1 at least 1,979 engaged sessions (about 46 %)**. Views about 14.7K (3,061 users x 4.81 views per user, Pages and screens report; total views column not read directly).
+- **What it means for ads (full analysis in `freetyper.md` §7):** Journey by Mediavine's bar (1,000 tier-1 sessions in 30 days) is met by engaged sessions alone; Raptive needs 25,000 page views with 50 % tier 1 (we have about half the views and 43 to 48 % tier 1); every other premium network needs 100K to 1M views. The Singapore and UAE traffic should be watched: networks reject or claw back for invalid traffic.
+
 ### 2026-11-27 — Friday check (GA4 28 d = Oct 30 to Nov 26, 7 d = Nov 20 to 26; GSC Oct 28 to Nov 24, Page indexing; Bing 12 Oct to 25 Nov, AI Performance and Site Explorer; all read by Claude in the signed-in Chrome; mobile share and events page 2 not read)
 - **GA4 property:** the account opens on BDTaxGuide by default; switched to `FreeTyper` (541715664) before reading. **Reporting time zone is Bangladesh (GMT+06:00)**, so GA4 days end at 18:00 UTC; the site's daily challenge uses the UTC day.
 - **GA4 28 d:** 2,834 users (2,716 new), 5,333 sessions (1.88 a user), 73,734 events, key events 15,411, average engagement 19m 45s, engagement rate 73.96 %. Against 11-20: users +22.7 %, sessions +27.7 % (windows differ by a week). **Gap to the 12-31 target: users 1.8x, sessions 4.7x, events 1.4x.** Browsers: Edge 66.7 %, Chrome 26.8 %, Safari 2.8 %, Firefox 2.1 %.

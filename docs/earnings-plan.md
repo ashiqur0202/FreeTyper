@@ -1,0 +1,82 @@
+# FreeTyper earnings plan (ad networks)
+
+Decided 2026-11-29 by Ashiqur after Claude's analysis. Update this file when a step is done or a number changes.
+
+## Goal
+**Ultimate target: Raptive.** Path: **Journey by Mediavine now → Raptive at 25K views a month with 50 % tier 1 → Playwire only if we pass 500K.** AdSense is a fallback only.
+
+## Why
+- **Ad refresh.** Visitors stay about 19 minutes, mostly on one page. Premium networks refresh an ad while it stays in view, so a long visit earns several impressions per box. AdSense allows no automatic refresh.
+- **Many buyers.** Premium networks run many competing buyers (Google included) plus direct deals; AdSense is Google's buyers only.
+- **US-heavy audience.** The US is about a third of users and 37 % of engaged sessions; Raptive's 50 % tier-1 rule fits.
+- **Reachable.** Raptive needs about 1.7x our views; Playwire 30x+, Freestar 70x.
+- Raptive and Playwire use the same pay model; neither publishes rates, so "similar pay" is not verified.
+
+## Our numbers (GA4, 30 days Oct 30 to Nov 28, 2026)
+- 3,061 users, 4,325 engaged sessions, about 14.7K page views (users x 4.81 views per user).
+- Tier 1 (US, UK, Canada, Australia): at least 1,979 engaged sessions, about 46 %.
+- India 21 % of users (low ad rates anywhere).
+- Watch: Singapore 111 users at 17.7 % engagement and UAE traffic look like bots. Invalid traffic can cost an account.
+
+## Network requirements (checked 2026-11-29 by web search; confirm on each sign-up page)
+| Network | Requirement | Us | Status |
+|---|---|---|---|
+| Journey by Mediavine | 1,000 tier-1 sessions in 30 days (since 2026-01-15), original and regularly updated content; non-WordPress by script; reportedly no Google MCM step | ~2,000 | **Apply now** |
+| Raptive | 25K views a month; 50 % tier 1 (US, UK, CA, NZ, AU) under 100K | 14.7K, ~46 % | **Target** |
+| Monumetric Propel | 10K views, $99 fee, at least 6 ads | met | Skip (6 ads breaks our ad rules) |
+| NitroPay | about 100K views, smaller sites case by case | — | Later |
+| Ezoic | 250K since 2026-02-19 (Incubator: 20 sites a month) | — | No |
+| Setupad | 100K visitors | — | No |
+| Playwire | 500K views (RAMP self-service 100K) | — | Only past 500K |
+| Publift | 500K views or $2,000 a month | — | No |
+| Freestar | 1M views and 6 months of data | — | No |
+| Publisher Collective (ex Snigel) | about $50 a day in ad revenue | — | No |
+| AdSense | no minimum; quality review | rejected twice ("Low value content") | Fallback |
+
+## AdSense vs premium
+| | AdSense | Journey | Raptive |
+|---|---|---|---|
+| Entry | quality review (failed twice) | 1,000 tier-1 sessions | 25K views, 50 % tier 1 |
+| Buyers | Google only | many, Google included | many plus direct deals |
+| Ad refresh | not allowed | yes | yes |
+| Layout control | full | shared | shared |
+| Exclusive | no | likely | yes |
+| Payout to Bangladesh | works (bank) | check | check |
+
+## Example earnings (ASSUMED rates, not verified; rebuild from Journey's first month)
+Earnings = views / 1,000 x RPM (paid to us per 1,000 views). Assumed RPM: AdSense $1-3, Journey $5-12, NitroPay $6-15, Raptive $10-25, Playwire $10-25.
+
+| Views a month | AdSense | Journey | NitroPay | Raptive | Playwire |
+|---|---|---|---|---|---|
+| 14.7K (now) | $15-44 | $74-176 | — | — | — |
+| 25K | $25-75 | $125-300 | — | $250-625 | — |
+| 100K | $100-300 | $500-1,200 | $600-1,500 | $1,000-2,500 | — |
+| 500K | $500-1,500 | $2,500-6,000 | $3,000-7,500 | $5,000-12,500 | $5,000-12,500 |
+
+Lower in practice: few ads per page by our rules, India share, ad blockers, invalid traffic. Higher: long visits (refresh), December. Traffic moves the number far more than the choice of network.
+
+## Journey pre-checks (read 2026-11-29 in Journey's help center and community, journeymv.zendesk.com)
+- **Payout: OK with Payoneer.** Journey pays through Tipalti. Journey support (Pakistan thread, about 2024): Payoneer/Wise pays in USD, **minimum payout $100**; a local bank transfer pays in local currency with a **2 % conversion fee, minimum $200**. Trap reported by a Chinese user (unresolved, sent to payments@journeymv.com): typing Payoneer's US address into Tipalti triggers the US W-9 tax form. **Keep the real Bangladesh address and fill the non-US tax form (W-8BEN);** if Tipalti then offers no Payoneer route, use a wire to a Bangladesh bank or ask payments@journeymv.com.
+- **Ad control: OK.** One HTML element turns ad types off, e.g. `<div id="ad-management-config-settings" data-blocklist-adhesion-mobile="1" data-blocklist-content-mobile="1"></div>`; also blocks tablet and desktop adhesion and the sticky sidebar, and all ads on a page. Whether it can be set once for the whole site (we would put it in the layout or per tool page) is not confirmed: test after approval.
+- **Next.js / single-page site: works with help.** A React single-page site saw only the bottom sticky banner at first; Journey support "made a few adjustments" to the site's markup and in-content ads appeared. Journey places ads by reading page markup, not by fixed boxes we choose, so check every tool page after launch (no ad in or over the typing area) and after client-side navigation between pages.
+- **Exclusive:** all other programmatic ad code must go before launch, including **AdSense (`adsbygoogle` in the root head) and its `ads.txt` line**. Affiliate links, sponsorships and our own house promos stay allowed. Do this only after approval.
+- **Contract length and notice period: not found in the help pages** (Mediavine's main service is reported as 90 days, then month to month with 30 days' notice; Journey's own terms are shown at sign-up: read them before accepting).
+- **Onboarding does the ad plumbing (2026-11-29, Journey help and blog via search):** after approval, Journey checks the ad script, `ads.txt` and the privacy policy; its script adds the required ad wording to the privacy page itself (the privacy URL is set in Journey settings; a wrong path gave "Privacy policy not found" errors in the forum), and every Journey site gets a free consent tool (CMP) for GDPR and CCPA. So we do not build a consent banner.
+- **Site readiness for the application (checked 2026-11-29):** nothing blocks applying. Privacy page already says ads may be shown and names advertising cookies (`src/app/privacy/page.tsx`, AdSense wording, rewritten for Journey after approval); About, Contact, Terms, author and dates exist. The weak signal is "regularly updated content": no new blog post since 2026-10-30.
+- Support is self-serve (community forum, help docs); they say they usually cannot help with RPM or ads.txt questions.
+
+## Steps
+1. **[A] Before applying to Journey:** check its payout methods for Bangladesh (PayPal is limited; Payoneer works elsewhere); which ad types can be switched off (no ads in or over the typing area, no mobile sticky or anchor ad; ad plan in `freetyper.md` §7); its consent tool for EU and UK.
+2. **[A+C] Before any ads go live:** legal read or fix of the delete-account archive (GDPR/CCPA); privacy page names the ad network; turn off AdSense Auto ads on tool pages if the AdSense script stays.
+3. **[A] Apply to Journey** (journeymv.com).
+4. **[C] After one month on Journey:** read our real RPM, rebuild the example table above, decide whether to stay until Raptive.
+5. **[A+C] Grow to the Raptive bar:** one sourced post a week, get the remaining pages indexed, honest backlinks, more return visits. At recent growth (about 20-25 % a month) 25K views is roughly February-March 2027 (a projection, not a promise).
+6. **[A] Apply to Raptive** when the 30-day GA4 window shows 25K+ views and 50 %+ tier 1. Leaving Journey: check its contract terms first.
+7. Reconsider Playwire only past 500K views.
+
+## Sources (opened via search 2026-11-29)
+- Mediavine approval: https://help.mediavine.com/what-does-it-take-to-get-approved-by-mediavine
+- Journey requirements: https://www.mediavine.com/?p=19304 · rejection reasons: https://journeymv.zendesk.com/hc/en-us/articles/23362046255003-Why-was-my-site-rejected
+- Raptive eligibility: https://help.raptive.com/hc/en-us/articles/360032840891-How-do-I-apply-to-Raptive · SEJ on the 25K change: https://www.searchenginejournal.com/raptive-drops-traffic-requirement-by-75-to-25000-views/558780/
+- Ezoic: https://support.ezoic.com/kb/article/getting-started-ezoics-requirements · NitroPay: https://nitropay.com/docs · Monumetric: https://www.monumetric.com/propel-payment/
+- Playwire: https://www.playwire.com/qualification-criteria · Freestar: https://freestar.com/publisher-quality-requirements/ · Publift: https://www.publift.com/publift-requirements · Snigel: https://snigel.com/faq
