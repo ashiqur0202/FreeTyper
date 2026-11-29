@@ -47,7 +47,7 @@ export const practiceArticles: Record<string, string> = {
 <ol>
 <li><strong>Pick a regular time</strong> and a length you can keep without dreading it. Ten to twenty minutes is what we suggest, the same range as in our <a href="/blog/how-to-type-faster">how to type faster</a> guide.</li>
 <li><strong>Beginners:</strong> spend the session on the <a href="/typing-lessons">typing lessons</a>. A lesson needs 95% accuracy to pass, and a miss restarts it with new text, so a short session is still a complete step.</li>
-<li><strong>After the lessons:</strong> use <a href="/typing-practice">typing practice</a>. Its adaptive tab builds the text from your own weakest letters and letter pairs once it has enough data from you. The other tabs offer quotes, news, code and fun text.</li>
+<li><strong>After the lessons:</strong> use <a href="/typing-practice">typing practice</a>. Every text there adapts to you: it scores each key you type and puts more of your weaker keys into the next one. You choose the kind of text: Sentences, Quotes, Facts, Code, your own pasted Custom text, or Mixed, which switches between the first four.</li>
 <li><strong>Keep accuracy first.</strong> If your accuracy drops well below 95%, slow down. See <a href="/blog/improve-typing-accuracy">how to improve typing accuracy</a>.</li>
 <li><strong>Measure rarely.</strong> Take a <a href="/">speed test</a> about once a week, not after every session, and compare the middle of three runs.</li>
 <li><strong>Missed a few days?</strong> Restart with a normal session, not a catch-up marathon. The study's longest sessions were its worst performers.</li>
