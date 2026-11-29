@@ -2,6 +2,10 @@
 
 Decided 2026-11-29 by Ashiqur after Claude's analysis. Update this file when a step is done or a number changes.
 
+## UPDATE 2026-11-29: Journey REJECTED the same day
+Ashiqur applied (individual, legal name, Bangladesh). Journey's reason, from its publisher portal: **"Our minimum is 5,000 premium country sessions per month."** The 1,000 figure below came from a third-party guide and is WRONG for now; always read the network's own requirements page before applying. Our 30-day number is about 2,000 engaged tier-1 sessions (all sessions not read), so Journey is about 2-2.5x away and Raptive (about 1.7x away on views) is now the closer target.
+**Plan now:** no ad network yet; each month read GA4 (30-day window: premium-country sessions, views, tier-1 share) and apply to whichever bar we reach first (Raptive 25K views with 50 % tier 1, or Journey 5,000 premium sessions); AdSense stays an optional fallback under the 11-08 rule. The Journey account exists (Payoneer, W-8BEN still to set if it reopens). Growth is the only lever.
+
 ## Goal
 **Ultimate target: Raptive.** Path: **Journey by Mediavine now → Raptive at 25K views a month with 50 % tier 1 → Playwire only if we pass 500K.** AdSense is a fallback only.
 
