@@ -55,6 +55,14 @@ Earnings = views / 1,000 x RPM (paid to us per 1,000 views). Assumed RPM: AdSens
 
 Lower in practice: few ads per page by our rules, India share, ad blockers, invalid traffic. Higher: long visits (refresh), December. Traffic moves the number far more than the choice of network.
 
+## Journey pre-checks (read 2026-11-29 in Journey's help center and community, journeymv.zendesk.com)
+- **Payout: OK with Payoneer.** Journey pays through Tipalti. Journey support (Pakistan thread, about 2024): Payoneer/Wise pays in USD, **minimum payout $100**; a local bank transfer pays in local currency with a **2 % conversion fee, minimum $200**. Trap reported by a Chinese user (unresolved, sent to payments@journeymv.com): typing Payoneer's US address into Tipalti triggers the US W-9 tax form. **Keep the real Bangladesh address and fill the non-US tax form (W-8BEN);** if Tipalti then offers no Payoneer route, use a wire to a Bangladesh bank or ask payments@journeymv.com.
+- **Ad control: OK.** One HTML element turns ad types off, e.g. `<div id="ad-management-config-settings" data-blocklist-adhesion-mobile="1" data-blocklist-content-mobile="1"></div>`; also blocks tablet and desktop adhesion and the sticky sidebar, and all ads on a page. Whether it can be set once for the whole site (we would put it in the layout or per tool page) is not confirmed: test after approval.
+- **Next.js / single-page site: works with help.** A React single-page site saw only the bottom sticky banner at first; Journey support "made a few adjustments" to the site's markup and in-content ads appeared. Journey places ads by reading page markup, not by fixed boxes we choose, so check every tool page after launch (no ad in or over the typing area) and after client-side navigation between pages.
+- **Exclusive:** all other programmatic ad code must go before launch, including **AdSense (`adsbygoogle` in the root head) and its `ads.txt` line**. Affiliate links, sponsorships and our own house promos stay allowed. Do this only after approval.
+- **Contract length and notice period: not found in the help pages** (Mediavine's main service is reported as 90 days, then month to month with 30 days' notice; Journey's own terms are shown at sign-up: read them before accepting).
+- Support is self-serve (community forum, help docs); they say they usually cannot help with RPM or ads.txt questions.
+
 ## Steps
 1. **[A] Before applying to Journey:** check its payout methods for Bangladesh (PayPal is limited; Payoneer works elsewhere); which ad types can be switched off (no ads in or over the typing area, no mobile sticky or anchor ad; ad plan in `freetyper.md` §7); its consent tool for EU and UK.
 2. **[A+C] Before any ads go live:** legal read or fix of the delete-account archive (GDPR/CCPA); privacy page names the ad network; turn off AdSense Auto ads on tool pages if the AdSense script stays.
