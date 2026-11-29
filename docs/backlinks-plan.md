@@ -1,0 +1,60 @@
+# Backlinks and listings plan
+
+Made 2026-11-29. Research by a Haiku agent, then checked by Claude against each site's own page; anything not confirmed is marked. **Ashiqur posts everything himself** (his accounts, his name); Claude drafts. No bought links, no link swaps, no asking friends to upvote. Tick each line when done and note the date and result.
+
+## Where to post (checked)
+
+| # | Place | Own product allowed? | Cost | Link | Rules from its own page | Status |
+|---|---|---|---|---|---|---|
+| 1 | **Hacker News, Show HN** (news.ycombinator.com/showhn.html) | Yes | Free | not stated | "something you've made that other people can play with"; easy to try, "ideally without barriers such as signups"; you must be "around to discuss"; "Please don't ask friends to upvote or comment"; title starts "Show HN" | Verified 2026-11-29 |
+| 2 | **Product Hunt** (help.producthunt.com, "How to post a product") | Yes, "We recommend posting your own product" | Free | not stated | needs a personal account; "New accounts need access to post"; save as draft until ready; read their Launch Guide before picking a date | Verified 2026-11-29 |
+| 3 | **AlternativeTo** (alternativeto.net/faq) | Yes, "Suggest new application" after email check | Free (slow queue), paid priority review optional | **nofollow** usually | English; no links in the description; **its decline list names "typing tests" as simple online tools**: describe FreeTyper as a full touch-typing course with lessons, practice and progress, not a test | Verified 2026-11-29; approval uncertain |
+| 4 | **Reddit** r/typing, r/SideProject, r/InternetIsBeautiful, r/webdev (Showoff Saturday) | Depends on each sub | Free | nofollow | Rules NOT VERIFIED (reddit is blocked for Claude): read each sidebar first; Reddit's general guidance is that self-promotion should be a small part of your activity | Not verified |
+| 5 | SaaSHub, Indie Hackers | Reported yes | Free (reported) | not known | Their pages block automated reading; read them yourself | Not verified |
+| 6 | GitHub awesome-touch-typing (esteves-esta) | Unknown | Free | — | The repo did not load for Claude (404); check it exists and its contributing rules | Not verified |
+| — | BetaList ($129), Uneed (free queue about 4 months or paid) | — | paid or slow | — | From the Haiku report, not checked by Claude | Skip for now |
+| — | Common Sense Education | No (reported: not taking new edtech submissions since January 2026) | — | — | Not checked by Claude | Skip |
+| — | Wikipedia | No: its external links rule forbids linking a site you own | — | — | — | Never |
+
+**Order:** Show HN first (one shot; pick a weekday morning US time and be free for 2-3 hours to answer), then Product Hunt (after reading their Launch Guide), then AlternativeTo, then Reddit communities one at a time, at most one a week, only after reading the rules.
+
+## Drafts (Ashiqur: edit into your own words before posting)
+
+### 1. Show HN
+**Title:** Show HN: FreeTyper – a free typing tutor that opens keys as you learn them
+
+**Text:**
+> I built FreeTyper (https://freetyper.com) on my own over the last six months. It's a free typing tutor in the browser, no signup needed.
+>
+> What may be interesting:
+> - Smart lessons start with one key (F) and open the next only when your open keys are typed well enough. The unlock rule was tuned by running simulated typists through the real engine, not by guessing.
+> - Practice text adapts after every text: each key gets a score from accuracy and speed against your own median, and weaker keys show up more.
+> - Quotes are exact passages from public-domain books on Project Gutenberg and facts are checked against Wikipedia; sentences are generated so they claim nothing about the world.
+> - Speed tests are seeded, so a "challenge a friend" link rebuilds the exact same text for the other person.
+> - Progress stays in the browser; an optional Google login syncs it and enables a leaderboard (only 1-minute-plus runs at 95%+ accuracy count).
+>
+> Built with Next.js, self-hosted on a small Hetzner server. I'd love feedback, especially on the lessons for complete beginners.
+
+### 2. Product Hunt
+**Name:** FreeTyper
+**Tagline (max 60 chars):** Free typing lessons that adapt to the keys you miss
+**Description:**
+> FreeTyper is a free touch-typing course in your browser. Smart lessons open one key at a time as you master them, practice text adapts to your weak keys after every round, and a 34-lesson course takes you from the home row to numbers and symbols. Also: speed tests from 15 seconds to 30 minutes, a keyboard finger guide, progress tracking, two typing games and mouse practice. No signup needed; optional login for sync and the leaderboard.
+**First comment (maker):** short story of why you built it, what is different, and one honest limit (for example: QWERTY only for now).
+
+### 3. AlternativeTo
+**Category:** Typing tutor (not "typing test").
+**Description (no links):**
+> Free browser-based touch-typing course. Smart lessons unlock keys one at a time as you master them; adaptive practice puts your weaker keys into the next text; a 34-lesson course covers the home row through numbers and symbols. Includes a keyboard finger guide, progress tracking, speed tests, typing games and mouse practice. Works without an account; optional Google login syncs progress.
+**Suggest as alternative to:** keybr, Monkeytype, TypingClub, Typing.com.
+
+### 4. Reddit (r/typing; adjust per sub, only if its rules allow)
+**Title:** I built a free typing tutor that opens keys one at a time — feedback welcome
+**Text:**
+> I've been working on FreeTyper (freetyper.com), a free typing tutor. It starts with one key and opens the next when you type the open ones well enough, and the practice text shifts toward the keys you miss. No signup.
+>
+> I'm mostly after feedback from people learning touch typing: is the pace of new keys right? Is anything confusing? Happy to answer questions about how it works.
+Stay in the thread to answer. Don't cross-post the same text to several subs on the same day.
+
+## Log
+- 2026-11-29: plan made. Nothing posted yet.
