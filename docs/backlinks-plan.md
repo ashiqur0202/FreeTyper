@@ -93,6 +93,7 @@ Stay in the thread to answer. Don't cross-post the same text to several subs on 
 - 2026-11-29: **Indie Hackers product page PUBLISHED**: https://www.indiehackers.com/product/freetyper (filled by Claude, published on Ashiqur's "publish"; business model Free, started Jun 2026, no revenue, no Stripe, no location, no logo; main image is the old "Free Typing Speed Test" share image: swap for a lessons screenshot later).
 
 - 2026-11-30: **Reddit account created by Ashiqur.** r/typing post (his real 46 WPM, 100 % accuracy result; asking for consistency tips) **removed by Reddit's filters**; modmail links all failed (new account limits). Plan: a week of link-free helpful comments, then modmail or one text-only repost around 2026-12-07.
+- 2026-11-30 19:13: **Permanently banned from r/typing** (modmail: "your post violates this community's rules"; rule not named). No alt accounts there. Lesson: a brand-new account posting about its own site in a small sub gets banned; read the sub rules and build comment history first.
 
 ## Accounts Ashiqur must create (Claude cannot)
 - [x] Hacker News: **AshiqurRahman**, created 2026-11-29
