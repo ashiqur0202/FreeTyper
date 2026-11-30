@@ -92,9 +92,12 @@ Stay in the thread to answer. Don't cross-post the same text to several subs on 
 
 - 2026-11-29: **Indie Hackers product page PUBLISHED**: https://www.indiehackers.com/product/freetyper (filled by Claude, published on Ashiqur's "publish"; business model Free, started Jun 2026, no revenue, no Stripe, no location, no logo; main image is the old "Free Typing Speed Test" share image: swap for a lessons screenshot later).
 
+- 2026-11-30: **Reddit account created by Ashiqur.** r/typing post (his real 46 WPM, 100 % accuracy result; asking for consistency tips) **removed by Reddit's filters**; modmail links all failed (new account limits). Plan: a week of link-free helpful comments, then modmail or one text-only repost around 2026-12-07.
+
 ## Accounts Ashiqur must create (Claude cannot)
 - [x] Hacker News: **AshiqurRahman**, created 2026-11-29
 - [x] Product Hunt: logged in 2026-11-29, "Submit a product" page opens
 - [x] AlternativeTo: MD-ASHIQUR-RAHMAN, email confirmed 2026-11-29
+- [x] Reddit: created 2026-11-30 (new; posts filtered for now)
 - [ ] SaaSHub
 - [ ] Indie Hackers
