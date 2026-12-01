@@ -10,7 +10,7 @@ Made 2026-11-29. Research by a Haiku agent, then checked by Claude against each 
 | 2 | **Product Hunt** (help.producthunt.com, "How to post a product") | Yes, "We recommend posting your own product" | Free | not stated | needs a personal account; "New accounts need access to post"; save as draft until ready; read their Launch Guide before picking a date | Verified 2026-11-29 |
 | 3 | **AlternativeTo** (alternativeto.net/faq) | Yes, "Suggest new application" after email check | Free (slow queue), paid priority review optional | **nofollow** usually | English; no links in the description; **its decline list names "typing tests" as simple online tools**: describe FreeTyper as a full touch-typing course with lessons, practice and progress, not a test | Verified 2026-11-29; approval uncertain |
 | 4 | **Reddit** r/typing, r/SideProject, r/InternetIsBeautiful, r/webdev (Showoff Saturday) | Depends on each sub | Free | nofollow | Rules NOT VERIFIED (reddit is blocked for Claude): read each sidebar first; Reddit's general guidance is that self-promotion should be a small part of your activity | Not verified |
-| 5 | SaaSHub, Indie Hackers | Reported yes | Free (reported) | not known | Their pages block automated reading; read them yourself | Not verified |
+| 5 | SaaSHub, Indie Hackers | Yes | Free | not known | Their pages block automated reading; read them yourself | Done 2026-11-29: Indie Hackers live, SaaSHub in approval queue |
 | 6 | GitHub awesome-touch-typing (esteves-esta) | Unknown | Free | — | The repo did not load for Claude (404); check it exists and its contributing rules | Not verified |
 | — | BetaList ($129), Uneed (free queue about 4 months or paid) | — | paid or slow | — | From the Haiku report, not checked by Claude | Skip for now |
 | — | Common Sense Education | No (reported: not taking new edtech submissions since January 2026) | — | — | Not checked by Claude | Skip |
@@ -100,5 +100,5 @@ Stay in the thread to answer. Don't cross-post the same text to several subs on 
 - [x] Product Hunt: logged in 2026-11-29, "Submit a product" page opens
 - [x] AlternativeTo: MD-ASHIQUR-RAHMAN, email confirmed 2026-11-29
 - [x] Reddit: created 2026-11-30 (new; posts filtered for now)
-- [ ] SaaSHub
-- [ ] Indie Hackers
+- [x] SaaSHub: used 2026-11-29 to submit FreeTyper (verify via contact@freetyper.com)
+- [x] Indie Hackers: used 2026-11-29; product page live
