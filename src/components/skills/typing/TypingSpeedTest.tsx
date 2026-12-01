@@ -17,6 +17,7 @@ import { trackEvent } from '@/lib/analytics';
 import DailyPanel from './DailyPanel';
 import ChallengePanel from './ChallengePanel';
 import ChallengeSendButton from './ChallengeSendButton';
+import PerformancePanel from './PerformancePanel';
 import TestFinished from './TestFinished';
 import { CHALLENGE_SECONDS, buildChallengeUrl, newSeed, parseChallenge, type Challenge } from './challengeLink';
 import { TEST_TEXT_VERSION, seededTestText, type TextMode } from './testText';
@@ -959,6 +960,8 @@ export default function TypingSpeedTest({
               compact
             />
           </div>
+
+          {!numberRow && <PerformancePanel progress={savedProgress} />}
 
           <PracticeFeedback
             log={log}

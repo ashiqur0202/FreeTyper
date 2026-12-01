@@ -9,6 +9,7 @@ import type { CardBoard } from '@/lib/leaderboard/store';
 import { LEVELS, bandFill, levelIndex } from './levelLadder';
 import RunGraph from './RunGraph';
 import { shareFormat, shareResult, type ShareExtra } from './shareImage';
+import { inkOnAccent } from './inkOnAccent';
 import { shareSerif } from './shareFonts';
 import type { RunSpot, TypingSession } from './types';
 
@@ -37,23 +38,6 @@ interface TestFinishedProps {
 type Period = 'today' | 'week' | 'all';
 const PERIOD_LABEL: Record<Period, string> = { today: 'Today', week: 'Week', all: 'All time' };
 const PERIOD_WORDS: Record<Period, string> = { today: 'today', week: 'this week', all: 'all time' };
-
-/** Near-black or white, whichever reads better on the accent colour in use (any accent, any theme). */
-function inkOnAccent(): string {
-  const dark = '#16140f';
-  if (typeof document === 'undefined') return dark;
-  const m = /^#?([0-9a-f]{6})/i.exec(getComputedStyle(document.documentElement).getPropertyValue('--color-accent').trim());
-  if (!m) return dark;
-  const n = parseInt(m[1], 16);
-  const lin = (c: number) => {
-    const s = c / 255;
-    return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
-  };
-  const lum = 0.2126 * lin((n >> 16) & 255) + 0.7152 * lin((n >> 8) & 255) + 0.0722 * lin(n & 255);
-  const onDark = (lum + 0.05) / (0.008 + 0.05);
-  const onWhite = 1.05 / (lum + 0.05);
-  return onDark >= onWhite ? dark : '#ffffff';
-}
 
 function prefersReducedMotion() {
   return typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches === true;
