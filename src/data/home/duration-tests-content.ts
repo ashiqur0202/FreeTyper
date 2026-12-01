@@ -1,6 +1,6 @@
 /**
- * Guide content for the three test-length pages: /1-minute-typing-test,
- * /3-minute-typing-test and /5-minute-typing-test.
+ * Guide content for the test-length pages: /1-minute-typing-test, /2-minute-typing-test,
+ * /3-minute-typing-test, /5-minute-typing-test and /10-minute-typing-test.
  *
  * Each page runs the same `TypingSpeedTest` with a different starting length
  * (`initialDuration`), so scoring is exactly the home page's: timer from the
@@ -14,11 +14,11 @@
  * SD 20.2, 168,960 volunteers; top 10 % above about 78, bottom 10 % below
  * about 26), checked against the paper's results table on 2026-11-08.
  *
- * Last real edit: 2026-11-27 (optional account: wording about where progress is stored; earlier edit 2026-11-21) (3 and 5 minute pages got their own sections: 30-second pacing blocks, text level and the challenge link for 3 minutes; minute checkpoints, three phases and comparable runs for 5 minutes; their visible dates are 2026-11-21 and the 1 minute page keeps 2026-11-20). Earlier: 2026-11-20 (text is generated; the FAQ on repeats) (study figures, limits and the Backspace rule are said once, on the 1 minute page and the home guide)
+ * Last real edit: 2026-12-02 (2 and 10 minute pages added, each with its own sections: two halves and half-minute checkpoints for 2 minutes, stamina, pacing and two-minute checkpoints for 10 minutes; challenge links cover the 15 s to 5 min presets so 10 minutes has none; earlier edit 2026-11-27) (optional account: wording about where progress is stored; earlier edit 2026-11-21) (3 and 5 minute pages got their own sections: 30-second pacing blocks, text level and the challenge link for 3 minutes; minute checkpoints, three phases and comparable runs for 5 minutes; their visible dates are 2026-11-21 and the 1 minute page keeps 2026-11-20). Earlier: 2026-11-20 (text is generated; the FAQ on repeats) (study figures, limits and the Backspace rule are said once, on the 1 minute page and the home guide)
  */
 
 export type DurationPage = {
-  minutes: 1 | 3 | 5;
+  minutes: 1 | 2 | 3 | 5 | 10;
   slug: string;
   seconds: number;
   meta: { title: string; description: string };
@@ -407,6 +407,255 @@ ${sourcesHtml('<li>Posture and data-entry advice: our own posts, linked above, w
 `,
 };
 
+const twoMinute: DurationPage = {
+  minutes: 2,
+  slug: '2-minute-typing-test',
+  seconds: 120,
+  meta: {
+    title: '2 Minute Typing Test — Free WPM and Accuracy Check',
+    description:
+      'Take a free 2 minute typing test: two full minutes of timing from your first key, with net WPM, accuracy and a speed graph that compares your first and second minute. No signup.',
+  },
+  howToName: 'How to Take a 2 Minute Typing Test',
+  faqs: [
+    {
+      question: 'How many words do I type in a 2 minute typing test?',
+      answer:
+        "It depends on your speed. Net WPM counts a word as five characters, so at a steady 50 net WPM you type about 100 words in two minutes, which is about 500 correct characters. At 80 you type about 160 words. The test builds more text than anyone can finish, and the timer ends the run.",
+    },
+    {
+      question: 'Why take a 2 minute test instead of 1 or 3 minutes?',
+      answer:
+        "Two minutes is long enough that a slow start or one lucky stretch counts for less than in a single minute, and short enough that most people can stay focused the whole time. It also gives the speed graph two full minutes to compare. That is our reasoning, not a measured result: we have no data that says two minutes is the best length.",
+    },
+    {
+      question: 'Can I compare a 2 minute score with a 1 minute score?',
+      answer:
+        "Net WPM is worked out the same way on every length, so the numbers use the same scale, but the runs are not the same test. Fatigue, focus and the text itself can change a score from one length to the next. Compare 2 minute runs with other 2 minute runs, and treat a difference between lengths as a hint rather than proof.",
+    },
+    {
+      question: 'What is the consistency score?',
+      answer:
+        "It is 100 minus how much your per-second speed varied, as the standard deviation divided by the average, in percent. Steady typing scores high, bursts and stalls score low. It is our own measure, so do not compare it with numbers from other sites.",
+    },
+    {
+      question: 'Can I challenge a friend to a 2 minute test, and does it count for the leaderboard?',
+      answer:
+        "Yes to both. After a finished 2 minute run on sentences, words or code, Challenge a friend makes a link that rebuilds the same text and length for your friend. If you are logged in, a run of one minute or longer with at least 95% accuracy also counts for the leaderboard. The number row test and the daily challenge cannot be shared as a challenge link.",
+    },
+    {
+      question: 'Is this a typing certificate?',
+      answer:
+        "Not an official one. After a run of at least 30 seconds with at least 90% accuracy you can download a certificate picture, but it is a keepsake: the test is timed in your browser and not independently verified. If you need a certificate for an employer, ask them which test they accept.",
+    },
+  ],
+  howToSteps: [
+    {
+      name: 'Get ready',
+      text: 'Sit with your wrists in a neutral position. This page opens with 2 minutes selected.',
+    },
+    {
+      name: 'Start typing',
+      text: 'The two minutes begin on your first keystroke. Use Backspace to fix mistakes and keep an even pace.',
+    },
+    {
+      name: 'Read the graph',
+      text: 'Compare your first minute with your second: a level line is steady, a falling line means you slowed down.',
+    },
+    {
+      name: 'Run it again',
+      text: 'Compare results only with other 2 minute runs, and repeat on another day before you trust the number.',
+    },
+  ],
+  previewHtml: `
+<h2>2 Minute Typing Test — Two Full Minutes, Two Halves to Compare</h2>${byline('2026-12-02', 'December 2, 2026')}
+<p>This is a free 2 minute typing test. The timer starts on your first key and runs for 120 seconds. You get net WPM, accuracy, a speed graph and a consistency score, and the graph lets you put your first minute next to your second.</p>
+<p>Below: what two minutes shows that one minute does not, a checkpoint table, and what this test is not.</p>
+`,
+  bodyHtml: `
+<h2 id="how-the-2-minute-test-works">How this 2 minute test works</h2>
+<p>The 120 seconds start on your first keystroke. Net WPM is correct characters divided by five, divided by two minutes. Accuracy and the Backspace rule are the same as on every length and are written out in the <a href="/">typing speed test guide</a>. The other lengths with their own page are the <a href="/1-minute-typing-test">1 minute</a>, <a href="/3-minute-typing-test">3 minute</a>, <a href="/5-minute-typing-test">5 minute</a> and <a href="/10-minute-typing-test">10 minute</a> tests.</p>
+
+<h2 id="what-two-minutes-shows">What two minutes shows</h2>
+<p>In one minute, the first few seconds of warming up and one lucky stretch both weigh a lot. Over two minutes they weigh less, and the speed graph has enough length to show a pattern. The simplest pattern to read is the two halves: if the second minute sits at or above the first, you warmed up and held on; if it sits clearly below, you started faster than you could keep up. This is our way of reading the graph, not a standard.</p>
+
+<h2 id="reading-your-two-halves">Reading your two halves</h2>
+<ul>
+<li><strong>Second half higher:</strong> you probably needed the first minute to settle. A short warm-up before the test may help; that is a suggestion, not something we measured.</li>
+<li><strong>Both halves level:</strong> a steady run. The consistency score on the result should be high too.</li>
+<li><strong>Second half lower:</strong> look for a cluster of mistakes or a stall. Try a pace you could hold for the full two minutes.</li>
+</ul>
+
+<h2 id="half-minute-checkpoints">Half-minute checkpoints</h2>
+<p>Net WPM is correct characters divided by five, divided by the minutes, so at a steady speed the correct characters grow by the same step every half minute. The table is arithmetic from that rule, not user data.</p>
+<table>
+<thead><tr><th>Steady net WPM</th><th>After 30 s</th><th>After 60 s</th><th>After 90 s</th><th>After 120 s</th></tr></thead>
+<tbody>
+<tr><td>30</td><td>75</td><td>150</td><td>225</td><td>300</td></tr>
+<tr><td>40</td><td>100</td><td>200</td><td>300</td><td>400</td></tr>
+<tr><td>50</td><td>125</td><td>250</td><td>375</td><td>500</td></tr>
+<tr><td>60</td><td>150</td><td>300</td><td>450</td><td>600</td></tr>
+<tr><td>80</td><td>200</td><td>400</td><td>600</td><td>800</td></tr>
+</tbody>
+</table>
+<p>The figures are correct characters typed so far. Use the table after the run, not during it: compare the gold line at each half minute with the row for your speed.</p>
+
+<h2 id="pacing-a-two-minute-run">Pacing a two minute run</h2>
+<p>These are our suggestions, not a tested method.</p>
+<ul>
+<li><strong>Start at a pace you could keep for two minutes,</strong> not the pace of a one minute sprint.</li>
+<li><strong>Look slightly ahead</strong> of the character you are typing; the text scrolls with you.</li>
+<li><strong>Fix mistakes only when they are close.</strong> A long chain of Backspaces costs more time than one early correction.</li>
+<li><strong>Judge the run by both halves,</strong> not only by the final number.</li>
+</ul>
+
+<h2 id="challenge-and-leaderboard-over-two-minutes">Challenge a friend and the leaderboard</h2>
+<p>After a finished 2 minute run on sentences, words or code, the Challenge a friend button makes a link that rebuilds the same text, text type, 2 minute length and text level, and shows your net WPM and accuracy as the target. The number row test and the daily challenge cannot be shared this way. If you are logged in, a run of one minute or longer with at least 95% accuracy is also ranked on the <a href="/leaderboard">leaderboard</a>; the boards and their rules are written there.</p>
+
+<h2 id="typical-scores-over-two-minutes">Typical scores</h2>
+<p>The study people usually quote, Dhakal and colleagues (CHI 2018), used short copied sentences, not two-minute passages, so use it only as a rough reference. The numbers are on the <a href="/1-minute-typing-test#typical-scores">1 minute test page</a>, and <a href="/blog/good-typing-speed">what a good typing speed is</a> covers how to read them.</p>
+
+<h2 id="keeping-two-minute-results-comparable">Keeping 2 minute results comparable</h2>
+<p>The list under the keyboard shows your latest speed-test runs, and the result card compares a run with your earlier speed tests. Those comparisons only mean something when the runs are alike: the same length, the same text type (sentences, words or code) and, for sentences and words, the same text level. A 2 minute run on code is not comparable with a 2 minute run on sentences.</p>
+
+<h2 id="limits-of-the-2-minute-test">Limits of this test</h2>
+<ul>
+<li>Two minutes should be steadier than one (that is reasoning, not something we measured), but it is still one run: repeat it on another day before you trust the number.</li>
+<li>Employer and exam typing tests choose their own length, text and scoring, so a result here will not match them exactly. This page is practice.</li>
+<li>The <a href="/#limits-of-this-test">home guide</a> lists the limits that apply to every length.</li>
+</ul>
+
+<h2 id="2-minute-typing-test-faq">2 minute typing test FAQ</h2>
+FAQ_HTML
+${sourcesHtml('')}
+`,
+};
+
+const tenMinute: DurationPage = {
+  minutes: 10,
+  slug: '10-minute-typing-test',
+  seconds: 600,
+  meta: {
+    title: '10 Minute Typing Test — Free Stamina and WPM Check',
+    description:
+      'Take a free 10 minute typing test: net WPM, accuracy and a speed graph that shows whether you hold your pace or fade over a long run. No signup, nothing to install.',
+  },
+  howToName: 'How to Take a 10 Minute Typing Test',
+  faqs: [
+    {
+      question: 'How many words do I type in a 10 minute typing test?',
+      answer:
+        "It depends on your speed. Net WPM counts a word as five characters, so at a steady 50 net WPM you type about 500 words in ten minutes, which is about 2,500 correct characters. At 80 you type about 800 words. The test builds more text than most people finish, and the timer ends the run.",
+    },
+    {
+      question: 'Is a 10 minute test harder than a 1 minute test?',
+      answer:
+        "It asks for something different: holding your pace and your accuracy for a long time instead of going as fast as you can for a short one. Many people find their speed drops over a long run, but we do not have a measured figure for how much. The speed graph shows whether yours did.",
+    },
+    {
+      question: 'Why take a 10 minute typing test?',
+      answer:
+        "To see stamina. A short test shows your top speed; a long one shows how well you keep it, and whether mistakes pile up as you tire. It is also closer to the sustained typing some jobs involve, though employer tests have their own rules and this page is practice.",
+    },
+    {
+      question: 'Does a 10 minute run count for the leaderboard, and can I challenge a friend?',
+      answer:
+        "If you are logged in, a run of one minute or longer with at least 95% accuracy counts for the leaderboard, and that includes 10 minutes. Challenge links are different: they cover the preset lengths from 15 seconds to 5 minutes, so a 10 minute run cannot be sent as a challenge.",
+    },
+    {
+      question: 'What is the consistency score?',
+      answer:
+        "It is 100 minus how much your per-second speed varied, as the standard deviation divided by the average, in percent. Steady typing scores high, bursts and stalls score low. It is our own measure, so do not compare it with numbers from other sites.",
+    },
+    {
+      question: 'Is this a typing certificate?',
+      answer:
+        "Not an official one. After a run of at least 30 seconds with at least 90% accuracy you can download a certificate picture, but it is a keepsake: the test is timed in your browser and not independently verified. If you need a certificate for an employer, ask them which test they accept.",
+    },
+  ],
+  howToSteps: [
+    {
+      name: 'Get comfortable',
+      text: 'Ten minutes is a long time at the keyboard. Sit with your wrists in a neutral position. This page opens with 10 minutes selected.',
+    },
+    {
+      name: 'Start at a pace you can hold',
+      text: 'The ten minutes begin on your first keystroke. Start a little slower than a sprint; Backspace fixes mistakes.',
+    },
+    {
+      name: 'Read the graph',
+      text: 'Look for a line that holds level or one that falls, and for clusters of mistakes late in the run.',
+    },
+    {
+      name: 'Rest',
+      text: 'Rest your hands before another long run, and compare results only with other 10 minute runs.',
+    },
+  ],
+  previewHtml: `
+<h2>10 Minute Typing Test — Can You Hold Your Pace?</h2>${byline('2026-12-02', 'December 2, 2026')}
+<p>This is a free 10 minute typing test. The timer starts on your first key and runs for 600 seconds. You get net WPM, accuracy, a speed graph and a consistency score, so you can see whether you hold your speed and accuracy for the whole run or fade.</p>
+<p>Below: what a long run shows, how to prepare, a checkpoint table, and what this test is not.</p>
+`,
+  bodyHtml: `
+<h2 id="how-the-10-minute-test-works">How this 10 minute test works</h2>
+<p>The 600 seconds start on your first keystroke. Net WPM is correct characters divided by five, divided by ten minutes. Accuracy and the Backspace rule are the same as on every length and are written out in the <a href="/">typing speed test guide</a>. Shorter runs have their own pages: the <a href="/1-minute-typing-test">1 minute</a>, <a href="/2-minute-typing-test">2 minute</a>, <a href="/3-minute-typing-test">3 minute</a> and <a href="/5-minute-typing-test">5 minute</a> tests.</p>
+
+<h2 id="what-ten-minutes-shows">What ten minutes shows</h2>
+<p>A one minute test shows how fast you can go. Ten minutes shows how much of that you can keep. If your gold line starts high and sinks, or mistakes cluster in the last minutes, you probably started too hard, tired, or lost focus. We read the graph this way as a reasonable interpretation; the test cannot tell you which of those it was.</p>
+
+<h2 id="pacing-a-ten-minute-run">Pacing a ten minute run</h2>
+<p>These are our suggestions, not a tested method.</p>
+<ul>
+<li><strong>Start below your sprint speed.</strong> If the first two minutes feel like a race, the last ones will probably be slower.</li>
+<li><strong>Do not stop to re-read.</strong> Look slightly ahead of the character you are typing; the text scrolls with you.</li>
+<li><strong>Keep mistakes small.</strong> Over ten minutes a habit of long Backspace chains adds up to a lot of lost time.</li>
+<li><strong>Compare the first two minutes with the last two</strong> on the graph. If the end sits well below the start, your next goal is holding pace, not top speed.</li>
+</ul>
+
+<h2 id="preparing-for-a-long-run">Preparing for a long run</h2>
+<ul>
+<li><strong>Sit well.</strong> A relaxed, neutral wrist position matters more over ten minutes; see <a href="/blog/fix-typing-posture-and-avoid-wrist-pain">posture and wrist pain</a>.</li>
+<li><strong>Rest afterwards,</strong> and avoid back-to-back long runs. If your hands hurt, stop; this page is practice, not a reason to push through pain.</li>
+</ul>
+
+<h2 id="two-minute-checkpoints">Checkpoints every two minutes</h2>
+<p>Net WPM is correct characters divided by five, divided by the minutes, so at a steady speed the correct characters grow by the same step every two minutes: the speed times five characters times two. The table is arithmetic from that rule, not user data.</p>
+<table>
+<thead><tr><th>Steady net WPM</th><th>After 2 min</th><th>After 4</th><th>After 6</th><th>After 8</th><th>After 10</th></tr></thead>
+<tbody>
+<tr><td>30</td><td>300</td><td>600</td><td>900</td><td>1,200</td><td>1,500</td></tr>
+<tr><td>40</td><td>400</td><td>800</td><td>1,200</td><td>1,600</td><td>2,000</td></tr>
+<tr><td>50</td><td>500</td><td>1,000</td><td>1,500</td><td>2,000</td><td>2,500</td></tr>
+<tr><td>60</td><td>600</td><td>1,200</td><td>1,800</td><td>2,400</td><td>3,000</td></tr>
+<tr><td>80</td><td>800</td><td>1,600</td><td>2,400</td><td>3,200</td><td>4,000</td></tr>
+</tbody>
+</table>
+<p>Use it after the run: compare the gold line at each two-minute mark with the row for your speed. A last two minutes clearly below the first two is the fade that a long test exists to show.</p>
+
+<h2 id="leaderboard-and-challenge-over-ten-minutes">Leaderboard and challenge links</h2>
+<p>If you are logged in, a run of one minute or longer with at least 95% accuracy counts for the <a href="/leaderboard">leaderboard</a>, and that includes a 10 minute run; the boards and their rules are written there. Challenge a friend links are different: they cover the preset lengths from 15 seconds to 5 minutes, so a 10 minute run cannot be sent as a challenge. For a shared target over a shorter time, use the <a href="/5-minute-typing-test">5 minute test</a>.</p>
+
+<h2 id="ten-minutes-and-job-or-exam-tests">Ten minutes and job or exam tests</h2>
+<p>Employer and exam typing tests choose their own length, text and scoring, so a result here will not match them exactly. Our post on <a href="/blog/data-entry-typing-test">data entry typing tests</a> explains how such tests are scored and how to prepare. This page is practice.</p>
+
+<h2 id="typical-scores-over-ten-minutes">Typical scores</h2>
+<p>The study people usually quote, Dhakal and colleagues (CHI 2018), used short copied sentences, not ten-minute passages, so use it only as a rough reference. The numbers are on the <a href="/1-minute-typing-test#typical-scores">1 minute test page</a>, and <a href="/blog/good-typing-speed">what a good typing speed is</a> covers how to read them.</p>
+
+<h2 id="keeping-ten-minute-results-comparable">Keeping 10 minute results comparable</h2>
+<p>The list under the keyboard shows your latest speed-test runs, and the result card compares a run with your earlier speed tests. Those comparisons only mean something when the runs are alike: the same length, the same text type (sentences, words or code) and, for sentences and words, the same text level. A 10 minute run says little about a 1 minute one.</p>
+
+<h2 id="limits-of-the-10-minute-test">Limits of this test</h2>
+<ul>
+<li>One long run in one sitting reflects how focused or tired you were that day, so compare it only with other 10 minute runs and repeat it on another day.</li>
+<li>The <a href="/#limits-of-this-test">home guide</a> lists the limits that apply to every length, and the certificate question below says what the certificate picture is.</li>
+</ul>
+
+<h2 id="10-minute-typing-test-faq">10 minute typing test FAQ</h2>
+FAQ_HTML
+${sourcesHtml('<li>Posture and data-entry advice: our own posts, linked above, which list their sources.</li>')}
+`,
+};
+
 const withFaq = (page: DurationPage): DurationPage => ({
   ...page,
   bodyHtml: page.bodyHtml.replace(
@@ -415,8 +664,8 @@ const withFaq = (page: DurationPage): DurationPage => ({
   ),
 });
 
-export const durationPages: DurationPage[] = [oneMinute, threeMinute, fiveMinute].map(withFaq);
+export const durationPages: DurationPage[] = [oneMinute, twoMinute, threeMinute, fiveMinute, tenMinute].map(withFaq);
 
-export function getDurationPage(minutes: 1 | 3 | 5): DurationPage {
+export function getDurationPage(minutes: 1 | 2 | 3 | 5 | 10): DurationPage {
   return durationPages.find((p) => p.minutes === minutes) as DurationPage;
 }

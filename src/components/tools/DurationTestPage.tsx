@@ -10,7 +10,7 @@ import JsonLd, {
 import { siteConfig } from '@/config/site';
 import { getDurationPage } from '@/data/home/duration-tests-content';
 
-export function durationMetadata(minutes: 1 | 3 | 5): Metadata {
+export function durationMetadata(minutes: 1 | 2 | 3 | 5 | 10): Metadata {
   const page = getDurationPage(minutes);
   const url = `${siteConfig.url}/${page.slug}`;
   return {
@@ -34,7 +34,7 @@ export function durationMetadata(minutes: 1 | 3 | 5): Metadata {
 }
 
 /** A test-length page: the same speed test, opened on a fixed length, with its own short guide. */
-export default function DurationTestPage({ minutes }: { minutes: 1 | 3 | 5 }) {
+export default function DurationTestPage({ minutes }: { minutes: 1 | 2 | 3 | 5 | 10 }) {
   const page = getDurationPage(minutes);
   const url = `${siteConfig.url}/${page.slug}`;
   const name = `${minutes} Minute Typing Test`;
