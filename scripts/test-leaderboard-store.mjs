@@ -270,6 +270,10 @@ await t('DELETING AN ACCOUNT: scores and username stay (marked deleted) and the 
   await db.insert(schema.account).values({ id: 'ac1', accountId: 'g-b1', providerId: 'google', userId: 'b1' });
   await db.insert(schema.session).values({ id: 'se1', token: 'tok-b1', expiresAt: new Date(NOW.getTime() + 1e9), userId: 'b1' });
   await db.insert(schema.userProgress).values({ userId: 'b1', bestWpm: 140, data: { schemaVersion: 1 } });
+  await db.insert(schema.typingSession).values([
+    { userId: 'b1', id: 'h2', date: 2000, wpm: 99, accuracy: 97, correctChars: 400, incorrectChars: 12, totalChars: 412, duration: 60, mode: 'speed-test', modeDetail: null, run: { speed: [1] } },
+    { userId: 'b1', id: 'h1', date: 1000, wpm: 80, accuracy: 95, correctChars: 300, incorrectChars: 15, totalChars: 315, duration: 30, mode: 'lesson', modeDetail: 'Lesson 1', run: null },
+  ]);
   const scoresBefore = (await db.select().from(schema.score).where(eq(schema.score.typistId, typistId))).length;
   assert.equal(scoresBefore, 2);
 
@@ -288,6 +292,8 @@ await t('DELETING AN ACCOUNT: scores and username stay (marked deleted) and the 
   assert.equal(row.archive.name, 'Ada Weber', 'name archived');
   assert.deepEqual(row.archive.logins, [{ providerId: 'google', accountId: 'g-b1' }], 'Google link archived');
   assert.equal(row.archive.progress.bestWpm, 140, 'saved progress archived');
+  assert.deepEqual(row.archive.history.rows, [['h1', 1000, 80, 95, 300, 15, 315, 30, 'lesson', 'Lesson 1'], ['h2', 2000, 99, 97, 400, 12, 412, 60, 'speed-test', null]], 'the full history is archived, oldest first, without curves');
+  assert.equal((await db.select().from(schema.typingSession).where(eq(schema.typingSession.userId, 'b1'))).length, 0, 'live history rows removed with the account');
   assert.ok(!JSON.stringify(row.archive).includes('tok-b1'), 'no session token kept');
   assert.equal((await db.select().from(schema.user).where(eq(schema.user.id, 'b1'))).length, 0);
 

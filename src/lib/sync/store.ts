@@ -1,8 +1,9 @@
-import { eq } from 'drizzle-orm';
+import { and, count, eq, sql } from 'drizzle-orm';
 import type { PgDatabase, PgQueryResultHKT } from 'drizzle-orm/pg-core';
-import { userProgress } from '@/lib/db/schema';
+import { typingSession, userProgress } from '@/lib/db/schema';
 import type * as schema from '@/lib/db/schema';
-import { emptySyncData, mergeSyncData, parseSyncData, summarize, SYNC_SCHEMA_VERSION, type SyncData } from './merge';
+import { emptySyncData, LIMITS, mergeSyncData, parseSyncData, summarize, SYNC_SCHEMA_VERSION, type SyncData } from './merge';
+import type { TypingSession } from '@/components/skills/typing/types';
 
 /** Any Postgres handle from drizzle: the app's pool, or an in-memory one in tests. */
 export type SyncDb = PgDatabase<PgQueryResultHKT, typeof schema>;
@@ -22,7 +23,52 @@ export async function loadProgress(db: SyncDb, userId: string): Promise<Saved> {
 
 /** Removes everything saved for this account (the account itself stays). Used by the reset buttons. */
 export async function deleteProgress(db: SyncDb, userId: string): Promise<void> {
-  await db.delete(userProgress).where(eq(userProgress.userId, userId));
+  await db.transaction(async (tx) => {
+    await tx.delete(typingSession).where(eq(typingSession.userId, userId));
+    await tx.delete(userProgress).where(eq(userProgress.userId, userId));
+  });
+}
+
+type Tx = Parameters<Parameters<SyncDb['transaction']>[0]>[0];
+
+/**
+ * Saves every run a device sent into the history table, however old. A run already there is left as it is,
+ * except that a copy with its curves fills in a row that has none. Then only the newest runs keep their curves.
+ * Saving the same runs again changes nothing.
+ */
+async function storeSessions(tx: Tx, userId: string, sessions: TypingSession[]): Promise<void> {
+  if (sessions.length === 0) return;
+  const rows = sessions.map((s) => ({
+    userId,
+    id: s.id,
+    date: Math.round(s.date),
+    wpm: s.wpm,
+    accuracy: s.accuracy,
+    correctChars: s.correctChars,
+    incorrectChars: s.incorrectChars,
+    totalChars: s.totalChars,
+    duration: s.duration,
+    mode: s.mode,
+    modeDetail: s.modeDetail ?? null,
+    run: s.run ?? null,
+  }));
+  // Chunks keep each statement far below the database's limit on parameters.
+  for (let i = 0; i < rows.length; i += 1000) {
+    await tx
+      .insert(typingSession)
+      .values(rows.slice(i, i + 1000))
+      .onConflictDoUpdate({
+        target: [typingSession.userId, typingSession.id],
+        set: { run: sql`excluded.run` },
+        setWhere: sql`${typingSession.run} is null and excluded.run is not null`,
+      });
+  }
+  if (sessions.some((s) => s.run)) {
+    await tx.execute(sql`
+      update typing_session set run = null
+      where user_id = ${userId} and run is not null
+        and (user_id, id) not in (select user_id, id from typing_session where user_id = ${userId} order by date desc, id desc limit ${LIMITS.storedCurves})`);
+  }
 }
 
 /**
@@ -37,8 +83,14 @@ export async function saveMerged(db: SyncDb, userId: string, incoming: SyncData)
     await tx.insert(userProgress).values({ userId, data: emptySyncData(), schemaVersion: SYNC_SCHEMA_VERSION }).onConflictDoNothing();
     const [row] = await tx.select().from(userProgress).where(eq(userProgress.userId, userId)).for('update');
     const stored = readRow(row);
+    // The whole history goes into its own table first; the saved JSON below only keeps the newest window.
+    await storeSessions(tx, userId, incoming.progress?.sessions ?? []);
+    const [{ n: speedTests }] = await tx
+      .select({ n: count() })
+      .from(typingSession)
+      .where(and(eq(typingSession.userId, userId), eq(typingSession.mode, 'speed-test')));
     const merged = mergeSyncData(stored, incoming);
-    if (JSON.stringify(merged) === JSON.stringify(stored) && row.version > 0) return { data: stored, version: row.version };
+    if (JSON.stringify(merged) === JSON.stringify(stored) && row.version > 0 && row.totalTests === speedTests) return { data: stored, version: row.version };
     const s = summarize(merged);
     const version = row.version + 1;
     await tx
@@ -47,7 +99,8 @@ export async function saveMerged(db: SyncDb, userId: string, incoming: SyncData)
         data: merged,
         schemaVersion: SYNC_SCHEMA_VERSION,
         bestWpm: s.bestWpm,
-        totalTests: s.totalTests,
+        // Every speed test ever saved, not just the ones still in the window.
+        totalTests: speedTests,
         lessonsCompleted: s.lessonsCompleted,
         currentLesson: s.currentLesson,
         dailyStreak: s.dailyStreak,

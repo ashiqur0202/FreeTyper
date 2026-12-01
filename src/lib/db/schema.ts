@@ -1,5 +1,5 @@
 import { sql } from 'drizzle-orm';
-import { boolean, index, integer, jsonb, pgTable, real, text, timestamp, uniqueIndex } from 'drizzle-orm/pg-core';
+import { bigint, boolean, index, integer, jsonb, pgTable, primaryKey, real, text, timestamp, uniqueIndex } from 'drizzle-orm/pg-core';
 
 /**
  * Tables for the optional account. The first four (user, session, account,
@@ -91,6 +91,38 @@ export const userProgress = pgTable('user_progress', {
   version: integer('version').notNull().default(0),
   updatedAt: timestamp('updated_at').notNull().defaultNow(),
 });
+
+/**
+ * Every run an account has ever saved, one row each (the numbers of a TypingSession, never typed text).
+ * `user_progress.data` keeps only the newest window of sessions for the devices; this table is the full
+ * history, so any question about past performance can be answered later. `run` holds the per-second
+ * curve and weak spots, kept for the newest runs only (older rows have it null: the numbers are enough).
+ * `id` is the id the browser gave the run, so saving the same run twice changes nothing.
+ * Named typing_session because Better Auth already owns a table called session.
+ */
+export const typingSession = pgTable(
+  'typing_session',
+  {
+    userId: text('user_id')
+      .notNull()
+      .references(() => user.id, { onDelete: 'cascade' }),
+    id: text('id').notNull(),
+    /** When the run ended, in milliseconds since 1970 (the browser's clock). */
+    date: bigint('date', { mode: 'number' }).notNull(),
+    wpm: real('wpm').notNull(),
+    accuracy: real('accuracy').notNull(),
+    correctChars: integer('correct_chars').notNull(),
+    incorrectChars: integer('incorrect_chars').notNull(),
+    totalChars: integer('total_chars').notNull(),
+    /** Seconds. */
+    duration: real('duration').notNull(),
+    /** lesson, practice, speed-test or game. */
+    mode: text('mode').notNull(),
+    modeDetail: text('mode_detail'),
+    run: jsonb('run'),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.id] }), index('typing_session_user_date_idx').on(t.userId, t.date)],
+);
 
 /**
  * The public face of an account on the leaderboard: a username, and a status.

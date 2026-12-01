@@ -36,7 +36,12 @@ export function emptySyncData(): SyncData {
 
 /** Limits that keep one account's data small however long it is used. */
 export const LIMITS = {
+  /** The newest sessions kept in the saved JSON and sent back to devices. The full history is in the typing_session table. */
   sessions: 1000,
+  /** The most sessions one request may carry (a first login from a browser with a long history sends all of it once). */
+  incoming: 30000,
+  /** The newest runs that keep their per-second curves in the typing_session table. */
+  storedCurves: 50,
   /** Only the newest runs keep their per-second curves (the rest would be most of the size). */
   runDetail: 5,
   keyStats: 200,
@@ -137,7 +142,7 @@ function cleanAchievements(x: unknown): Achievement[] {
 
 function cleanProgress(x: unknown): ProgressData | null {
   if (!isObj(x)) return null;
-  const sessions = (Array.isArray(x.sessions) ? x.sessions.slice(-LIMITS.sessions * 2) : []).flatMap((s) => {
+  const sessions = (Array.isArray(x.sessions) ? x.sessions.slice(-LIMITS.incoming) : []).flatMap((s) => {
     const c = cleanSession(s);
     return c ? [c] : [];
   });

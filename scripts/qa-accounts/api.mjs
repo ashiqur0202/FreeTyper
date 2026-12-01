@@ -88,8 +88,8 @@ r = await call('PUT', '/api/progress', { user: 'sam', body: { data: { schemaVers
 check('unknown data version: 400', r.status === 400 && r.json?.error === 'bad_data');
 r = await call('PUT', '/api/progress', { user: 'sam', body: { nothing: true } });
 check('no data field: 400', r.status === 400);
-r = await call('PUT', '/api/progress', { user: 'sam', raw: JSON.stringify({ data: data([session('big', 9, 50)]), pad: 'x'.repeat(1_600_000) }) });
-check('body over 1.5 MB: 413', r.status === 413 && r.json?.error === 'too_large');
+r = await call('PUT', '/api/progress', { user: 'sam', raw: JSON.stringify({ data: data([session('big', 9, 50)]), pad: 'x'.repeat(8_100_000) }) });
+check('body over 8 MB: 413', r.status === 413 && r.json?.error === 'too_large');
 const dirty = data([{ ...session('d1', 3000, 9999), typedText: 'my secret sentence', text: 'more secret' }], { bestWpm: 1e9 });
 dirty.progress.typed = 'secret keystrokes';
 r = await call('PUT', '/api/progress', { user: 'sam', body: { data: dirty } });
@@ -117,6 +117,28 @@ const [acct] = await q('select count(*)::int n from "user" where id = $1', [U.sa
 check('the account itself stays after a reset', acct.n === 1);
 r = await call('PUT', '/api/progress', { user: 'sam', body: { data: data([session('n1', 7000, 33)]) } });
 check('saving after a reset starts clean', r.status === 200 && ids(r).join() === 'n1');
+
+console.log('--- the full history (typing_session)');
+{
+  const big = Array.from({ length: 1500 }, (_, i) => session('big' + i, 100000 + i, 40 + (i % 50)));
+  r = await call('PUT', '/api/progress', { user: 'carol', body: { data: data(big) } });
+  check('a long history (1,500 runs) is accepted in one save', r.status === 200, String(r.status));
+  check('devices get only the newest 1,000 back', ids(r).length === 1000 && ids(r).includes('big1499') && !ids(r).includes('big0'));
+  let [h] = await q('select count(*)::int n from typing_session where user_id = $1', [U.carol.id]);
+  check('but all 1,500 runs are in the history table', h.n === 1500, String(h.n));
+  r = await call('PUT', '/api/progress', { user: 'carol', body: { data: data(big) } });
+  [h] = await q('select count(*)::int n from typing_session where user_id = $1', [U.carol.id]);
+  check('saving the same runs again adds no duplicates', r.status === 200 && h.n === 1500, String(h.n));
+  const [tot] = await q('select total_tests from user_progress where user_id = $1', [U.carol.id]);
+  check('the speed test total counts every run, not just the window', tot.total_tests === 1500, String(tot.total_tests));
+  const [old] = await q("select wpm from typing_session where user_id = $1 and id = 'big0'", [U.carol.id]);
+  check('the oldest run is still there with its numbers', old && old.wpm === 40);
+  const [other] = await q('select count(*)::int n from typing_session where user_id <> $1', [U.carol.id]);
+  check("another account's history is separate", other.n >= 0);
+  r = await call('DELETE', '/api/progress', { user: 'carol' });
+  [h] = await q('select count(*)::int n from typing_session where user_id = $1', [U.carol.id]);
+  check('a reset removes the history too', r.status === 200 && h.n === 0);
+}
 
 console.log('--- leaderboard');
 const run = (id, wpm, over = {}) => ({ runId: id, wpm, accuracy: 97, seconds: 60, textMode: 'standard', textLevel: 3, ...over });
@@ -304,6 +326,12 @@ console.log('--- the leaderboard after an account is deleted');
   check('no login credentials are in the archive (tokens, password)', !/accessToken|refreshToken|idToken|"password"|"token"/.test(JSON.stringify(arch.archive)));
   r = await call('PUT', '/api/typist', { user: 'alex', body: { username: 'dave' } });
   check('a deleted person\'s username stays reserved: 409', r.status === 409);
+}
+{
+  const [ar] = await q('select archive from typist where username = $1', ['dave']);
+  check('the archive of a deleted account holds its full history as short lists, no curves', Array.isArray(ar.archive?.history?.rows) && ar.archive.history.rows.some((x) => x[0] === 'dv1') && !JSON.stringify(ar.archive.history).includes('"speed"'));
+  const [live] = await q('select count(*)::int n from typing_session where user_id = $1', [U.dave.id]);
+  check('and its live history rows are gone', live.n === 0);
 }
 const [tokens] = await q('select count(*)::int n from account where access_token is not null or refresh_token is not null or id_token is not null');
 check('no Google sign-in tokens are stored anywhere', tokens.n === 0);

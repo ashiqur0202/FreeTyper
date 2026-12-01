@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
-import { and, eq, gte, sql } from 'drizzle-orm';
+import { and, asc, eq, gte, sql } from 'drizzle-orm';
 import type { PgDatabase, PgQueryResultHKT } from 'drizzle-orm/pg-core';
-import { account, score, scoreReport, typist, user, userProgress } from '@/lib/db/schema';
+import { account, score, scoreReport, typingSession, typist, user, userProgress } from '@/lib/db/schema';
 import type * as schema from '@/lib/db/schema';
 import {
   BOARD_MIN_SECONDS, checkScore, checkUsername, ignoredReason, MAX_REPORTS_PER_DAY, MAX_SCORES_PER_HOUR, periodStart, suggestUsername, timingPossible,
@@ -71,7 +71,13 @@ export async function markTypistDeleted(db: LbDb, userId: string, now = new Date
   const [u] = await db.select().from(user).where(eq(user.id, userId));
   const links = await db.select({ providerId: account.providerId, accountId: account.accountId }).from(account).where(eq(account.userId, userId));
   const [progress] = await db.select().from(userProgress).where(eq(userProgress.userId, userId));
-  const archive = u ? { email: u.email, emailVerified: u.emailVerified, name: u.name, image: u.image, joinedAt: u.createdAt, logins: links, progress: progress ?? null } : null;
+  // The full history of runs (its table goes with the account): numbers only, one short list per run, without the per-second curves.
+  const runs = await db.select().from(typingSession).where(eq(typingSession.userId, userId)).orderBy(asc(typingSession.date), asc(typingSession.id));
+  const history = {
+    columns: ['id', 'date', 'wpm', 'accuracy', 'correctChars', 'incorrectChars', 'totalChars', 'duration', 'mode', 'modeDetail'],
+    rows: runs.map((r) => [r.id, r.date, r.wpm, r.accuracy, r.correctChars, r.incorrectChars, r.totalChars, r.duration, r.mode, r.modeDetail]),
+  };
+  const archive = u ? { email: u.email, emailVerified: u.emailVerified, name: u.name, image: u.image, joinedAt: u.createdAt, logins: links, progress: progress ?? null, history } : null;
   await db.update(typist).set({ status: 'deleted', deletedAt: now, ...(archive ? { archive } : {}) }).where(eq(typist.userId, userId));
 }
 

@@ -182,4 +182,14 @@ t('hasProgress: an untouched copy has none; any session, lesson, smart round or 
   assert.equal(hasProgress(data({ smart: { version: 1, unlocked: 3, difficulty: 2, rounds: 4, keys: {}, history: [] } })), true);
   assert.equal(hasProgress(data({ daily: { '2026-11-01': { wpm: 50, accuracy: 95, runs: 1 } } })), true);
 });
+t('size: a request can carry a long history (a first login from a browser with thousands of runs loses none), up to the stated limit', () => {
+  const many = Array.from({ length: 5000 }, (_, i) => session('q' + i, 1000 + i, {}));
+  const p = parseSyncData(data({ progress: progress({ sessions: many }) }));
+  assert.equal(p.progress.sessions.length, 5000);
+  const huge = Array.from({ length: LIMITS.incoming + 10 }, (_, i) => session('z' + i, 1000 + i, {}));
+  assert.equal(parseSyncData(data({ progress: progress({ sessions: huge }) })).progress.sessions.length, LIMITS.incoming);
+  // the saved window and what goes back to devices is still the newest 1,000
+  assert.equal(merge(data({ progress: progress({ sessions: many }) }), emptySyncData()).progress.sessions.length, LIMITS.sessions);
+});
+
 console.log(`\n${n} passed`);

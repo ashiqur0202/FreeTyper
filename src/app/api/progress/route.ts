@@ -8,8 +8,8 @@ import { deleteProgress, loadProgress, saveMerged } from '@/lib/sync/store';
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
-/** An account's whole progress is small; anything bigger is not ours. */
-const MAX_BODY_BYTES = 1_500_000;
+/** A first login may send a long history once (up to LIMITS.incoming sessions, about 5 MB); anything bigger is not ours. */
+const MAX_BODY_BYTES = 8_000_000;
 
 const json = (body: unknown, status = 200) => Response.json(body, { status, headers: { 'Cache-Control': 'no-store' } });
 

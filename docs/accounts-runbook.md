@@ -6,6 +6,7 @@ Written 2026-11-27, the day optional accounts went live (master `cc09d0a`). Read
 
 - **Optional login, Google only.** Guest mode is the default and never depends on the server. Logging in only adds: progress follows you to other devices, and comes back after clearing the browser. No password, no email login yet.
 - **Synced data (four browser keys):** `freetyper-progress`, `freetyper-course-progress`, `freetyper-smart-progress`, `freetyper-daily-challenge`. Not synced: settings, texts, speed log, mouse progress, certificate name. Never typed text.
+- **Full history kept (added 2026-12-01, Ashiqur: "keep all records, to use the data from different angles in future"):** every run an account ever saves is one row in the `typing_session` table (user, run id, date in ms, wpm, accuracy, correct/incorrect/total characters, seconds, mode `lesson`/`practice`/`speed-test`/`game`, mode detail). `user_progress.data` still holds only the newest 1,000 sessions (`LIMITS.sessions`), which is what devices receive and keep. The per-second curve and weak spots (`run`) are kept for the newest 50 runs only (`LIMITS.storedCurves`); older rows have `run` null. A request may carry up to 30,000 sessions (`LIMITS.incoming`, body limit 8 MB) so a first login from a browser with a long history sends it all once. `user_progress.total_tests` is the real count of speed tests in the table. Migration `0003_typing_sessions.sql` also copied every session already in `user_progress.data` (safe to repeat). Saving the same run twice changes nothing (primary key user + run id). Guests keep everything in the browser only. Never typed text.
 - **Rules that must not break:** merging never lowers a number and gives the same answer in either order; a reset also removes the account copy first; the site must keep working with the server or the database down.
 
 ## 2. Where things live
@@ -31,6 +32,7 @@ Code map: `src/lib/auth.ts` (Better Auth, Google, no tokens stored), `src/lib/db
 2. Anything touching login, sync or the database: also run the real-server QA kit (47 checks) and click through the browser flows with a real session cookie.
 3. Test BOTH builds: guest (set the five variables to empty on the command line) and deployment-like (set them). A local `.env.local` with placeholders switches login on in local builds too.
 4. Fast-forward master, push, wait about 7 minutes, then check the live pages and the application log for `[migrate] database is up to date.`.
+   **Release with migration 0003 (typing_session), extra steps:** before the push take a manual backup (Coolify, `freetyper-db`, Backups, run one now) and note the row counts (`select count(*) from user_progress;`). The migration runs at start: look in the application log for `[migrate] database is up to date.` (a failure says `[migrate] FAILED` and the site still starts; the migration runs in one transaction, so a failed one changes nothing). Then check `select user_id, count(*) from typing_session group by 1;` against `select user_id, jsonb_array_length(data->'progress'->'sessions') from user_progress;` (the first count is at least the second for every account).
 5. **Rollback:** Coolify, FreeTyper, Deployments, pick the previous deployment, Redeploy. The database keeps its tables (migrations only add).
 
 ## 4. Looking at the database
@@ -55,6 +57,8 @@ Daily dump on the server disk (Coolify, `freetyper-db`, Backups: list, Download)
 - No password login, ever. Google tokens are never stored. Account deletion removes everything of theirs.
 - Merge question only when both the device and the account already hold progress; otherwise silent.
 - Own-origin check on every write; typed text never leaves the browser.
+- **Keep all records (Ashiqur, 2026-12-01):** one row per run in `typing_session` instead of trimming to 1,000. Row size is about 100 to 150 bytes, so a million runs is roughly 200 MB; curves only for the newest 50 runs. Deleting an account removes its rows (foreign key cascade), and the archive on the `typist` row now also holds the history as short lists (`archive.history.columns` and `rows`, no curves), following the earlier decision that deleted accounts keep their data.
+- **What "best" means (checked in `useTypingProgress.ts`):** the stored counter `bestWpm` rises on speed tests, lessons and practice, not games; `total_tests` and the speed test count are speed tests only; time typed, words typed and the streak count every mode. For a clean "lifetime best" on the performances panel use speed tests only, worked out from `typing_session` (`mode = 'speed-test'`), and keep `bestWpm` for achievements.
 - No paid off-server backup for now (Ashiqur, 2026-11-27: "i don't want to spend money now"); revisit before many people sign up (Cloudflare R2 needs a subscription on the card on file, $0 due, billed only above free limits).
 - Demo first, build after approval; all QA done by Claude with the tools.
 
