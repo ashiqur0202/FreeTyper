@@ -95,6 +95,29 @@ Stay in the thread to answer. Don't cross-post the same text to several subs on 
 - 2026-11-30: **Reddit account created by Ashiqur.** r/typing post (his real 46 WPM, 100 % accuracy result; asking for consistency tips) **removed by Reddit's filters**; modmail links all failed (new account limits). Plan: a week of link-free helpful comments, then modmail or one text-only repost around 2026-12-07.
 - 2026-11-30 19:13: **Permanently banned from r/typing** (modmail: "your post violates this community's rules"; rule not named). No alt accounts there. Lesson: a brand-new account posting about its own site in a small sub gets banned; read the sub rules and build comment history first.
 
+- Before 2026-12-01: **IgnLab, ListMe, Wares.gg SUBMITTED by Ashiqur** (dates and results not recorded; check status with AlternativeTo/SaaSHub around 2026-12-06).
+- 2026-12-01: **Muse growth report reviewed** (`FreeTyper Growth Opportunities.html`, repo root, untracked). Claude spot-checked: its "good typing speed" and "data-entry" page ideas already exist as blog posts; traffic figures not checked (Friday analytics). Ashiqur's decisions:
+  - YES: free launch queues (below), 2-minute and 10-minute test pages, per-language code test pages, later a 10-key (numpad, KPH) test.
+  - NO: emailing or pitching listicle authors (Presspace, Agathox and the rest).
+  - Skipped by Claude's advice: 10/15/30-second pages (thin near-copies), SaaSHub's 110-directory list (low quality), verifiable certificate for now (only logged-in server-saved runs could be truly verified).
+
+## Free launch queues (from the Muse report, 2026-12-01; Ashiqur submits, never pay the skip-the-queue fee)
+Same text for all, edit to fit each form's limits:
+- **Name:** FreeTyper · **URL:** https://freetyper.com · **Pricing:** Free · **Category:** Education / Productivity
+- **Tagline (60 chars):** Free typing lessons that adapt to the keys you miss
+- **Short description:** A free touch-typing course in the browser. Smart lessons open one key at a time as you master them, practice text adapts to your weak keys, and a 34-lesson course runs from the home row to numbers and symbols. Also speed tests from 15 seconds to 30 minutes, a keyboard finger guide, progress tracking and typing games. No signup; optional Google login syncs progress.
+
+| Site | Notes from the report (not checked by Claude) | Status |
+|---|---|---|
+| Uneed (uneed.best/submit-a-tool) | free queue 50+ days, so submit first; dofollow | [ ] |
+| MicroLaunch (microlaunch.net) | free, month-long exposure; skip Pro | [ ] |
+| Launching Next (launchingnext.com) | free reviewed listing, permanent; skip $99 fast review | [ ] |
+| SideProjectors (sideprojectors.com) | free; nofollow | [ ] |
+| TinyLaunch / Tiny Startups | weekly board, permanent listing; submit URL not verified, use the site's own link | [ ] |
+| Startup Stash (startupstash.com/add-listing) | free, curated; skip premium | [ ] |
+| Peerlist Launchpad (peerlist.io/launchpad) | weekly from Monday 00:00 UTC; needs a verified profile; a Monday before Christmas week | [ ] |
+| DevHunt (devhunt.org) | developer tools only; wait until the code test pages are live | [ ] |
+
 ## Accounts Ashiqur must create (Claude cannot)
 - [x] Hacker News: **AshiqurRahman**, created 2026-11-29
 - [x] Product Hunt: logged in 2026-11-29, "Submit a product" page opens
