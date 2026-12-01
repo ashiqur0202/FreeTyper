@@ -95,11 +95,16 @@ t('average and change: weighted by tests, and the last third against the first t
 t('totals: speed tests only, the streak is zero once the last practice day is before yesterday, since is the first session of any kind', () => {
   const progress = (last, current) => ({ sessions: [test(at(2026, 11, 5), 50), test(at(2026, 10, 1), 20, { mode: 'game' })], achievements: [], keyStats: {}, streak: { current, best: 12, lastPracticeDate: last }, totalTypingTime: 22320, wordsTyped: 1, bestWpm: 50, bestAccuracy: 90 });
   const a = S.totals(progress('2026-12-01', 5), NOW);
-  assert.deepEqual([a.tests, a.seconds, a.streak, a.bestStreak, a.since], [1, 22320, 5, 12, at(2026, 10, 1)]);
+  assert.deepEqual([a.tests, a.words, a.seconds, a.streak, a.bestStreak, a.since], [1, 1, 22320, 5, 12, at(2026, 10, 1)]);
   assert.equal(S.totals(progress('2026-11-30', 4), NOW).streak, 4, 'yesterday still counts');
   assert.equal(S.totals(progress('2026-11-28', 4), NOW).streak, 0);
   assert.equal(S.totals(progress('', 0), NOW).streak, 0);
   assert.equal(S.totals({ ...progress('', 0), sessions: [] }, NOW).since, null);
+});
+
+t('average accuracy: over speed tests only, whole percent, null with none', () => {
+  assert.equal(S.averageAccuracy([]), null);
+  assert.equal(S.averageAccuracy([test(1, 50, { accuracy: 97 }), test(2, 60, { accuracy: 94 }), test(3, 70, { accuracy: 20, mode: 'game' })]), 96);
 });
 
 t('time typed is written in its two biggest units', () => {

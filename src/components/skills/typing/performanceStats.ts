@@ -94,6 +94,12 @@ export function bestByLength(sessions: TypingSession[]): { seconds: number; wpm:
   return [...best.entries()].sort((a, b) => a[0] - b[0]).map(([seconds, wpm]) => ({ seconds, wpm: round(wpm) }));
 }
 
+/** Average accuracy over all speed tests, as a whole percent (null with none). */
+export function averageAccuracy(sessions: TypingSession[]): number | null {
+  const tests = speedTests(sessions);
+  return tests.length ? round(mean(tests.map((s) => s.accuracy))) : null;
+}
+
 // ---------------------------------------------------------------- the trend
 
 export interface Series {
@@ -174,6 +180,8 @@ const dateKey = (t: number) => {
 
 export interface Totals {
   tests: number;
+  /** Words typed in every mode (five characters each). */
+  words: number;
   /** Seconds typed in every mode, games included (the account's own counter). */
   seconds: number;
   /** The streak as it stands today: zero when the last practice day was before yesterday. */
@@ -189,6 +197,7 @@ export function totals(progress: ProgressData, now = Date.now()): Totals {
   const first = progress.sessions.reduce<number | null>((m, s) => (m === null || s.date < m ? s.date : m), null);
   return {
     tests: speedTests(progress.sessions).length,
+    words: progress.wordsTyped,
     seconds: progress.totalTypingTime,
     streak: alive ? progress.streak.current : 0,
     bestStreak: progress.streak.best,

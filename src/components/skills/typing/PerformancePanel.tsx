@@ -5,6 +5,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { inkOnAccent } from './inkOnAccent';
 import {
   RANGES,
+  averageAccuracy,
   bestByLength,
   calendar,
   change,
@@ -197,6 +198,7 @@ export default function PerformancePanel({ progress }: { progress: ProgressData 
   const tot = useMemo(() => totals(progress), [progress]);
   const cal = useMemo(() => calendar(sessions), [sessions]);
   const weak = useMemo(() => weakKeys(progress.keyStats), [progress.keyStats]);
+  const accuracy = useMemo(() => averageAccuracy(sessions), [sessions]);
 
   if (!best || !avg) return null;
   const lvl = levelOf(best.wpm);
@@ -210,7 +212,7 @@ export default function PerformancePanel({ progress }: { progress: ProgressData 
   const big = { fontFamily: SERIF } as const;
 
   return (
-    <section aria-label="Your performance" className="perf-panel mb-[1.2em] overflow-hidden rounded-[1.1em] border border-surface-border bg-surface-raised shadow-[inset_0_1px_0_color-mix(in_srgb,var(--color-text-bright)_6%,transparent)]" style={{ ['--ink' as string]: ink }}>
+    <section aria-label="Your performance" className="perf-panel mb-[1.4em] mt-[2.4em] overflow-hidden rounded-[1.1em] border border-surface-border bg-surface-raised shadow-[inset_0_1px_0_color-mix(in_srgb,var(--color-text-bright)_6%,transparent)]" style={{ ['--ink' as string]: ink }}>
       <div className="grid grid-cols-2 sm:grid-cols-3">
         <div className={cell}>
           <p className={label}>Lifetime best</p>
@@ -309,6 +311,24 @@ export default function PerformancePanel({ progress }: { progress: ProgressData 
               );
             })}
           </div>
+          {weak.length > 0 && (
+            <div className="mt-[0.8em] grid gap-[0.6em]">
+              <p className={label}>Weakest keys · all time</p>
+              <div className="flex flex-wrap items-center gap-[0.45em]">
+                {weak.map((k) => (
+                  <span key={k.key} className="inline-flex items-baseline gap-[0.5em] rounded-[0.55em] border border-b-[3px] border-surface-border bg-surface px-[0.7em] py-[0.15em] font-mono text-[0.9em] text-text-bright">
+                    <b className="font-medium uppercase">{k.key}</b>
+                    <em className="font-sans text-[0.82em] not-italic text-text-dim">
+                      {k.errors} {k.errors === 1 ? 'error' : 'errors'}
+                    </em>
+                  </span>
+                ))}
+              </div>
+              <Link href="/typing-practice" className="justify-self-start text-[0.88em] font-semibold text-accent underline underline-offset-[4px]">
+                Practice these keys
+              </Link>
+            </div>
+          )}
         </div>
 
         <div className={`${cell} grid content-start gap-[0.6em] border-t border-surface-border sm:border-l sm:border-t-0`}>
@@ -323,6 +343,16 @@ export default function PerformancePanel({ progress }: { progress: ProgressData 
             <div className="flex items-baseline justify-between gap-[0.6em]">
               <dt>Speed tests</dt>
               <dd className="font-mono text-[1.05em] text-text-bright">{tot.tests}</dd>
+            </div>
+            {accuracy !== null && (
+              <div className="flex items-baseline justify-between gap-[0.6em]">
+                <dt>Average accuracy</dt>
+                <dd className="font-mono text-[1.05em] text-text-bright">{accuracy}%</dd>
+              </div>
+            )}
+            <div className="flex items-baseline justify-between gap-[0.6em]">
+              <dt>Words typed</dt>
+              <dd className="font-mono text-[1.05em] text-text-bright">{tot.words.toLocaleString('en-US')}</dd>
             </div>
             <div className="flex items-baseline justify-between gap-[0.6em]">
               <dt>Time typed</dt>
@@ -399,22 +429,6 @@ export default function PerformancePanel({ progress }: { progress: ProgressData 
         </div>
       </div>
 
-      {weak.length > 0 && (
-        <div className="flex flex-wrap items-center gap-[0.5em] border-t border-surface-border px-[1.1em] py-[0.8em] sm:px-[1.4em]">
-          <span className={`${label} mr-[0.3em]`}>Weakest keys · all time</span>
-          {weak.map((k) => (
-            <span key={k.key} className="inline-flex items-baseline gap-[0.5em] rounded-[0.55em] border border-b-[3px] border-surface-border bg-surface px-[0.7em] py-[0.15em] font-mono text-[0.9em] text-text-bright">
-              <b className="font-medium uppercase">{k.key}</b>
-              <em className="font-sans text-[0.82em] not-italic text-text-dim">
-                {k.errors} {k.errors === 1 ? 'error' : 'errors'}
-              </em>
-            </span>
-          ))}
-          <Link href="/typing-practice" className="ml-auto text-[0.88em] font-semibold text-accent underline underline-offset-[4px]">
-            Practice these
-          </Link>
-        </div>
-      )}
     </section>
   );
 }
