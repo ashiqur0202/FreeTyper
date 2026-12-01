@@ -8,7 +8,7 @@ import type { RunRank } from '@/lib/leaderboard/client';
 import type { CardBoard } from '@/lib/leaderboard/store';
 import { LEVELS, levelIndex } from './levelLadder';
 import RunGraph from './RunGraph';
-import { shareResult, type ShareExtra } from './shareImage';
+import { shareFormat, shareResult, type ShareExtra } from './shareImage';
 import type { TypingSession } from './types';
 
 interface TestFinishedProps {
@@ -202,6 +202,8 @@ function ShareTray({ run, rank, period, previousWpm, average }: { run: TypingSes
   const [showRank, setShowRank] = useState<boolean | null>(null);
   const [done, setDone] = useState<ShareState>('');
   const [imagePreview, setImagePreview] = useState<string | null>(null);
+  // Phones get a square picture; the link card is always wide.
+  const [format] = useState(shareFormat);
   const canLink = !!ranked?.scoreId;
   // A slower run than your best does not claim a rank in the picture unless you tick the box.
   const fromBest = rankSource(board, run.wpm).fromBest;
@@ -224,6 +226,7 @@ function ShareTray({ run, rank, period, previousWpm, average }: { run: TypingSes
   // The picture shown is the real one that would be saved (image) or the real preview card of the link.
   const linkPreview = mode === 'link' && canLink ? `/r/${ranked?.scoreId}/og${rankOn && board ? `?p=${period}` : ''}` : null;
   const preview = linkPreview ?? imagePreview;
+  const square = !linkPreview && format === 'square';
   useEffect(() => {
     if (linkPreview) return;
     let url: string | null = null;
@@ -291,9 +294,9 @@ function ShareTray({ run, rank, period, previousWpm, average }: { run: TypingSes
       <div className="overflow-hidden rounded-[0.5em] border border-surface-border bg-surface-raised">
         {preview ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={preview} alt="Preview of the result picture" className="block aspect-[1200/630] w-full object-cover" />
+          <img src={preview} alt="Preview of the result picture" className={`block w-full object-cover ${square ? 'aspect-square' : 'aspect-[1200/630]'}`} />
         ) : (
-          <div className="aspect-[1200/630] w-full animate-pulse bg-surface-raised" />
+          <div className={`w-full animate-pulse bg-surface-raised ${square ? 'aspect-square' : 'aspect-[1200/630]'}`} />
         )}
       </div>
       {ranked && board && (

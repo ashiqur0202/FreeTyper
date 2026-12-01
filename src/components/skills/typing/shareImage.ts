@@ -10,6 +10,13 @@ export type { ShareOutcome };
 export const SHARE_W = 1200;
 export const SHARE_H = 630;
 
+/** Wide (1200x630) for computers; square (1080x1080) on phones, where it fills the chat or feed and the text stays readable. */
+export type ShareFormat = 'wide' | 'square';
+
+export function shareFormat(): ShareFormat {
+  return typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(max-width: 767px)').matches ? 'square' : 'wide';
+}
+
 export type ShareSource = 'speed_test' | 'practice' | 'lessons';
 
 export function shareSourceOf(mode: TypingSession['mode']): ShareSource {
@@ -43,7 +50,7 @@ function modeTitle(run: TypingSession) {
 
 /** Optional extras for the picture. */
 export interface ShareExtra {
-  /** For example "#2 today", drawn as "Nº 2 today" in the top right. */
+  /** For example "#2 today", drawn in the top right. */
   rankText?: string;
   /** The leaderboard username, drawn in the footer. */
   username?: string;
@@ -133,7 +140,7 @@ function tracked(ctx: CanvasRenderingContext2D, f: Fonts, text: string, x: numbe
 }
 
 /** Film grain from a fixed seed, so the same run always gives the same picture. */
-function grain(ctx: CanvasRenderingContext2D) {
+function grain(ctx: CanvasRenderingContext2D, W: number, H: number) {
   const tile = document.createElement('canvas');
   tile.width = tile.height = 220;
   const g = tile.getContext('2d');
@@ -153,13 +160,11 @@ function grain(ctx: CanvasRenderingContext2D) {
   ctx.globalAlpha = 0.08;
   ctx.globalCompositeOperation = 'overlay';
   ctx.fillStyle = pattern;
-  ctx.fillRect(0, 0, SHARE_W, SHARE_H);
+  ctx.fillRect(0, 0, W, H);
   ctx.restore();
 }
 
-function background(ctx: CanvasRenderingContext2D) {
-  const W = SHARE_W;
-  const H = SHARE_H;
+function background(ctx: CanvasRenderingContext2D, W: number, H: number, inset: number) {
   ctx.fillStyle = BG;
   ctx.fillRect(0, 0, W, H);
   let g = ctx.createRadialGradient(W * 0.2, 0, 0, W * 0.2, 0, W);
@@ -178,8 +183,8 @@ function background(ctx: CanvasRenderingContext2D) {
   sheen.addColorStop(0.65, 'rgba(255,255,255,0)');
   ctx.fillStyle = sheen;
   ctx.fillRect(0, 0, W, H);
-  grain(ctx);
-  roundRect(ctx, 24, 24, W - 48, H - 48, 22);
+  grain(ctx, W, H);
+  roundRect(ctx, inset, inset, W - inset * 2, H - inset * 2, 22);
   ctx.strokeStyle = foil(ctx, 0, W, 0, H);
   ctx.globalAlpha = 0.5;
   ctx.lineWidth = 1.5;
@@ -214,28 +219,76 @@ function clip(ctx: CanvasRenderingContext2D, text: string, maxW: number) {
   return `${t.trimEnd()}…`;
 }
 
+/** Where everything goes in each format. Small text is sized so it still reads when a feed shows the picture at phone width. */
+interface Layout {
+  W: number;
+  H: number;
+  inset: number;
+  P: number;
+  top: number;
+  logo: number;
+  brand: number;
+  /** Test-setting chips: beside the brand (null) or on their own line at this y. */
+  chipsY: number | null;
+  chipFont: number;
+  chipH: number;
+  rank: number;
+  label: number;
+  tiny: number;
+  heroY: number;
+  hero: number;
+  levelY: number;
+  levelW: number;
+  chart: { x: number; y: number; w: number; h: number };
+  /** Label and number baselines are offsets from the top of each row. */
+  stats: { y: number; rowH: number; cols: number; value: number; labelY: number; valueY: number };
+  keysY: number;
+  /** Username and date: right side of the footer (wide) or right side of the chips line (square). */
+  keyFont: number;
+  footY: number;
+  dateY: number;
+  cta: number;
+  site: number;
+}
+
+const WIDE: Layout = {
+  W: SHARE_W, H: SHARE_H, inset: 24, P: 64, top: 70, logo: 34, brand: 16, chipsY: null, chipFont: 12, chipH: 28, rank: 44, label: 14, tiny: 12,
+  heroY: 262, hero: 190, levelY: 322, levelW: 470, chart: { x: 610, y: 150, w: 526, h: 180 }, stats: { y: 392, rowH: 84, cols: 6, value: 36, labelY: 27, valueY: 70 },
+  keysY: 578, keyFont: 16, footY: 578, dateY: 550, cta: 24, site: 17,
+};
+
+const SQUARE: Layout = {
+  W: 1080, H: 1080, inset: 26, P: 72, top: 96, logo: 50, brand: 26, chipsY: 136, chipFont: 19, chipH: 42, rank: 72, label: 22, tiny: 19,
+  heroY: 382, hero: 200, levelY: 462, levelW: 936, chart: { x: 72 + 56, y: 578, w: 1080 - 144 - 56, h: 128 },
+  stats: { y: 766, rowH: 86, cols: 3, value: 40, labelY: 31, valueY: 73 },
+  keysY: 980, keyFont: 22, footY: 1034, dateY: 164, cta: 36, site: 24,
+};
+
 /** Net speed (gold line), raw speed (dashed) and the points with mistakes (red dots), with axes. */
-function speedChart(ctx: CanvasRenderingContext2D, f: Fonts, d: NonNullable<TypingSession['run']>, seconds: number, x: number, y: number, w: number, h: number) {
+function speedChart(ctx: CanvasRenderingContext2D, f: Fonts, L: Layout, d: NonNullable<TypingSession['run']>, seconds: number) {
+  const { x, y, w, h } = L.chart;
+  const k = L.tiny / 12;
   const net = d.speed;
   const raw = d.raw.length >= 2 ? d.raw : [];
-  // At most six grid lines, on round numbers
+  // Round numbers, with grid lines no closer than about two lines of the axis text
   const peak = Math.max(20, Math.max(...net, ...raw) * 1.08);
-  const step = [20, 40, 50, 100, 200, 500].find((s) => peak / s <= 6) ?? 1000;
+  const maxSteps = Math.max(2, Math.floor(h / (L.tiny * 2.2)));
+  const step = [20, 40, 50, 100, 200, 500].find((s) => peak / s <= maxSteps) ?? 1000;
   const top = Math.ceil(peak / step) * step;
   const px = (i: number, n: number) => x + (i / (n - 1)) * w;
   const py = (v: number) => y + h - (Math.max(0, v) / top) * h;
 
-  ctx.font = `500 11px ${f.sans}`;
+  ctx.font = `500 ${L.tiny}px ${f.sans}`;
   for (let v = 0; v <= top; v += step) {
     ctx.fillStyle = v ? HAIR : 'rgba(239,233,218,0.25)';
     ctx.fillRect(x, py(v), w, 1);
     ctx.fillStyle = MUTE;
     ctx.textAlign = 'right';
-    ctx.fillText(String(v), x - 10, py(v) + 4);
+    ctx.fillText(String(v), x - 10 * k, py(v) + L.tiny * 0.35);
   }
   [0, 0.5, 1].forEach((t) => {
     ctx.textAlign = t === 0 ? 'left' : t === 1 ? 'right' : 'center';
-    ctx.fillText(formatDuration(Math.round(seconds * t)), x + w * t, y + h + 22);
+    ctx.fillText(formatDuration(Math.round(seconds * t)), x + w * t, y + h + L.tiny * 2);
   });
   ctx.textAlign = 'left';
 
@@ -253,9 +306,9 @@ function speedChart(ctx: CanvasRenderingContext2D, f: Fonts, d: NonNullable<Typi
 
   if (raw.length) {
     path(raw);
-    ctx.setLineDash([5, 6]);
+    ctx.setLineDash([5 * k, 6 * k]);
     ctx.strokeStyle = 'rgba(239,233,218,0.38)';
-    ctx.lineWidth = 1.5;
+    ctx.lineWidth = 1.5 * k;
     ctx.stroke();
     ctx.setLineDash([]);
   }
@@ -273,7 +326,7 @@ function speedChart(ctx: CanvasRenderingContext2D, f: Fonts, d: NonNullable<Typi
 
   path(net);
   ctx.strokeStyle = foil(ctx, x, x + w);
-  ctx.lineWidth = 2.5;
+  ctx.lineWidth = 2.5 * k;
   ctx.lineJoin = 'round';
   ctx.shadowColor = hexA(GOLD, 0.5);
   ctx.shadowBlur = 10;
@@ -283,43 +336,44 @@ function speedChart(ctx: CanvasRenderingContext2D, f: Fonts, d: NonNullable<Typi
   d.errors.forEach((e, i) => {
     if (e > 0 && i < n) {
       ctx.beginPath();
-      ctx.arc(px(i, n), py(net[i]), 4, 0, Math.PI * 2);
+      ctx.arc(px(i, n), py(net[i]), 4 * k, 0, Math.PI * 2);
       ctx.fillStyle = RED;
       ctx.fill();
-      ctx.lineWidth = 2;
+      ctx.lineWidth = 2 * k;
       ctx.strokeStyle = BG;
       ctx.stroke();
     }
   });
 
-  // Title on the left, legend on the right
-  tracked(ctx, f, 'SPEED OVER THE RUN', x, y - 14, 11, CREAM, 600, 0.25);
+  // Title on the left (it starts at the axis labels), legend on the right
+  const ty = y - L.tiny * 1.4;
+  tracked(ctx, f, 'SPEED OVER THE RUN', L.chipsY === null ? x : L.P, ty, L.tiny, CREAM, 600, 0.2);
   let lx = x + w;
   const item = (label: string, mark: (ex: number, ey: number) => void) => {
-    ctx.font = `500 11px ${f.sans}`;
-    spaced(ctx, 1.5);
+    ctx.font = `500 ${L.tiny}px ${f.sans}`;
+    spaced(ctx, 1.5 * k);
     ctx.textAlign = 'right';
     ctx.fillStyle = MUTE;
-    ctx.fillText(label, lx, y - 14);
+    ctx.fillText(label, lx, ty);
     const tw = ctx.measureText(label).width;
     spaced(ctx, 0);
     ctx.textAlign = 'left';
-    mark(lx - tw - 10, y - 18);
-    lx -= tw + 34;
+    mark(lx - tw - 10 * k, ty - L.tiny * 0.35);
+    lx -= tw + 34 * k;
   };
   item('ERRORS', (ex, ey) => {
     ctx.beginPath();
-    ctx.arc(ex - 4, ey, 4, 0, Math.PI * 2);
+    ctx.arc(ex - 4 * k, ey, 4 * k, 0, Math.PI * 2);
     ctx.fillStyle = RED;
     ctx.fill();
   });
   if (raw.length) {
     item('RAW', (ex, ey) => {
-      ctx.setLineDash([4, 4]);
+      ctx.setLineDash([4 * k, 4 * k]);
       ctx.strokeStyle = 'rgba(239,233,218,0.5)';
-      ctx.lineWidth = 1.5;
+      ctx.lineWidth = 1.5 * k;
       ctx.beginPath();
-      ctx.moveTo(ex - 18, ey);
+      ctx.moveTo(ex - 18 * k, ey);
       ctx.lineTo(ex, ey);
       ctx.stroke();
       ctx.setLineDash([]);
@@ -327,56 +381,69 @@ function speedChart(ctx: CanvasRenderingContext2D, f: Fonts, d: NonNullable<Typi
   }
   item('NET', (ex, ey) => {
     ctx.fillStyle = GOLD;
-    ctx.fillRect(ex - 18, ey - 1.5, 18, 3);
+    ctx.fillRect(ex - 18 * k, ey - 1.5 * k, 18 * k, 3 * k);
   });
 }
 
 /** All five levels as short bars, filled up to this speed. */
-function levelLadder(ctx: CanvasRenderingContext2D, f: Fonts, wpm: number, x: number, y: number, w: number) {
+function levelLadder(ctx: CanvasRenderingContext2D, f: Fonts, L: Layout, wpm: number) {
+  const x = L.P;
+  const y = L.levelY;
+  const w = L.levelW;
+  const k = L.tiny / 12;
   const current = levelIndex(wpm);
   const next = nextStep(wpm);
-  tracked(ctx, f, `LEVEL · ${LEVELS[current].name.toUpperCase()}`, x, y - 14, 11, CREAM, 700, 0.28);
-  tracked(ctx, f, next ? `+${next.gap} TO ${next.name.toUpperCase()}` : 'TOP LEVEL', x + w, y - 14, 11, MUTE, 600, 0.22, 'right');
-  const gap = 6;
+  tracked(ctx, f, `LEVEL · ${LEVELS[current].name.toUpperCase()}`, x, y - L.label * 1.1, L.label, CREAM, 700, 0.2);
+  tracked(ctx, f, next ? `+${next.gap} TO ${next.name.toUpperCase()}` : 'TOP LEVEL', x + w, y - L.label * 1.1, L.label, MUTE, 600, 0.16, 'right');
+  const gap = 6 * k;
   const seg = (w - gap * (LEVELS.length - 1)) / LEVELS.length;
   LEVELS.forEach((level, i) => {
     const sx = x + i * (seg + gap);
     const fill = bandFill(wpm, i);
     ctx.fillStyle = HAIR;
-    ctx.fillRect(sx, y, seg, 3);
+    ctx.fillRect(sx, y, seg, 3 * k);
     if (fill) {
       ctx.fillStyle = i === current ? foil(ctx, sx, sx + seg) : hexA(GOLD, 0.45);
-      ctx.fillRect(sx, y, seg * fill, 3);
+      ctx.fillRect(sx, y, seg * fill, 3 * k);
     }
-    tracked(ctx, f, level.name.toUpperCase(), sx, y + 22, 10, i === current ? GOLD : MUTE, i === current ? 700 : 600, 0.2);
+    tracked(ctx, f, level.name.toUpperCase(), sx, y + L.tiny * 2, L.tiny, i === current ? GOLD : MUTE, i === current ? 700 : 600, 0.12);
   });
 }
 
-/** One row of numbers with small labels, split by hairlines. */
-function statRow(ctx: CanvasRenderingContext2D, f: Fonts, stats: Array<[string, string, string]>, x: number, y: number, w: number, rowH: number) {
-  const cw = w / stats.length;
+/** The numbers with small labels, in rows split by hairlines. */
+function statGrid(ctx: CanvasRenderingContext2D, f: Fonts, L: Layout, stats: Array<[string, string, string]>) {
+  const { y, rowH, value, labelY, valueY } = L.stats;
+  const x = L.P;
+  const w = L.W - L.P * 2;
+  // Fewer numbers (no consistency) spread over the row instead of leaving a gap
+  const cols = L.stats.cols === 6 ? stats.length : L.stats.cols;
+  const cw = w / cols;
+  const rows = Math.ceil(stats.length / cols);
   ctx.fillStyle = HAIR;
-  ctx.fillRect(x, y, w, 1);
-  ctx.fillRect(x, y + rowH, w, 1);
-  stats.forEach(([value, label, color], i) => {
-    const cx = x + i * cw;
-    if (i) {
+  for (let r = 0; r <= rows; r++) ctx.fillRect(x, y + r * rowH, w, 1);
+  stats.forEach(([v, label, color], i) => {
+    const cx = x + (i % cols) * cw;
+    const cy = y + Math.floor(i / cols) * rowH;
+    if (i % cols) {
       ctx.fillStyle = HAIR;
-      ctx.fillRect(cx, y + 12, 1, rowH - 24);
+      ctx.fillRect(cx, cy + rowH * 0.15, 1, rowH * 0.7);
     }
-    const tx = cx + (i ? 20 : 0);
-    tracked(ctx, f, label, tx, y + 26, 10, MUTE, 600, 0.25);
-    ctx.font = `400 34px ${f.serif}`;
+    const tx = cx + (i % cols ? L.label * 1.4 : 0);
+    tracked(ctx, f, label, tx, cy + labelY, L.tiny, MUTE, 600, 0.16);
+    ctx.font = `400 ${value}px ${f.serif}`;
     ctx.fillStyle = color;
-    ctx.fillText(value, tx, y + rowH - 14);
+    ctx.fillText(v, tx, cy + valueY);
   });
 }
 
 /** A missed key or letter pair drawn as a small keycap. Returns its width. */
-function keyChip(ctx: CanvasRenderingContext2D, f: Fonts, label: string, x: number, y: number) {
-  ctx.font = `500 15px ${f.mono}`;
-  const w = Math.max(30, ctx.measureText(label).width + 18);
-  roundRect(ctx, x, y - 22, w, 30, 7);
+function keyChip(ctx: CanvasRenderingContext2D, f: Fonts, L: Layout, label: string, x: number) {
+  const size = L.keyFont;
+  const y = L.keysY;
+  ctx.font = `500 ${size}px ${f.mono}`;
+  const h = size * 1.9;
+  const w = Math.max(h, ctx.measureText(label).width + size * 1.2);
+  roundRect(ctx, x, y - h * 0.72, w, h, size * 0.45);
   ctx.fillStyle = 'rgba(239,233,218,0.06)';
   ctx.fill();
   ctx.strokeStyle = 'rgba(239,233,218,0.22)';
@@ -384,17 +451,18 @@ function keyChip(ctx: CanvasRenderingContext2D, f: Fonts, label: string, x: numb
   ctx.stroke();
   ctx.fillStyle = CREAM;
   ctx.textAlign = 'center';
-  ctx.fillText(label, x + w / 2, y - 2);
+  ctx.fillText(label, x + w / 2, y - h * 0.72 + h / 2 + size * 0.35);
   ctx.textAlign = 'left';
   return w;
 }
 
 /**
- * Draw a 1200x630 picture of one finished run. Only numbers are used: the
- * typed text never goes into the image (missed keys are single keys or
- * letter pairs). Nothing is uploaded.
+ * Draw a picture of one finished run: 1200x630 on computers, 1080x1080 on
+ * phones (see `shareFormat`). Only numbers are used: the typed text never
+ * goes into the image (missed keys are single keys or letter pairs).
+ * Nothing is uploaded.
  */
-export async function renderResultImage(run: TypingSession, extra: ShareExtra = {}): Promise<Blob> {
+export async function renderResultImage(run: TypingSession, extra: ShareExtra = {}, format: ShareFormat = shareFormat()): Promise<Blob> {
   const f = readFonts();
   try {
     await Promise.all([
@@ -408,70 +476,86 @@ export async function renderResultImage(run: TypingSession, extra: ShareExtra = 
     /* fall back to whatever font the browser already has */
   }
 
+  const L = format === 'square' ? SQUARE : WIDE;
+  const { W, H, P, top } = L;
   const canvas = document.createElement('canvas');
-  canvas.width = SHARE_W;
-  canvas.height = SHARE_H;
+  canvas.width = W;
+  canvas.height = H;
   const ctx = canvas.getContext('2d');
   if (!ctx) throw new Error('canvas unavailable');
   ctx.textBaseline = 'alphabetic';
 
-  const W = SHARE_W;
-  const H = SHARE_H;
-  const P = 64;
-  const top = 70;
   const detail = run.run;
   const graph = detail && detail.seconds >= MIN_GRAPH_SECONDS && detail.speed.length >= 2 ? detail : null;
   const leveled = run.mode === 'speed-test' && !isNumberRowDetail(run.modeDetail);
   const ranked = !!extra.rankText;
   const cta = ranked ? 'Can you beat me?' : `Can you beat ${run.wpm} WPM?`;
 
-  background(ctx);
+  background(ctx, W, H, L.inset);
 
-  // Header: logo, test settings as chips, rank on the right
-  logo(ctx, P, top - 22, 32);
-  tracked(ctx, f, 'FREETYPER', P + 46, top + 1, 14, CREAM, 600, 0.42);
+  // Header: logo and name, rank on the right
+  logo(ctx, P, top - L.logo * 0.68, L.logo);
+  tracked(ctx, f, 'FREETYPER', P + L.logo * 1.35, top, L.brand, CREAM, 600, 0.42);
   let rankLeft = W - P;
   if (extra.rankText) {
     const [num, ...rest] = extra.rankText.split(' ');
-    ctx.font = `400 40px ${f.serif}`;
-    const label = `Nº ${num.replace('#', '')}`;
-    const lw = ctx.measureText(label).width;
+    ctx.font = `400 ${L.rank}px ${f.serif}`;
+    const lw = ctx.measureText(num).width;
     ctx.textAlign = 'right';
     ctx.fillStyle = foil(ctx, W - P - lw, W - P);
-    ctx.fillText(label, W - P, top + 8);
+    ctx.fillText(num, W - P, top + L.rank * 0.18);
     ctx.textAlign = 'left';
     const words = rest.join(' ').toUpperCase();
-    tracked(ctx, f, words, W - P - lw - 14, top, 11, MUTE, 600, 0.28, 'right');
-    ctx.font = `600 11px ${f.sans}`;
-    spaced(ctx, 11 * 0.28);
-    rankLeft = W - P - lw - 14 - ctx.measureText(words).width - 24;
+    tracked(ctx, f, words, W - P - lw - L.label, top, L.label, MUTE, 600, 0.22, 'right');
+    ctx.font = `600 ${L.label}px ${f.sans}`;
+    spaced(ctx, L.label * 0.22);
+    rankLeft = W - P - lw - L.label - ctx.measureText(words).width - L.label * 1.5;
     spaced(ctx, 0);
   }
+
+  // Username and date
+  const date = new Date(run.date).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+  const name = extra.username && extra.username.length > 16 ? `${extra.username.slice(0, 15)}…` : extra.username;
+  const stamp = `${name ? `${name.toUpperCase()}  ·  ` : ''}${date.toUpperCase()}`;
+  tracked(ctx, f, stamp, W - P, L.dateY, L.tiny, MUTE, 600, 0.18, 'right');
+  ctx.font = `600 ${L.tiny}px ${f.sans}`;
+  spaced(ctx, L.tiny * 0.18);
+  const stampW = ctx.measureText(stamp).width;
+  spaced(ctx, 0);
+
+  // Test settings as chips: beside the name (wide) or on their own line (square)
   const parts = modeTitle(run).split(' · ');
   const chips = parts[0] === 'Typing test' ? parts.slice(1) : parts;
-  let cx = P + 46 + 150;
+  ctx.font = `600 ${L.brand}px ${f.sans}`;
+  spaced(ctx, L.brand * 0.42);
+  const brandEnd = P + L.logo * 1.35 + ctx.measureText('FREETYPER').width + L.brand * 1.2;
+  spaced(ctx, 0);
+  let cx = L.chipsY === null ? brandEnd : P;
+  const chipTop = L.chipsY ?? top - L.chipH * 0.7;
+  const chipRight = L.chipsY === null ? rankLeft : W - P - stampW - L.tiny * 2;
+  const pad = L.chipFont;
   for (const chipText of chips) {
-    ctx.font = `600 11px ${f.sans}`;
-    spaced(ctx, 2.2);
-    const text = clip(ctx, chipText.toUpperCase(), rankLeft - cx - 24);
-    const w = ctx.measureText(text).width + 24;
-    if (cx + w > rankLeft || text === '…') {
+    ctx.font = `600 ${L.chipFont}px ${f.sans}`;
+    spaced(ctx, L.chipFont * 0.18);
+    const text = clip(ctx, chipText.toUpperCase(), chipRight - cx - pad * 2);
+    const w = ctx.measureText(text).width + pad * 2;
+    if (cx + w > chipRight || text === '…') {
       spaced(ctx, 0);
       break;
     }
-    roundRect(ctx, cx, top - 19, w, 26, 13);
+    roundRect(ctx, cx, chipTop, w, L.chipH, L.chipH / 2);
     ctx.strokeStyle = HAIR;
     ctx.lineWidth = 1;
     ctx.stroke();
     ctx.fillStyle = MUTE;
-    ctx.fillText(text, cx + 12, top - 1.5);
+    ctx.fillText(text, cx + pad, chipTop + L.chipH / 2 + L.chipFont * 0.36);
     spaced(ctx, 0);
-    cx += w + 8;
+    cx += w + pad * 0.6;
   }
 
   // The speed, in gold foil, with its context beside it
-  const heroY = 262;
-  const size = 190;
+  const size = L.hero;
+  const heroY = L.heroY;
   ctx.font = `400 ${size}px ${f.serif}`;
   spaced(ctx, -size * 0.02);
   ctx.fillStyle = foil(ctx, P, P + size * 1.3, heroY - size * 0.7, heroY);
@@ -489,19 +573,23 @@ export async function renderResultImage(run: TypingSession, extra: ShareExtra = 
   const ix = P + nw + 4;
   const iy = heroY - size * 0.5;
   const delta = extra.previousWpm != null ? run.wpm - extra.previousWpm : 0;
-  if (delta) tracked(ctx, f, `${delta > 0 ? '▲' : '▼'} ${Math.abs(delta)} VS LAST RUN`, ix, iy - 22, 11, delta > 0 ? UP : RED, 700, 0.22);
-  if (extra.average) tracked(ctx, f, `YOUR AVERAGE ${extra.average}`, ix, iy, 11, MUTE, 600, 0.22);
+  if (delta) tracked(ctx, f, `${delta > 0 ? '▲' : '▼'} ${Math.abs(delta)} VS LAST RUN`, ix, iy - L.label * 1.6, L.label, delta > 0 ? UP : RED, 700, 0.16);
+  if (extra.average) tracked(ctx, f, `YOUR AVERAGE ${extra.average}`, ix, iy, L.label, MUTE, 600, 0.16);
 
-  if (leveled) levelLadder(ctx, f, run.wpm, P, 318, 470);
+  if (leveled) levelLadder(ctx, f, L, run.wpm);
 
-  // Right side: the speed chart, or the challenge line when the run was too short for one
+  // The speed chart, or the challenge line when the run was too short for one
   if (graph) {
-    speedChart(ctx, f, graph, run.duration, 610, 140, W - P - 610, 190);
+    speedChart(ctx, f, L, graph, run.duration);
   } else {
-    ctx.font = `italic 400 58px ${f.serif}`;
+    ctx.font = `italic 400 ${L.cta * 2.4}px ${f.serif}`;
     ctx.fillStyle = CREAM;
-    ctx.textAlign = 'right';
-    ctx.fillText(cta, W - P, 250);
+    if (L.chipsY === null) {
+      ctx.textAlign = 'right';
+      ctx.fillText(cta, W - P, 250);
+    } else {
+      ctx.fillText(cta, P, L.chart.y + L.chart.h * 0.6);
+    }
     ctx.textAlign = 'left';
   }
 
@@ -517,40 +605,41 @@ export async function renderResultImage(run: TypingSession, extra: ShareExtra = 
     [String(run.correctChars), 'CORRECT CHARS', CREAM],
     [String(run.incorrectChars), 'ERRORS', run.incorrectChars ? RED : CREAM],
   );
-  statRow(ctx, f, stats, P, 392, W - P * 2, 74);
+  statGrid(ctx, f, L, stats);
 
-  // Footer: missed keys, then the challenge and the site
-  const fy = H - 52;
+  // Footer: missed keys, the challenge and the site
   const missed = (detail?.spots ?? []).slice(0, 3).map((s) => (s.label === ' ' ? 'SPACE' : s.label.replace(/ /g, '␣')));
   if (missed.length) {
-    tracked(ctx, f, 'MISSED MOST', P, fy - 4, 10, MUTE, 600, 0.28);
-    ctx.font = `600 10px ${f.sans}`;
-    spaced(ctx, 2.8);
-    let kx = P + ctx.measureText('MISSED MOST').width + 16;
+    tracked(ctx, f, 'MISSED MOST', P, L.keysY - L.tiny * 0.1, L.tiny, MUTE, 600, 0.2);
+    ctx.font = `600 ${L.tiny}px ${f.sans}`;
+    spaced(ctx, L.tiny * 0.2);
+    let kx = P + ctx.measureText('MISSED MOST').width + L.tiny * 1.2;
     spaced(ctx, 0);
-    for (const k of missed) kx += keyChip(ctx, f, k, kx, fy) + 8;
+    for (const key of missed) kx += keyChip(ctx, f, L, key, kx) + L.keyFont * 0.5;
   }
-  ctx.font = `600 16px ${f.sans}`;
-  spaced(ctx, 3.4);
+  ctx.font = `600 ${L.site}px ${f.sans}`;
+  spaced(ctx, L.site * 0.2);
   ctx.textAlign = 'right';
-  ctx.fillStyle = foil(ctx, W - P - 200, W - P);
-  ctx.fillText('FREETYPER.COM', W - P + 3.4, fy);
+  ctx.fillStyle = foil(ctx, W - P - L.site * 12, W - P);
+  ctx.fillText('FREETYPER.COM', W - P + L.site * 0.2, L.footY);
   const fw = ctx.measureText('FREETYPER.COM').width;
   spaced(ctx, 0);
   if (graph) {
-    ctx.font = `italic 400 22px ${f.serif}`;
+    ctx.font = `italic 400 ${L.cta}px ${f.serif}`;
     ctx.fillStyle = CREAM;
-    ctx.fillText(cta, W - P - fw - 26, fy);
+    if (L.chipsY === null) {
+      ctx.fillText(cta, W - P - fw - L.cta, L.footY);
+    } else {
+      ctx.textAlign = 'left';
+      ctx.fillText(cta, P, L.footY);
+    }
   }
   ctx.textAlign = 'left';
-  const date = new Date(run.date).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
-  tracked(ctx, f, `${extra.username ? `${extra.username.toUpperCase()}  ·  ` : ''}${date.toUpperCase()}`, W - P, fy - 26, 10, MUTE, 600, 0.25, 'right');
 
   return new Promise<Blob>((resolve, reject) => {
     canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('toBlob failed'))), 'image/png');
   });
 }
-
 
 /**
  * Phones: system share sheet with the picture attached. Desktop: copy the
