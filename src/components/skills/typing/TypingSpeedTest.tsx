@@ -186,7 +186,7 @@ export default function TypingSpeedTest({
   const [popupClosed, setPopupClosed] = useState(false);
   // What the leaderboard says about the run that just finished (shown in the result popup).
   const [runRank, setRunRank] = useState<RunRank>({ kind: 'none' });
-  // Which run row is open in the list ("See details" opens the newest).
+  // Which run row is open in the list (clicking a row opens it).
   const [openRunId, setOpenRunId] = useState<string | null>(null);
   const completedRunRef = useRef<string | null>(null);
   const completedAtRef = useRef(0);
@@ -540,7 +540,7 @@ export default function TypingSpeedTest({
     lastCompleteIdRef.current = result.id;
     const newA = checkAchievements();
     if (newA.length > 0) setToasts((t) => [...t, ...newA]);
-    // No automatic restart: the person decides (box over the text: "Test again", "See details" ...).
+    // No automatic restart: the person decides (box over the text: "Test again", "Challenge a friend", "Share").
   }, [isComplete, result, checkAchievements]);
 
   const applyCustomDuration = () => {

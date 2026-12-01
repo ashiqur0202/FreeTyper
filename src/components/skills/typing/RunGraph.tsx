@@ -3,12 +3,14 @@
 import { useId, useRef, useState } from 'react';
 import type { RunDetail } from './types';
 
-const W = 760;
-const H = 190;
-const PAD = { l: 34, r: 12, t: 12, b: 26 };
+// The drawing is scaled to the box it sits in, so a narrower drawing keeps its labels larger on screen.
+const WIDE = { W: 760, H: 190, PAD: { l: 34, r: 12, t: 12, b: 26 }, FS: 9 };
+const COMPACT = { W: 380, H: 170, PAD: { l: 30, r: 10, t: 14, b: 24 }, FS: 11 };
 
 interface RunGraphProps {
   run: RunDetail;
+  /** A narrow drawing with larger labels, for the result popup. */
+  compact?: boolean;
 }
 
 /**
@@ -17,7 +19,8 @@ interface RunGraphProps {
  * there is no chart library to load. Hover, touch or the arrow keys read out a
  * single moment.
  */
-export default function RunGraph({ run }: RunGraphProps) {
+export default function RunGraph({ run, compact = false }: RunGraphProps) {
+  const { W, H, PAD, FS } = compact ? COMPACT : WIDE;
   const gradId = useId().replace(/:/g, '');
   const svgRef = useRef<SVGSVGElement>(null);
   const [hover, setHover] = useState<number | null>(null);
@@ -33,7 +36,9 @@ export default function RunGraph({ run }: RunGraphProps) {
   const area = `${line(run.speed)} L${x(n - 1).toFixed(1)},${y(0)} L${x(0).toFixed(1)},${y(0)} Z`;
 
   const ticks: number[] = [];
-  for (let v = 0; v <= maxV; v += maxV > 120 ? 40 : 20) ticks.push(v);
+  // The narrow drawing has room for about five labels up the side, whatever the speed.
+  const tickStep = compact ? ([20, 40, 50, 100, 200, 500, 1000].find((t) => maxV / t <= 5) ?? 1000) : maxV > 120 ? 40 : 20;
+  for (let v = 0; v <= maxV; v += tickStep) ticks.push(v);
   const secStep = run.seconds <= 20 ? 5 : run.seconds <= 90 ? 10 : run.seconds <= 400 ? 60 : 300;
   const xTicks: number[] = [];
   for (let s = 0; s < run.seconds; s += secStep) xTicks.push(s);
@@ -93,7 +98,7 @@ export default function RunGraph({ run }: RunGraphProps) {
               strokeDasharray={v ? '2 5' : undefined}
               opacity={v ? 0.7 : 1}
             />
-            <text x={PAD.l - 7} y={y(v) + 3} fill="var(--color-text-dim)" fontSize="9" textAnchor="end">
+            <text x={PAD.l - 7} y={y(v) + 3} fill="var(--color-text-dim)" fontSize={FS} textAnchor="end">
               {v}
             </text>
           </g>
@@ -104,7 +109,7 @@ export default function RunGraph({ run }: RunGraphProps) {
             x={PAD.l + (s / Math.max(1, run.seconds - 1)) * (W - PAD.l - PAD.r)}
             y={H - 8}
             fill="var(--color-text-dim)"
-            fontSize="9"
+            fontSize={FS}
             textAnchor="middle"
           >
             {s >= 120 && s % 60 === 0 ? `${s / 60}m` : `${s}s`}
@@ -121,7 +126,7 @@ export default function RunGraph({ run }: RunGraphProps) {
 
         {/* the peak and the final speed */}
         <circle cx={x(peak)} cy={y(run.speed[peak])} r="3" fill="var(--color-accent)" />
-        <text x={x(peak)} y={y(run.speed[peak]) - 8} fill="var(--color-text-bright)" fontSize="9" textAnchor="middle">
+        <text x={x(peak)} y={y(run.speed[peak]) - 8} fill="var(--color-text-bright)" fontSize={FS} textAnchor="middle">
           {run.speed[peak]}
         </text>
         {peak !== last && (
@@ -149,7 +154,7 @@ export default function RunGraph({ run }: RunGraphProps) {
         </div>
       )}
 
-      <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-text-dim">
+      <div className={`mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-text-dim ${compact ? 'text-[12px]' : 'text-[11px]'}`}>
         <span className="inline-flex items-center gap-1.5">
           <i className="inline-block h-[3px] w-3.5 rounded bg-accent" /> speed
         </span>
