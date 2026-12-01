@@ -7,6 +7,7 @@ import { useTypingEngine } from './useTypingEngine';
 import { useTypingProgress } from './useTypingProgress';
 import { isLoggedIn, rankVerdict, submitRun, type RunRank } from '@/lib/leaderboard/client';
 import { withoutRun } from './runStats';
+import { averages } from './levelLadder';
 import { recordPair } from './pairStats';
 import type { TypingSession, Achievement } from './types';
 import AchievementToast from './AchievementToast';
@@ -910,6 +911,7 @@ export default function TypingSpeedTest({
                 accuracy={finishedRun.accuracy}
                 seconds={finishedRun.duration}
                 previousWpm={log[1]?.wpm ?? null}
+                average={numberRow ? null : (averages(savedProgress.sessions, finishedRun.id, finishedRun.duration)?.net ?? null)}
                 newBest={newBest}
                 plain={numberRow}
                 onAgain={() => startNewTest()}

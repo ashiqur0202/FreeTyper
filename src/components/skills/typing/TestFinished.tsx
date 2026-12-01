@@ -17,6 +17,8 @@ interface TestFinishedProps {
   seconds: number;
   /** Net WPM of the run before this one, when there is one. */
   previousWpm: number | null;
+  /** Average net WPM of earlier speed tests, for the share picture (null under the minimum). */
+  average?: number | null;
   /** This run beat every run in the list. */
   newBest: boolean;
   /** No level badge, rank or details (number row runs are not on the level ladder). */
@@ -193,7 +195,7 @@ function RankBlock({ rank, runWpm, onPeriodChange, period }: { rank: RunRank; ru
 type ShareState = '' | 'save' | 'copy' | 'copylink' | 'native';
 
 /** Share as a picture (saved, copied or sent through the share sheet) or as a link whose preview is the same picture. */
-function ShareTray({ run, rank, period }: { run: TypingSession; rank: RunRank; period: Period }) {
+function ShareTray({ run, rank, period, previousWpm, average }: { run: TypingSession; rank: RunRank; period: Period; previousWpm: number | null; average: number | null }) {
   const ranked = rank.kind === 'ranked' ? rank : null;
   const board = ranked?.ranks[period] ?? null;
   const [mode, setMode] = useState<'image' | 'link'>('image');
@@ -205,8 +207,13 @@ function ShareTray({ run, rank, period }: { run: TypingSession; rank: RunRank; p
   const fromBest = rankSource(board, run.wpm).fromBest;
   const rankOn = showRank ?? !fromBest;
   const extra: ShareExtra = useMemo(
-    () => ({ ...(ranked ? { username: ranked.username } : {}), ...(ranked && rankOn && board ? { rankText: `#${board.rank} ${PERIOD_WORDS[period]}` } : {}) }),
-    [ranked, rankOn, board, period],
+    () => ({
+      previousWpm,
+      average,
+      ...(ranked ? { username: ranked.username } : {}),
+      ...(ranked && rankOn && board ? { rankText: `#${board.rank} ${PERIOD_WORDS[period]}` } : {}),
+    }),
+    [ranked, rankOn, board, period, previousWpm, average],
   );
   const linkUrl = () => {
     const q = rankOn && board ? `?p=${period}` : '';
@@ -377,6 +384,7 @@ export default function TestFinished({
   accuracy,
   seconds,
   previousWpm,
+  average = null,
   newBest,
   plain = false,
   run,
@@ -494,7 +502,7 @@ export default function TestFinished({
           </button>
         </div>
 
-        {panel === 'share' && <div className="mt-[0.6em]"><ShareTray run={run} rank={rank} period={period} /></div>}
+        {panel === 'share' && <div className="mt-[0.6em]"><ShareTray run={run} rank={rank} period={period} previousWpm={previousWpm} average={average} /></div>}
 
         <button
           type="button"
