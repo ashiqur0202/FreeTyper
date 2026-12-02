@@ -221,7 +221,7 @@ const threeMinute: DurationPage = {
     {
       question: 'Is my WPM lower on a 3 minute typing speed test?',
       answer:
-        'It can be if you tire or rush into mistakes, but it does not have to be. We have no measured figure. The gold line on the graph shows whether yours sank, and if it did you have something specific to work on.',
+        'It can be if you tire or rush into mistakes, but it does not have to be. We have no measured figure. The speed line on the graph shows whether yours sank, and if it did you have something specific to work on.',
     },
     {
       question: 'What is the consistency score?',
@@ -231,7 +231,7 @@ const threeMinute: DurationPage = {
     {
       question: 'Can I challenge a friend to a 3 minute typing test?',
       answer:
-        'Yes, after a finished run on sentences, words or code. The link rebuilds the same text and length for your friend and shows your score as the target. The number row test and the daily challenge cannot be shared this way.',
+        'Yes, after a finished run on any text type. The link rebuilds the same text and length for your friend and shows your score as the target. The number row test and the daily challenge cannot be shared this way.',
     },
   ],
   howToSteps: [
@@ -281,11 +281,11 @@ ${bars('Three blocks', 'Minutes at 58, 61 and 55 WPM give a 3 minute score of 58
 <tr><td>80</td><td>200</td><td>40</td><td>1,200</td></tr>
 </tbody>
 </table>
-<p>Our suggestion: pick the row just above your last result and think in blocks instead of chasing every second. Afterwards split the gold line into six stretches and see which dipped first.</p>
+<p>Our suggestion: pick the row just above your last result and think in blocks instead of chasing every second. Afterwards split the speed line into six stretches and see which dipped first.</p>
 
 <h2 id="reading-the-graph">Reading the graph and the consistency score</h2>
 <ul>
-<li><strong>A level gold line</strong> means you held your pace.</li>
+<li><strong>A level speed line</strong> means you held your pace.</li>
 <li><strong>A falling line</strong> means you slowed. Tiredness, tension or rushing into mistakes can all do it; the red dots show whether mistakes bunched in the same stretch.</li>
 <li><strong>A high consistency score</strong> means steady typing. Use it only to compare your own runs.</li>
 </ul>
@@ -295,7 +295,7 @@ ${bars('Three blocks', 'Minutes at 58, 61 and 55 WPM give a 3 minute score of 58
 <p>For sentences and words the difficulty menu has five levels, from 1 (Beginner) to 5 (Expert); level 3 (Standard) is the default. Higher levels bring longer words, more punctuation, digits and quotation marks, so the same typist scores lower on a harder level. For a series of runs pick one level and stay on it, because level 4 cannot be compared with level 2. Code uses the level too (levels 1 and 2 give short statements, 3 and 4 add functions and loops, 5 adds more symbols); the number row test has its own text.</p>
 
 <h2 id="challenge-a-friend-over-three-minutes">Send a 3 minute result as a challenge</h2>
-<p>After a finished run on sentences, words or code, Challenge a friend makes a link holding a short code that rebuilds the same text, text type, length and level, plus your net WPM and accuracy. Your friend types the same text for the same three minutes and sees your score as the target. Nothing you typed is uploaded and they need no account. The number row test and the daily challenge cannot be shared this way.</p>
+<p>After a finished run on any text type, Challenge a friend makes a link holding a short code that rebuilds the same text, text type, length and level, plus your net WPM and accuracy. Your friend types the same text for the same three minutes and sees your score as the target. Nothing you typed is uploaded and they need no account. The number row test and the daily challenge cannot be shared this way.</p>
 
 <h2 id="what-the-study-numbers-mean-here">What the study numbers mean for 3 minutes</h2>
 <p>The figures people quote come from Dhakal and colleagues (CHI 2018), where volunteers copied short sentences, not a three-minute passage. Use them as a loose reference, not a target. They are on the <a href="/1-minute-typing-test#typical-scores">1 minute test page</a> and in <a href="/blog/good-typing-speed">what a good typing speed is</a>.</p>
@@ -398,7 +398,7 @@ ${bars('Five blocks', 'Five minutes at 62, 64, 63, 60 and 57 WPM give a 5 minute
 <tr><td>80</td><td>400</td><td>800</td><td>1,200</td><td>1,600</td><td>2,000</td></tr>
 </tbody>
 </table>
-<p>Use it after the run, not during it. Find the minute where your gold line first dropped below the row for your speed; that is the minute to investigate. Mistakes also eat time, which is one reason the same typist can score differently on a short and a long test.</p>
+<p>Use it after the run, not during it. Find the minute where your speed line first dropped below the row for your speed; that is the minute to investigate. Mistakes also eat time, which is one reason the same typist can score differently on a short and a long test.</p>
 
 <h2 id="who-takes-a-5-minute-typing-test">Who takes a 5 minute typing test, and why</h2>
 <p>People use five minutes to see how their speed holds up over a longer run, to practise for sitting a longer typing test, or because a course or class asks for it. Employers and exams that test typing set their own length, text and scoring, so a result here will not match theirs exactly. Our post on <a href="/blog/data-entry-typing-test">data entry typing tests</a> explains how such tests are usually scored and how to prepare, and this page is practice, not a qualification.</p>
@@ -413,10 +413,10 @@ ${bars('Five blocks', 'Five minutes at 62, 64, 63, 60 and 57 WPM give a 5 minute
 </ul>
 
 <h2 id="share-and-rank-a-5-minute-result">Share or rank a 5 minute result</h2>
-<p>Five minutes is the longest length that can be sent to a friend: after a finished run on sentences, words or code, Challenge a friend makes a link that rebuilds the same text and length with your score as the target. If you are logged in, a run of one minute or longer with at least 95% accuracy is ranked on the <a href="/leaderboard">leaderboard</a>. The number row test and the daily challenge cannot be shared as challenge links.</p>
+<p>Five minutes is the longest length that can be sent to a friend: after a finished run on any text type, Challenge a friend makes a link that rebuilds the same text and length with your score as the target. If you are logged in, a run of one minute or longer with at least 95% accuracy is ranked on the <a href="/leaderboard">leaderboard</a>. The number row test and the daily challenge cannot be shared as challenge links.</p>
 
 <h2 id="keeping-5-minute-results-comparable">Keeping 5 minute results comparable</h2>
-<p>The list under the keyboard shows your latest speed-test runs, and each result compares with your earlier ones. Those comparisons only mean something when the runs are alike: same length, same text type (sentences, words or code) and, for sentences and words, the same level. A one-off long run also reflects how focused or tired you were that day, so repeat it before you trust the number.</p>
+<p>The list under the keyboard shows your latest speed-test runs, and each result compares with your earlier ones. Those comparisons only mean something when the runs are alike: same length, same text type (standard, words, sentences, quotes, facts, code or mixed) and the same level. A one-off long run also reflects how focused or tired you were that day, so repeat it before you trust the number.</p>
 
 <h2 id="typical-scores-over-five-minutes">Typical scores over five minutes</h2>
 <p>The study people quote, Dhakal and colleagues (CHI 2018), used short copied sentences, not five-minute passages, so use it only as a rough reference. The numbers are on the <a href="/1-minute-typing-test#typical-scores">1 minute test page</a>, and <a href="/blog/good-typing-speed">what a good typing speed is</a> covers how to read them.</p>
@@ -483,7 +483,7 @@ const twoMinute: DurationPage = {
     {
       question: 'Why is my second minute slower than my first?',
       answer:
-        'The test cannot tell you why, but the usual suspects are starting faster than you can hold, a run of mistakes that you then slowed down to fix, or attention drifting. Look at where the gold line bends and whether red mistake dots sit just before the dip. If they do, accuracy is the problem to work on, not stamina.',
+        'The test cannot tell you why, but the usual suspects are starting faster than you can hold, a run of mistakes that you then slowed down to fix, or attention drifting. Look at where the speed line bends and whether red mistake dots sit just before the dip. If they do, accuracy is the problem to work on, not stamina.',
     },
     {
       question: 'Do I have to reach the end of the text?',
@@ -493,7 +493,7 @@ const twoMinute: DurationPage = {
     {
       question: 'Can I share a 2 minute result?',
       answer:
-        'After a finished run on sentences, words or code, Challenge a friend gives a link that rebuilds the same text and the 2 minute length with your score as the target. After at least 30 seconds with 90% accuracy you can also save a certificate picture; it is a keepsake, because the test runs in your browser and nobody verifies it.',
+        'After a finished run on any text type, Challenge a friend gives a link that rebuilds the same text and the 2 minute length with your score as the target. After at least 30 seconds with 90% accuracy you can also save a certificate picture; it is a keepsake, because the test runs in your browser and nobody verifies it.',
     },
   ],
   howToSteps: [
@@ -692,7 +692,7 @@ ${shapes([
 <p>The fade is also arithmetic. A typist who starts at 70 net WPM types 70 × 5 × 2 = 700 correct characters in the first two minutes. If they are down to 55 by the end, the last two minutes give 55 × 5 × 2 = 550. The 150-character gap is the cost of the fade, in a form you can see.</p>
 
 <h2 id="checkpoints-every-two-minutes">Checkpoints every two minutes</h2>
-<p>At a steady speed, correct characters grow by the same step every two minutes. The table is arithmetic from the net WPM rule, not user data; read it after the run, against the gold line at each two-minute mark.</p>
+<p>At a steady speed, correct characters grow by the same step every two minutes. The table is arithmetic from the net WPM rule, not user data; read it after the run, against the speed line at each two-minute mark.</p>
 <table>
 <thead><tr><th>Steady net WPM</th><th>After 2 min</th><th>After 4</th><th>After 6</th><th>After 8</th><th>After 10</th></tr></thead>
 <tbody>
