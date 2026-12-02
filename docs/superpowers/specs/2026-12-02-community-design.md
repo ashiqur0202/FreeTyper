@@ -173,7 +173,7 @@ is `noindex` (my call, see below), a short `community` guide section, an entry i
 
 Exact cursor format; the four fixed report reasons' wording; index tuning; copy of every message; how the
 "3 new posts" pill and focus handling behave; the exact link-detection pattern (it must not reject "e.g." or
-"i.e.").
+"i.e."); replies under a hidden post are not shown to anyone (my call: the thread under it has lost its context); how the "Most helpful" cursor is built (it needs the helpful count and the creation time together).
 
 ## What done looks like
 
