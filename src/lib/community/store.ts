@@ -1,9 +1,9 @@
 import { randomUUID } from 'node:crypto';
 import { and, eq, gte, isNotNull, max, sql } from 'drizzle-orm';
-import { communityPost, communityReply, score } from '@/lib/db/schema';
+import { communityPost, communityReply, communityReport, score } from '@/lib/db/schema';
 import { ensureTypist, type LbDb } from '@/lib/leaderboard/store';
 import {
-  canPost, cleanBody, containsLink, DUPLICATE_WINDOW_MS, isTopic, linkAllowed, POST_MAX, postingPausedUntil, REPLY_MAX, STRIKE_WINDOW_MS,
+  canPost, canReport, cleanBody, containsLink, DUPLICATE_WINDOW_MS, HIDE_THRESHOLD, isReason, isTopic, linkAllowed, POST_MAX, postingPausedUntil, REPLY_MAX, STRIKE_WINDOW_MS,
 } from './rules';
 
 /**
@@ -94,4 +94,49 @@ export async function createReply(db: LbDb, user: SessionUser, postId: unknown, 
   const id = randomUUID();
   await db.insert(communityReply).values({ id, postId: target.id, typistId: me.id, body: text.value, createdAt: now });
   return { ok: true, id };
+}
+
+// ---------------------------------------------------------------- reports and the automatic hide
+
+export type ReportError = 'bad_input' | 'not_found' | 'own_post' | 'already_reported' | 'not_eligible_to_report' | 'rate_limited';
+export type ReportResult = { ok: true; hidden: boolean } | { ok: false; reason: ReportError };
+
+/**
+ * A member reports a post or a reply (exactly one of the two). Everything happens in ONE transaction that
+ * starts by locking the target row (`for update`), so two members reporting at the same moment are handled one
+ * after the other: the request that brings the count to HIDE_THRESHOLD hides the target and the next one finds
+ * it already hidden. There is no review: a hidden target stays hidden. Reports are never returned by any route.
+ */
+export async function reportTarget(
+  db: LbDb, user: SessionUser, target: { postId?: unknown; replyId?: unknown; reason: unknown }, now = new Date(),
+): Promise<ReportResult> {
+  const { postId, replyId } = target;
+  const hasPost = postId !== undefined && postId !== null;
+  const hasReply = replyId !== undefined && replyId !== null;
+  if (hasPost === hasReply || !isReason(target.reason)) return { ok: false, reason: 'bad_input' };
+  const id = hasPost ? postId : replyId;
+  if (typeof id !== 'string' || id.length > 64) return { ok: false, reason: 'bad_input' };
+  const reason = target.reason;
+  const me = await ensureTypist(db, user);
+
+  return db.transaction(async (tx): Promise<ReportResult> => {
+    const table = hasPost ? communityPost : communityReply;
+    const [row] = await tx.select({ id: table.id, typistId: table.typistId, status: table.status }).from(table).where(eq(table.id, id)).for('update');
+    if (!row || row.status !== 'visible') return { ok: false, reason: 'not_found' };
+    if (row.typistId === me.id) return { ok: false, reason: 'own_post' };
+    const mine = hasPost ? eq(communityReport.postId, id) : eq(communityReport.replyId, id);
+    const [already] = await tx.select({ id: communityReport.id }).from(communityReport).where(and(eq(communityReport.reporterTypistId, me.id), mine));
+    if (already) return { ok: false, reason: 'already_reported' };
+    const [{ scores }] = await tx.select({ scores: sql<number>`count(*)::int` }).from(score).where(eq(score.typistId, me.id));
+    const [{ today }] = await tx.select({ today: sql<number>`count(*)::int` }).from(communityReport)
+      .where(and(eq(communityReport.reporterTypistId, me.id), gte(communityReport.createdAt, new Date(now.getTime() - DAY_MS))));
+    const eligible = canReport({ accountCreatedAt: me.createdAt, countedScores: scores, status: me.status, reportsLast24h: today, now });
+    if (!eligible.ok) return eligible;
+    await tx.insert(communityReport).values({ id: randomUUID(), postId: hasPost ? id : null, replyId: hasReply ? id : null, reporterTypistId: me.id, reason, createdAt: now });
+    const [{ total }] = await tx.select({ total: sql<number>`count(*)::int` }).from(communityReport).where(mine);
+    if (total < HIDE_THRESHOLD) return { ok: true, hidden: false };
+    if (hasPost) await tx.update(communityPost).set({ status: 'hidden', hiddenAt: now, updatedAt: now }).where(eq(communityPost.id, id));
+    else await tx.update(communityReply).set({ status: 'hidden', hiddenAt: now }).where(eq(communityReply.id, id));
+    return { ok: true, hidden: true };
+  });
 }

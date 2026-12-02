@@ -175,4 +175,89 @@ await t('three hidden items in 30 days pause posting and replying until 7 days a
   assert.equal((await post(m, { body: 'let me back in later' }, at(6 * DAY))).ok, true, 'the pause is over 7 days after the newest hide');
 });
 
+// ---------------------------------------------------------------- reports and the automatic hide (Task 4)
+const voter = (id) => member(id, { ageDays: 2, scores: 1 }); // an eligible reporter
+const report = (m, target, reason = 'Spam or links', now = NOW) => C.reportTarget(db, m.u, { ...target, reason }, now);
+const postRow = async (id) => (await db.select().from(schema.communityPost).where(eq(schema.communityPost.id, id)))[0];
+const reportCount = async (postId) => (await db.select().from(schema.communityReport).where(eq(schema.communityReport.postId, postId))).length;
+const newPost = async (authorId) => { const a = await member(authorId); return { a, id: (await post(a)).id }; };
+
+await t('the third report from three eligible members hides the post at once', async () => {
+  const { id } = await newPost('victim1');
+  const [v1, v2, v3] = [await voter('v1a'), await voter('v1b'), await voter('v1c')];
+  assert.deepEqual(await report(v1, { postId: id }), { ok: true, hidden: false });
+  assert.deepEqual(await report(v2, { postId: id }), { ok: true, hidden: false });
+  assert.equal((await postRow(id)).status, 'visible');
+  assert.deepEqual(await report(v3, { postId: id }, 'Spam or links', at(5_000)), { ok: true, hidden: true });
+  const row = await postRow(id);
+  assert.equal(row.status, 'hidden');
+  assert.equal(row.hiddenAt.getTime(), at(5_000).getTime());
+});
+await t('members who are too new, have no counted test, or are deleted cannot report, and their try is not recorded', async () => {
+  const { id } = await newPost('victim2');
+  const young = await member('young2', { ageDays: 0.5, scores: 1 });
+  const noScore = await member('noscore2', { ageDays: 2, scores: 0 });
+  const gone = await voter('gone2');
+  await db.update(schema.typist).set({ status: 'deleted' }).where(eq(schema.typist.id, gone.ty.id));
+  for (const m of [young, noScore, gone]) assert.equal((await report(m, { postId: id })).reason, 'not_eligible_to_report');
+  assert.equal(await reportCount(id), 0);
+});
+await t('you cannot report your own post, and you cannot report twice', async () => {
+  const { a, id } = await newPost('victim3');
+  assert.equal((await report(a, { postId: id })).reason, 'own_post');
+  const v = await voter('v3a');
+  assert.equal((await report(v, { postId: id })).ok, true);
+  assert.equal((await report(v, { postId: id })).reason, 'already_reported');
+  assert.equal(await reportCount(id), 1);
+});
+await t('a hidden, deleted or unknown post cannot be reported', async () => {
+  const { id } = await newPost('victim4');
+  const v = await voter('v4a');
+  await db.update(schema.communityPost).set({ status: 'hidden', hiddenAt: NOW }).where(eq(schema.communityPost.id, id));
+  assert.equal((await report(v, { postId: id })).reason, 'not_found');
+  await db.update(schema.communityPost).set({ status: 'deleted' }).where(eq(schema.communityPost.id, id));
+  assert.equal((await report(v, { postId: id })).reason, 'not_found');
+  assert.equal((await report(v, { postId: 'no-such-post' })).reason, 'not_found');
+});
+await t('five reports a day at most: the sixth is rate limited', async () => {
+  const v = await voter('busyreporter');
+  const ids = [];
+  for (let i = 0; i < 6; i++) ids.push((await newPost('target6' + i)).id);
+  for (let i = 0; i < 5; i++) assert.equal((await report(v, { postId: ids[i] })).ok, true, 'report ' + i);
+  assert.equal((await report(v, { postId: ids[5] })).reason, 'rate_limited');
+  assert.equal((await report(v, { postId: ids[5] }, 'Spam or links', at(DAY + 1000))).ok, true);
+});
+await t('a bad reason, no target, or two targets is bad input', async () => {
+  const { id } = await newPost('victim7');
+  const v = await voter('v7a');
+  assert.equal((await report(v, { postId: id }, 'because')).reason, 'bad_input');
+  assert.equal((await report(v, {})).reason, 'bad_input');
+  assert.equal((await report(v, { postId: id, replyId: 'r' })).reason, 'bad_input');
+  assert.equal((await report(v, { postId: 42 })).reason, 'bad_input');
+});
+await t('a reply is hidden by three reports the same way, and its post stays visible', async () => {
+  const { id } = await newPost('victim8');
+  const replier = await member('replier8');
+  const r = await C.createReply(db, replier.u, id, 'a rude reply', NOW);
+  const [a, b, c] = [await voter('v8a'), await voter('v8b'), await voter('v8c')];
+  assert.equal((await report(a, { replyId: r.id })).hidden, false);
+  assert.equal((await report(b, { replyId: r.id })).hidden, false);
+  assert.equal((await report(c, { replyId: r.id }, 'Rude or abusive', at(1000))).hidden, true);
+  const [reply] = await db.select().from(schema.communityReply).where(eq(schema.communityReply.id, r.id));
+  assert.equal(reply.status, 'hidden');
+  assert.equal(reply.hiddenAt.getTime(), at(1000).getTime());
+  assert.equal((await postRow(id)).status, 'visible');
+});
+await t('two members sending the third and fourth report together hide the post exactly once', async () => {
+  const { id } = await newPost('victim9');
+  const [a, b, c, d] = [await voter('v9a'), await voter('v9b'), await voter('v9c'), await voter('v9d')];
+  await report(a, { postId: id }); await report(b, { postId: id });
+  const results = await Promise.all([report(c, { postId: id }, 'Spam or links', at(1000)), report(d, { postId: id }, 'Spam or links', at(2000))]);
+  assert.equal(results.filter((r) => r.ok && r.hidden).length, 1, 'exactly one request does the hiding');
+  const row = await postRow(id);
+  assert.equal(row.status, 'hidden');
+  assert.ok([at(1000).getTime(), at(2000).getTime()].includes(row.hiddenAt.getTime()), 'hidden_at was set once, by the request that hid it');
+  assert.equal(await reportCount(id), 3, 'the late report on an already hidden post is not recorded');
+});
+
 console.log(`\n${n} passed`);
