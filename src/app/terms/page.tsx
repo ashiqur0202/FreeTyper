@@ -11,7 +11,7 @@ export default function TermsPage() {
   return (
     <div className="px-8 py-12 sm:px-10 lg:px-12">
       <h1 className="text-3xl font-bold text-text-bright">Terms of Service</h1>
-      <p className="mt-2 text-sm text-text-dim">Last updated: November 2026</p>
+      <p className="mt-2 text-sm text-text-dim">Last updated: December 2026</p>
 
       <div className="mt-8 space-y-8 text-text leading-relaxed">
         <section>
@@ -28,6 +28,12 @@ export default function TermsPage() {
         <section>
           <h2 className="text-xl font-bold text-text-bright">Accounts Are Optional</h2>
           <p className="mt-2">{siteConfig.name} does not require registration. You can use every tool as a guest, and your typing progress then stays in your browser. If you choose to log in with Google, a copy of your progress numbers is saved to your account so it follows you to other devices; the privacy policy explains exactly what is stored. You are responsible for what happens under your login. Speed tests finished while you are logged in are ranked on the public leaderboard with your username and your name from Google; if you delete your account, your username and scores stay there, marked &quot;account deleted&quot;, and the data we hold about you is kept in private records (see the privacy page). Usernames must not be offensive or pretend to be someone else, and scores that look impossible or abusive can be hidden or removed, and usernames changed. You can delete your account at any time on the Account page. We use Google Analytics to measure traffic, as described in the privacy policy. We do not sell user profiles.</p>
+        </section>
+
+        <section>
+          <h2 className="text-xl font-bold text-text-bright">Community Posts</h2>
+          <p className="mt-2">If you log in you can write posts and replies on the community page. You are responsible for what you write. Do not post spam, links to scam or harmful sites, abuse, other people&apos;s personal information, or anything illegal or that infringes someone&apos;s rights.</p>
+          <p className="mt-2 text-text-dim">Posts and replies are hidden automatically when three different members report them, and nobody reviews a hidden post. Posting can be paused for an account whose posts keep being hidden. We can also remove content and accounts when needed, for example for a legal request. To ask us to remove something, email contact@freetyper.com.</p>
         </section>
 
         <section>

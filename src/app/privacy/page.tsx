@@ -12,7 +12,7 @@ export default function PrivacyPage() {
   return (
     <div className="px-8 py-12 sm:px-10 lg:px-12">
       <h1 className="text-3xl font-bold text-text-bright">Privacy Policy</h1>
-      <p className="mt-2 text-sm text-text-dim">Last updated: November 2026</p>
+      <p className="mt-2 text-sm text-text-dim">Last updated: December 2026</p>
 
       <div className="mt-8 space-y-8 text-text leading-relaxed">
         <section>
@@ -93,6 +93,18 @@ export default function PrivacyPage() {
             what you typed. Search engines are told not to list it. It is the same data that is already public on the
             leaderboard, and it disappears if that score is removed from the leaderboard.
           </p>
+          <p className="mt-3 font-medium text-text-bright">The community page</p>
+          <p className="mt-1">
+            The community page (freetyper.com/community) can be read by everyone. If you are logged in you can write
+            posts and replies and mark posts helpful. We store the text of your posts and replies, the topic, when you
+            wrote them and your helpful marks. If you choose to attach a run, we show its speed, accuracy and length,
+            read from your saved score on our server and never from what you typed. Anyone can see the text of a post or
+            reply, your username, your level and when it was written. Reports are private: nobody can see who reported
+            something or how many reports it has. When three different members report a post or reply, it is hidden for
+            everyone automatically and nobody reviews it. The text of a hidden post stays in our database, visible only
+            to its author, until the author deletes it. When you delete a post or reply, its text is removed from the
+            database. The page is not listed by search engines.
+          </p>
           <p className="mt-3 font-medium text-text-bright">Why, and who sees it</p>
           <p className="mt-1">
             To log you in, to keep your progress in step across your devices, and to run the public
@@ -109,7 +121,7 @@ export default function PrivacyPage() {
             from Google, your Google account identifier, when you joined, and the progress saved on our
             server. It is not shown to anyone and not used for ads or sold. Your username and speed test
             scores stay public on the leaderboard and in its history, marked &quot;account deleted&quot;,
-            without your name. Progress in your browser stays. To ask for a copy of what we hold about you, to have it erased, to change a username, or if
+            without your name. Your community posts and replies stay, shown as &quot;deleted user&quot; without your username or level. Progress in your browser stays. To ask for a copy of what we hold about you, to have it erased, to change a username, or if
             you want a score or username removed from the leaderboard, email{' '}
             <a href="mailto:contact@freetyper.com" className="text-accent hover:underline">
               contact@freetyper.com

@@ -21,6 +21,7 @@ Written 2026-11-27, the day optional accounts went live (master `cc09d0a`). Read
 | Mail DNS (Cloudflare) | SPF with the server IP, DMARC `p=none`, reverse DNS `mail.freetyper.com` (Hetzner). **There is no mail server.** |
 | Backups | Coolify scheduled backup on `freetyper-db`: daily (UTC), keep 14 / 30 days / 2 GB, on the server disk only |
 | Real-server QA kit | `scripts/qa-accounts/` (README inside) |
+| Community page: take one post down (legal or copyright request) | `DATABASE_URL=<your url> node --import ./scripts/register-ts.mjs scripts/community-remove.mjs <post id>` run from your own machine; hides the post for everyone, prints "hidden" or "not found". It is not a page and not a role. The post id is the last part of any API response for that post; ask the person who complained for the text and find it in the database (DBeaver) |
 | Design demos (private) | accounts flow https://claude.ai/artifact/GRTyT7tamgzNhnXVMg8wZa ; login page options https://claude.ai/artifact/9SGvQAiqcnpP9b9nCv1EJx |
 
 Code map: `src/lib/auth.ts` (Better Auth, Google, no tokens stored), `src/lib/db/` (schema, lazy pool, `dbReady()`), `src/lib/sync/` (merge, store, local, client, account state), `src/app/api/auth/[...all]`, `src/app/api/progress` (GET, PUT, DELETE), `src/app/login`, `src/app/account`, `src/components/layout/AccountEntry.tsx` and `AccountSync.tsx`, migration in `drizzle/`.
