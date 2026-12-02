@@ -260,4 +260,128 @@ await t('two members sending the third and fourth report together hide the post 
   assert.equal(await reportCount(id), 3, 'the late report on an already hidden post is not recorded');
 });
 
+// ---------------------------------------------------------------- reading: feed, replies, last run (Task 5)
+// These tests read the 'help' topic (and 'offtopic' for paging) so the posts made above do not get in the way.
+const helpPost = (m, body, ms, over = {}) => post(m, { body, topic: 'help', ...over }, at(ms));
+const feed = (viewer, q = {}) => C.listPosts(db, viewer ? viewer.u.id : null, { topic: 'help', ...q }, NOW);
+const find = (res, id) => res.posts.find((p) => p.id === id);
+
+const ra = await member('rauthor', { scores: 1 }); // one counted score of 60 WPM: Skilled
+const rb = await member('rnoscore');
+const rv = await member('rviewer');
+const rp1 = await helpPost(ra, 'a visible question about home row', 1000);
+const rp2 = await helpPost(rb, 'another visible question', 2000);
+
+await t('a guest and another member see the same visible posts; the guest has no personal flags', async () => {
+  const guest = await feed(null);
+  const other = await feed(rv);
+  assert.deepEqual(guest.posts.map((p) => p.id), other.posts.map((p) => p.id));
+  assert.deepEqual(guest.posts.map((p) => p.id), [rp2.id, rp1.id], 'newest first');
+  const g = find(guest, rp1.id);
+  assert.deepEqual([g.iHelped, g.iReported, g.author.isMine], [false, false, false]);
+  assert.equal(g.status, 'visible');
+  assert.equal(g.body, 'a visible question about home row');
+});
+await t('the author level comes from the best counted speed, and no score means no level', async () => {
+  const res = await feed(null);
+  assert.deepEqual([find(res, rp1.id).author.username, find(res, rp1.id).author.level, find(res, rp1.id).author.levelIndex], ['rauthor', 'Skilled', 2]);
+  assert.deepEqual([find(res, rp2.id).author.level, find(res, rp2.id).author.levelIndex], [null, null]);
+});
+await t('likes, replies, own post and own report show up for the member who made them', async () => {
+  await db.insert(schema.communityLike).values({ postId: rp1.id, typistId: rv.ty.id });
+  await db.insert(schema.communityLike).values({ postId: rp1.id, typistId: rb.ty.id });
+  await C.createReply(db, rv.u, rp1.id, 'I would start slow', at(3000));
+  const voterA = await voter('rvoter');
+  assert.equal((await report(voterA, { postId: rp2.id })).ok, true);
+  const mine = find(await feed(rv), rp1.id);
+  assert.deepEqual([mine.helpful, mine.replies, mine.iHelped, mine.iReported, mine.author.isMine], [2, 1, true, false, false]);
+  const asAuthor = find(await feed(ra), rp1.id);
+  assert.deepEqual([asAuthor.author.isMine, asAuthor.iHelped], [true, false]);
+  assert.equal(find(await feed(voterA), rp2.id).iReported, true);
+  assert.equal(find(await feed(null), rp2.id).iReported, false);
+});
+await t('a hidden post shows no text to a guest or another member, and its own text to its author', async () => {
+  const hid = await helpPost(ra, 'secret words only the author may read', 70_000);
+  await db.update(schema.communityPost).set({ status: 'hidden', hiddenAt: at(5000) }).where(eq(schema.communityPost.id, hid.id));
+  const guest = await feed(null);
+  const other = await feed(rv);
+  const author = await feed(ra);
+  for (const res of [guest, other]) {
+    const p = find(res, hid.id);
+    assert.equal(p.status, 'hidden');
+    assert.equal(p.body, null);
+    assert.equal(p.run, null);
+    assert.equal(p.helpful, 0);
+    assert.equal(p.replies, 0);
+    assert.ok(!JSON.stringify(res).includes('secret words'), 'the text is nowhere in the response');
+  }
+  assert.equal(find(author, hid.id).body, 'secret words only the author may read');
+  assert.equal(await C.listReplies(db, rv.u.id, hid.id), null, 'replies under a hidden post are not shown');
+});
+await t('deleted posts are left out, and a deleted account shows as deleted user with no name or level', async () => {
+  const gone = await member('rgone', { scores: 2 });
+  const p = await helpPost(gone, 'a post from someone who will leave', 6000);
+  const del = await helpPost(gone, 'a post that is deleted', 6000 + 61_000);
+  await db.update(schema.communityPost).set({ status: 'deleted', body: '' }).where(eq(schema.communityPost.id, del.id));
+  await db.update(schema.typist).set({ status: 'deleted', deletedAt: NOW, userId: null }).where(eq(schema.typist.id, gone.ty.id));
+  const res = await feed(null);
+  assert.equal(find(res, del.id), undefined);
+  const shown = find(res, p.id);
+  assert.deepEqual(shown.author, { username: null, level: null, levelIndex: null, deleted: true, isMine: false });
+  assert.equal(shown.body, 'a post from someone who will leave');
+});
+await t('an attached run shows the stored numbers', async () => {
+  const runner = await member('rrunner', { scores: 1 });
+  const p = await helpPost(runner, 'my best run so far', 7000, { scoreId: 'sc-rrunner-0' });
+  assert.deepEqual(find(await feed(null), p.id).run, { wpm: 60, accuracy: 97, seconds: 60, textMode: 'standard' });
+});
+await t('sorting by most helpful puts the most marked post first', async () => {
+  const res = await feed(null, { sort: 'top' });
+  assert.equal(res.posts[0].id, rp1.id);
+  assert.ok(res.posts[0].helpful >= res.posts[1].helpful);
+});
+await t('an unknown topic, sort or cursor falls back to defaults instead of failing', async () => {
+  const res = await C.listPosts(db, null, { topic: 'news', sort: 'sideways', before: 'not~a~cursor~at all' }, NOW);
+  assert.ok(res.posts.length > 0);
+  assert.equal(res.posts[0].createdAt >= res.posts[res.posts.length - 1].createdAt, true);
+});
+await t('paging: 25 posts come as 20 and then 5, with no overlap and no gap', async () => {
+  const authors = [await member('pg1'), await member('pg2'), await member('pg3')];
+  const ids = [];
+  for (let i = 0; i < 25; i++) ids.push((await post(authors[i % 3], { body: 'paging post number ' + i, topic: 'offtopic' }, at(10_000 + i * 61_000))).id);
+  const page1 = await C.listPosts(db, null, { topic: 'offtopic' }, NOW);
+  assert.equal(page1.posts.length, 20);
+  assert.ok(page1.nextCursor);
+  const page2 = await C.listPosts(db, null, { topic: 'offtopic', before: page1.nextCursor }, NOW);
+  assert.equal(page2.posts.length, 5);
+  assert.equal(page2.nextCursor, null);
+  assert.deepEqual([...page1.posts, ...page2.posts].map((p) => p.id), [...ids].reverse());
+  const top1 = await C.listPosts(db, null, { topic: 'offtopic', sort: 'top' }, NOW);
+  const top2 = await C.listPosts(db, null, { topic: 'offtopic', sort: 'top', before: top1.nextCursor }, NOW);
+  assert.equal(new Set([...top1.posts, ...top2.posts].map((p) => p.id)).size, 25, 'the most-helpful paging also has no overlap');
+});
+await t('replies come oldest first, hidden ones lose their text, and an unknown post gives null', async () => {
+  const p = await helpPost(rb, 'a question with several answers', 9000_000);
+  const r1 = await C.createReply(db, rv.u, p.id, 'first answer', at(9000_000));
+  const r2 = await C.createReply(db, ra.u, p.id, 'second answer rude', at(9000_000 + 20_000));
+  await db.update(schema.communityReply).set({ status: 'hidden', hiddenAt: at(9000_000 + 30_000) }).where(eq(schema.communityReply.id, r2.id));
+  const guest = await C.listReplies(db, null, p.id);
+  assert.deepEqual(guest.map((r) => r.id), [r1.id, r2.id]);
+  assert.equal(guest[0].body, 'first answer');
+  assert.equal(guest[1].body, null);
+  assert.equal(guest[1].status, 'hidden');
+  assert.equal((await C.listReplies(db, ra.u.id, p.id))[1].body, 'second answer rude', 'the author of a hidden reply can read it');
+  assert.equal(await C.listReplies(db, null, 'no-such-post'), null);
+});
+await t('nothing private is ever in a feed or reply response', async () => {
+  const text = JSON.stringify([await feed(rv), await C.listReplies(db, rv.u.id, rp1.id)]);
+  for (const word of ['email', 'example.com', 'userId', 'user_id', 'typistId', 'typist_id', 'reporter', 'reports', 'u-rauthor']) assert.ok(!text.includes(word), word);
+});
+await t('lastRun is the newest counted score of that member, or nothing', async () => {
+  const two = await member('rtwo', { scores: 2 });
+  assert.deepEqual(await C.lastRun(db, two.u.id), { id: 'sc-rtwo-0', wpm: 60, accuracy: 97, seconds: 60, textMode: 'standard' });
+  assert.equal(await C.lastRun(db, rb.u.id), null);
+  assert.equal(await C.lastRun(db, 'u-nobody'), null);
+});
+
 console.log(`\n${n} passed`);

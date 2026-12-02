@@ -1,9 +1,9 @@
 import { randomUUID } from 'node:crypto';
-import { and, eq, gte, isNotNull, max, sql } from 'drizzle-orm';
+import { and, desc, eq, gte, isNotNull, max, sql } from 'drizzle-orm';
 import { communityPost, communityReply, communityReport, score } from '@/lib/db/schema';
-import { ensureTypist, type LbDb } from '@/lib/leaderboard/store';
+import { ensureTypist, getTypist, type LbDb } from '@/lib/leaderboard/store';
 import {
-  canPost, canReport, cleanBody, containsLink, DUPLICATE_WINDOW_MS, HIDE_THRESHOLD, isReason, isTopic, linkAllowed, POST_MAX, postingPausedUntil, REPLY_MAX, STRIKE_WINDOW_MS,
+  canPost, canReport, cleanBody, containsLink, DUPLICATE_WINDOW_MS, HIDE_THRESHOLD, isReason, isTopic, levelFor, linkAllowed, PAGE_SIZE, POST_MAX, postingPausedUntil, REPLY_MAX, STRIKE_WINDOW_MS, type Topic,
 } from './rules';
 
 /**
@@ -139,4 +139,146 @@ export async function reportTarget(
     else await tx.update(communityReply).set({ status: 'hidden', hiddenAt: now }).where(eq(communityReply.id, id));
     return { ok: true, hidden: true };
   });
+}
+
+// ---------------------------------------------------------------- reading: feed, replies, last run
+
+export interface Author { username: string | null; level: string | null; levelIndex: number | null; deleted: boolean; isMine: boolean }
+export interface PostView {
+  id: string;
+  topic: Topic;
+  createdAt: string;
+  status: 'visible' | 'hidden';
+  author: Author;
+  /** null for a hidden post, except to its own author */
+  body: string | null;
+  run: { wpm: number; accuracy: number; seconds: number; textMode: string } | null;
+  helpful: number;
+  replies: number;
+  iHelped: boolean;
+  iReported: boolean;
+}
+export interface ReplyView { id: string; createdAt: string; status: 'visible' | 'hidden'; author: Author; body: string | null; iReported: boolean }
+
+const rowsOf = <T>(res: unknown): T[] => ((res as { rows?: T[] }).rows ?? (res as T[]));
+const iso = (d: Date | string): string => new Date(d).toISOString();
+
+type AuthorRow = { typist_id: string; username: string; t_status: string; t_user_id: string | null; best_wpm: number | null };
+
+function authorOf(r: AuthorRow, viewer: string | null): Author {
+  if (r.t_status === 'deleted' || r.t_user_id === null) return { username: null, level: null, levelIndex: null, deleted: true, isMine: false };
+  const lvl = levelFor(r.best_wpm ?? null);
+  return { username: r.username, level: lvl?.name ?? null, levelIndex: lvl?.index ?? null, deleted: false, isMine: viewer === r.typist_id };
+}
+
+async function viewerTypistId(db: LbDb, userId: string | null): Promise<string | null> {
+  return userId ? ((await getTypist(db, userId))?.id ?? null) : null;
+}
+
+/** A cursor is "<created at>~<id>" for newest first and "<helpful>~<created at>~<id>" for most helpful; a bad one is ignored. */
+const ISO_RE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/;
+const ID_RE = /^[\w-]{1,64}$/;
+function parseCursor(raw: unknown, sort: 'new' | 'top'): { helpful: number; at: string; id: string } | null {
+  if (typeof raw !== 'string' || raw.length > 120) return null;
+  const parts = raw.split('~');
+  if (parts.length !== (sort === 'top' ? 3 : 2)) return null;
+  const helpful = sort === 'top' ? Number(parts[0]) : 0;
+  const [at, id] = sort === 'top' ? [parts[1], parts[2]] : [parts[0], parts[1]];
+  if (!Number.isInteger(helpful) || helpful < 0 || !ISO_RE.test(at) || !ID_RE.test(id)) return null;
+  return { helpful, at, id };
+}
+
+type FeedRow = AuthorRow & {
+  id: string; topic: string; body: string; status: string; created_at: Date | string; helpful: number; replies: number;
+  i_helped: boolean; i_reported: boolean; run_wpm: number | null; run_acc: number | null; run_seconds: number | null; run_mode: string | null;
+};
+
+export async function listPosts(
+  db: LbDb, viewerUserId: string | null, q: { topic?: unknown; sort?: unknown; before?: unknown }, now = new Date(),
+): Promise<{ posts: PostView[]; nextCursor: string | null }> {
+  void now;
+  const viewer = await viewerTypistId(db, viewerUserId);
+  const topic = isTopic(q.topic) ? q.topic : null;
+  const sort = q.sort === 'top' ? 'top' : 'new';
+  const cursor = parseCursor(q.before, sort);
+  const feed = sql`
+    select p.id, p.topic, p.body, p.status, p.created_at, p.typist_id,
+      t.username, t.status as t_status, t.user_id as t_user_id,
+      (select max(s.wpm) from score s where s.typist_id = p.typist_id and s.hidden = false) as best_wpm,
+      (select count(*)::int from community_like l where l.post_id = p.id) as helpful,
+      (select count(*)::int from community_reply r where r.post_id = p.id and r.status = 'visible') as replies,
+      ${viewer ? sql`exists (select 1 from community_like l where l.post_id = p.id and l.typist_id = ${viewer}::text)` : sql`false`} as i_helped,
+      ${viewer ? sql`exists (select 1 from community_report x where x.post_id = p.id and x.reporter_typist_id = ${viewer}::text)` : sql`false`} as i_reported,
+      sc.wpm as run_wpm, sc.accuracy as run_acc, sc.seconds as run_seconds, sc.text_mode as run_mode
+    from community_post p
+    join typist t on t.id = p.typist_id
+    left join score sc on sc.id = p.score_id
+    where p.status in ('visible', 'hidden') ${topic ? sql`and p.topic = ${topic}::text` : sql``}`;
+  const after = !cursor ? sql`` : sort === 'top'
+    ? sql`where (helpful, created_at, id) < (${cursor.helpful}::int, ${cursor.at}::timestamptz, ${cursor.id}::text)`
+    : sql`where (created_at, id) < (${cursor.at}::timestamptz, ${cursor.id}::text)`;
+  const order = sort === 'top' ? sql`order by helpful desc, created_at desc, id desc` : sql`order by created_at desc, id desc`;
+  const rows = rowsOf<FeedRow>(await db.execute(sql`with feed as (${feed}) select * from feed ${after} ${order} limit ${PAGE_SIZE + 1}`));
+  const page = rows.slice(0, PAGE_SIZE);
+  const posts = page.map((r): PostView => {
+    const hidden = r.status === 'hidden';
+    const mineAuthor = viewer !== null && r.typist_id === viewer;
+    return {
+      id: r.id,
+      topic: r.topic as Topic,
+      createdAt: iso(r.created_at),
+      status: hidden ? 'hidden' : 'visible',
+      author: authorOf(r, viewer),
+      body: hidden && !mineAuthor ? null : r.body,
+      run: hidden || r.run_wpm === null ? null : { wpm: r.run_wpm, accuracy: r.run_acc as number, seconds: r.run_seconds as number, textMode: r.run_mode as string },
+      helpful: hidden ? 0 : r.helpful,
+      replies: hidden ? 0 : r.replies,
+      iHelped: hidden ? false : r.i_helped,
+      iReported: hidden ? false : r.i_reported,
+    };
+  });
+  const last = page[page.length - 1];
+  const nextCursor = rows.length > PAGE_SIZE && last ? (sort === 'top' ? `${last.helpful}~${iso(last.created_at)}~${last.id}` : `${iso(last.created_at)}~${last.id}`) : null;
+  return { posts, nextCursor };
+}
+
+type ReplyRow = AuthorRow & { id: string; body: string; status: string; created_at: Date | string; i_reported: boolean };
+
+/** The replies of one visible post, oldest first (at most 200); null for an unknown, hidden or deleted post. */
+export async function listReplies(db: LbDb, viewerUserId: string | null, postId: unknown): Promise<ReplyView[] | null> {
+  if (typeof postId !== 'string' || postId.length > 64) return null;
+  const [target] = await db.select({ status: communityPost.status }).from(communityPost).where(eq(communityPost.id, postId));
+  if (!target || target.status !== 'visible') return null;
+  const viewer = await viewerTypistId(db, viewerUserId);
+  const rows = rowsOf<ReplyRow>(await db.execute(sql`
+    select r.id, r.body, r.status, r.created_at, r.typist_id, t.username, t.status as t_status, t.user_id as t_user_id,
+      (select max(s.wpm) from score s where s.typist_id = r.typist_id and s.hidden = false) as best_wpm,
+      ${viewer ? sql`exists (select 1 from community_report x where x.reply_id = r.id and x.reporter_typist_id = ${viewer}::text)` : sql`false`} as i_reported
+    from community_reply r
+    join typist t on t.id = r.typist_id
+    where r.post_id = ${postId}::text and r.status in ('visible', 'hidden')
+    order by r.created_at asc, r.id asc
+    limit 200`));
+  return rows.map((r): ReplyView => {
+    const hidden = r.status === 'hidden';
+    return {
+      id: r.id,
+      createdAt: iso(r.created_at),
+      status: hidden ? 'hidden' : 'visible',
+      author: authorOf(r, viewer),
+      body: hidden && !(viewer !== null && r.typist_id === viewer) ? null : r.body,
+      iReported: hidden ? false : r.i_reported,
+    };
+  });
+}
+
+/** The member's newest counted score: what "Attach my last run" attaches. The numbers come from the score, never from the browser. */
+export async function lastRun(
+  db: LbDb, viewerUserId: string,
+): Promise<{ id: string; wpm: number; accuracy: number; seconds: number; textMode: string } | null> {
+  const me = await getTypist(db, viewerUserId);
+  if (!me) return null;
+  const [row] = await db.select({ id: score.id, wpm: score.wpm, accuracy: score.accuracy, seconds: score.seconds, textMode: score.textMode })
+    .from(score).where(and(eq(score.typistId, me.id), eq(score.hidden, false))).orderBy(desc(score.createdAt)).limit(1);
+  return row ?? null;
 }
