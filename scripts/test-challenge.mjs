@@ -115,7 +115,7 @@ t('text version: no g is version 1 (old links keep their text), g=2 is version 2
 });
 t('code language: only a version 2 code link carries k', () => {
   assert.equal(parseChallenge('?c=k3x9aq&m=code&d=30&g=2&k=python').language, 'python');
-  for (const id of ['ts', 'java', 'cpp', 'csharp', 'go', 'rust', 'php']) assert.equal(parseChallenge(`?c=k3x9aq&m=code&d=30&g=2&k=${id}`).language, id);
+  for (const id of ['ts', 'java', 'kotlin', 'cpp', 'csharp', 'go', 'rust', 'swift', 'php', 'ruby']) assert.equal(parseChallenge(`?c=k3x9aq&m=code&d=30&g=2&k=${id}`).language, id);
   assert.equal(parseChallenge('?c=k3x9aq&m=code&d=30&g=2&k=cobol').language, 'any');
   assert.equal(parseChallenge('?c=k3x9aq&m=code&d=30&k=python').language, 'any');
   assert.equal(parseChallenge('?c=k3x9aq&m=words&d=30&g=2&k=python').language, 'any');

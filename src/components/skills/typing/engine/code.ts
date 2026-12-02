@@ -1,7 +1,7 @@
 import { pickOne, pickWeighted, type Rand } from './rng';
 
 /**
- * Makes short code to type, in twelve languages. It is built from templates with names and numbers filled in, so no
+ * Makes short code to type, in fifteen languages. It is built from templates with names and numbers filled in, so no
  * two snippets are the same. A snippet has to be typeable as plain text with no Enter key, so every snippet is one
  * line: statements are joined with a space or a semicolon.
  *
@@ -12,13 +12,13 @@ import { pickOne, pickWeighted, type Rand } from './rng';
  * What changes with the level: Beginner is short statements; Intermediate adds functions, conditions and loops;
  * Advanced adds arrow functions, objects, queries with several parts, and more symbols. Tests run JavaScript and
  * Python snippets through the real parsers and TypeScript through the TypeScript compiler (syntax and types); Java,
- * C++, C#, Go, Rust and PHP are checked for balanced brackets and quotes only, since no compiler for them is used.
+ * Kotlin, C++, C#, Go, Rust, Swift, PHP and Ruby are checked for balanced brackets and quotes only, since no compiler for them is used.
  *
- * The languages added after the first five (TypeScript, Java, C++, C#, Go, Rust, PHP) are never picked by "Any", so
+ * The languages added after the first five (TypeScript, Java, Kotlin, C++, C#, Go, Rust, Swift, PHP, Ruby) are never picked by "Any", so
  * a shared challenge link made before they existed gives the same text as before.
  */
 
-export type CodeLanguage = 'js' | 'ts' | 'python' | 'java' | 'cpp' | 'csharp' | 'go' | 'rust' | 'php' | 'sql' | 'css' | 'html';
+export type CodeLanguage = 'js' | 'ts' | 'python' | 'java' | 'kotlin' | 'cpp' | 'csharp' | 'go' | 'rust' | 'swift' | 'php' | 'ruby' | 'sql' | 'css' | 'html';
 
 /** In the order the language buttons show. */
 export const CODE_LANGUAGE_NAMES: Record<CodeLanguage, string> = {
@@ -26,11 +26,14 @@ export const CODE_LANGUAGE_NAMES: Record<CodeLanguage, string> = {
   ts: 'TypeScript',
   python: 'Python',
   java: 'Java',
+  kotlin: 'Kotlin',
   cpp: 'C++',
   csharp: 'C#',
   go: 'Go',
   rust: 'Rust',
+  swift: 'Swift',
   php: 'PHP',
+  ruby: 'Ruby',
   sql: 'SQL',
   css: 'CSS',
   html: 'HTML',
@@ -235,7 +238,7 @@ const HTML: Template[] = [
   { level: 2, make: (c) => `<input type="text" name="${name(c, NOUNS)}" placeholder="${cap(name(c, WORDS))}">` },
 ];
 
-// The templates below for TypeScript, Java, C++, C#, Go, Rust and PHP track what each variable is (number, string or
+// The templates below for TypeScript, Java, Kotlin, C++, C#, Go, Rust, Swift, PHP and Ruby track what each variable is (number, string or
 // array), and a template marked `needs` only runs once the snippet has a variable of that kind.
 const TS: Template[] = [
   { level: 0, make: (c) => `let ${declareKind(c, 'camel', 'num')}: number = ${num(c)};` },
@@ -253,7 +256,7 @@ const TS: Template[] = [
   { level: 2, make: (c) => `enum ${typeName(c)} { ${cap(name(c, WORDS))}, Other }` },
   { level: 2, make: (c) => `function ${fnName(c, 'camel')}<T>(items: T[]): T { return items[0]; }` },
   { level: 2, make: (c) => `async function ${fnName(c, 'camel')}(): Promise<void> { const res = await fetch("/api/${name(c, NOUNS)}"); console.log(res.status); }` },
-  { level: 2, needs: 'arr', make: (c) => `const ${declareKind(c, 'camel', 'arr')} = ${have(c, 'arr')}.map((n: number) => n + ${num(c, 9)});` },
+  { level: 2, needs: 'arr', make: (c) => { const src = have(c, 'arr'); return `const ${declareKind(c, 'camel', 'arr')} = ${src}.map((n: number) => n + ${num(c, 9)});`; } },
   { level: 2, make: () => `try { JSON.parse("{}"); } catch (err) { console.error(err); }` },
 ];
 
@@ -346,7 +349,7 @@ const RUST: Template[] = [
   { level: 1, alone: true, make: (c) => { const x = name(c, NOUNS); const y = name(c, NOUNS, [x]); return `fn ${fnName(c, 'snake')}(${x}: i32, ${y}: i32) -> i32 { ${x} + ${y} }`; } },
   { level: 2, needs: 'arr', make: (c) => `for n in &${have(c, 'arr')} { println!("{}", n); }` },
   { level: 2, needs: 'arr', make: (c) => `println!("{:?}", ${have(c, 'arr')});` },
-  { level: 2, needs: 'arr', make: (c) => `let ${declareKind(c, 'snake', 'arr')}: Vec<i32> = ${have(c, 'arr')}.iter().map(|x| x + ${num(c, 9)}).collect();` },
+  { level: 2, needs: 'arr', make: (c) => { const src = have(c, 'arr'); return `let ${declareKind(c, 'snake', 'arr')}: Vec<i32> = ${src}.iter().map(|x| x + ${num(c, 9)}).collect();`; } },
   { level: 2, make: (c) => { const x = name(c, NOUNS); return `let ${fnName(c, 'snake')} = |${x}: i32| ${x} * ${num(c, 20)};`; } },
   { level: 2, make: (c) => `let ${declare(c, 'snake')}: Option<i32> = Some(${num(c)});` },
   { level: 2, needs: 'num', make: (c) => `match ${have(c, 'num')} { ${num(c)} => println!("${name(c, WORDS)}"), _ => println!("${name(c, WORDS)}") }` },
@@ -374,6 +377,66 @@ const PHP: Template[] = [
   { level: 2, needs: 'num', make: (c) => `$${declareKind(c, 'camel', 'str')} = $${have(c, 'num')} > ${num(c)} ? "${name(c, WORDS)}" : "${name(c, WORDS)}";` },
 ];
 
+const KOTLIN: Template[] = [
+  { level: 0, make: (c) => `var ${declareKind(c, 'camel', 'num')} = ${num(c)}` },
+  { level: 0, make: (c) => `val ${declareKind(c, 'camel', 'str')} = "${name(c, WORDS)}"` },
+  { level: 0, needs: 'print', make: (c) => `println(${have(c, 'print')})` },
+  { level: 0, needs: 'num', make: (c) => { const a = have(c, 'num'); return `${a} = ${a} + ${num(c)}`; } },
+  { level: 1, needs: 'num', make: (c) => { const a = have(c, 'num'); return `if (${a} > ${num(c)}) { ${a} = 0 }`; } },
+  { level: 1, make: (c) => `for (i in 0 until ${num(c, 20)}) { println(i) }` },
+  { level: 1, make: (c) => `val ${declareKind(c, 'camel', 'arr')} = listOf(${num(c)}, ${num(c)}, ${num(c)})` },
+  { level: 1, needs: 'num', make: (c) => { const a = have(c, 'num'); return `while (${a} < ${num(c, 50)}) { ${a}++ }`; } },
+  { level: 1, alone: true, make: (c) => { const x = name(c, NOUNS); const y = name(c, NOUNS, [x]); return `fun ${fnName(c, 'camel')}(${x}: Int, ${y}: Int): Int { return ${x} + ${y} }`; } },
+  { level: 2, needs: 'arr', make: (c) => `for (n in ${have(c, 'arr')}) { println(n) }` },
+  { level: 2, needs: 'arr', make: (c) => { const src = have(c, 'arr'); return `val ${declareKind(c, 'camel', 'arr')} = ${src}.map { it + ${num(c, 9)} }`; } },
+  { level: 2, make: (c) => { const a = name(c, WORDS); return `val ${declare(c, 'camel')} = mapOf("${a}" to ${num(c)}, "${name(c, WORDS, [a])}" to ${num(c)})`; } },
+  { level: 2, make: (c) => { const x = name(c, NOUNS); return `val ${fnName(c, 'camel')} = { ${x}: Int -> ${x} * ${num(c, 20)} }`; } },
+  { level: 2, needs: 'num', make: (c) => `println("Total: $${have(c, 'num')}")` },
+  { level: 2, make: (c) => `val ${declareKind(c, 'camel', 'str')} = if (${num(c)} > ${num(c)}) "${name(c, WORDS)}" else "${name(c, WORDS)}"` },
+  { level: 2, make: (c) => `var ${declare(c, 'camel')}: Int? = ${num(c)}` },
+  { level: 2, alone: true, make: (c) => { const a = name(c, NOUNS); return `data class ${typeName(c)}(val ${a}: String, val ${name(c, NOUNS, [a])}: Int)`; } },
+];
+
+const SWIFT: Template[] = [
+  { level: 0, make: (c) => `var ${declareKind(c, 'camel', 'num')} = ${num(c)}` },
+  { level: 0, make: (c) => `let ${declareKind(c, 'camel', 'str')} = "${name(c, WORDS)}"` },
+  { level: 0, needs: 'print', make: (c) => `print(${have(c, 'print')})` },
+  { level: 0, needs: 'num', make: (c) => { const a = have(c, 'num'); return `${a} = ${a} + ${num(c)}`; } },
+  { level: 1, needs: 'num', make: (c) => { const a = have(c, 'num'); return `if ${a} > ${num(c)} { ${a} = 0 }`; } },
+  { level: 1, make: (c) => `for i in 0..<${num(c, 20)} { print(i) }` },
+  { level: 1, make: (c) => `let ${declareKind(c, 'camel', 'arr')} = [${num(c)}, ${num(c)}, ${num(c)}]` },
+  { level: 1, needs: 'num', make: (c) => { const a = have(c, 'num'); return `while ${a} < ${num(c, 50)} { ${a} += 1 }`; } },
+  { level: 1, alone: true, make: (c) => { const x = name(c, NOUNS); const y = name(c, NOUNS, [x]); return `func ${fnName(c, 'camel')}(${x}: Int, ${y}: Int) -> Int { return ${x} + ${y} }`; } },
+  { level: 2, needs: 'arr', make: (c) => `for n in ${have(c, 'arr')} { print(n) }` },
+  { level: 2, needs: 'arr', make: (c) => { const src = have(c, 'arr'); return `let ${declareKind(c, 'camel', 'arr')} = ${src}.map { $0 + ${num(c, 9)} }`; } },
+  { level: 2, make: (c) => { const a = name(c, WORDS); return `let ${declare(c, 'camel')} = ["${a}": ${num(c)}, "${name(c, WORDS, [a])}": ${num(c)}]`; } },
+  { level: 2, make: (c) => { const x = name(c, NOUNS); return `let ${fnName(c, 'camel')} = { (${x}: Int) -> Int in ${x} * ${num(c, 20)} }`; } },
+  { level: 2, needs: 'num', make: (c) => `print("Total: \\(${have(c, 'num')})")` },
+  { level: 2, make: (c) => `let ${declareKind(c, 'camel', 'str')} = ${num(c)} > ${num(c)} ? "${name(c, WORDS)}" : "${name(c, WORDS)}"` },
+  { level: 2, make: (c) => `var ${declare(c, 'camel')}: Int? = ${num(c)}` },
+  { level: 2, alone: true, make: (c) => { const a = name(c, NOUNS); return `struct ${typeName(c)} { var ${a}: String; var ${name(c, NOUNS, [a])}: Int }`; } },
+];
+
+const RUBY: Template[] = [
+  { level: 0, make: (c) => `${declareKind(c, 'snake', 'num')} = ${num(c)}` },
+  { level: 0, make: (c) => `${declareKind(c, 'snake', 'str')} = "${name(c, WORDS)}"` },
+  { level: 0, needs: 'print', make: (c) => `puts ${have(c, 'print')}` },
+  { level: 0, needs: 'num', make: (c) => { const a = have(c, 'num'); return `${a} = ${a} + ${num(c)}`; } },
+  { level: 1, needs: 'num', make: (c) => { const a = have(c, 'num'); return `if ${a} > ${num(c)} then ${a} = 0 end`; } },
+  { level: 1, make: (c) => `${num(c, 20)}.times { |i| puts i }` },
+  { level: 1, make: (c) => `${declareKind(c, 'snake', 'arr')} = [${num(c)}, ${num(c)}, ${num(c)}]` },
+  { level: 1, needs: 'num', make: (c) => { const a = have(c, 'num'); return `while ${a} < ${num(c, 50)} do ${a} += 1 end`; } },
+  { level: 1, make: (c) => { const x = name(c, NOUNS); const y = name(c, NOUNS, [x]); return `def ${fnName(c, 'snake')}(${x}, ${y}) ${x} + ${y} end`; } },
+  { level: 2, needs: 'arr', make: (c) => `${have(c, 'arr')}.each { |n| puts n }` },
+  { level: 2, needs: 'arr', make: (c) => { const src = have(c, 'arr'); return `${declareKind(c, 'snake', 'arr')} = ${src}.map { |n| n + ${num(c, 9)} }`; } },
+  { level: 2, make: (c) => { const a = name(c, WORDS); return `${declare(c, 'snake')} = { "${a}" => ${num(c)}, "${name(c, WORDS, [a])}" => ${num(c)} }`; } },
+  { level: 2, make: (c) => { const x = name(c, NOUNS); return `${fnName(c, 'snake')} = ->(${x}) { ${x} * ${num(c, 20)} }`; } },
+  { level: 2, needs: 'num', make: (c) => `puts "Total: #{${have(c, 'num')}}"` },
+  { level: 2, make: (c) => `${declareKind(c, 'snake', 'str')} = ${num(c)} > ${num(c)} ? "${name(c, WORDS)}" : "${name(c, WORDS)}"` },
+  { level: 2, make: (c) => `begin; raise "${name(c, WORDS)}"; rescue => e; puts e.message; end` },
+  { level: 2, make: (c) => { const a = name(c, NOUNS); return `class ${typeName(c)}; attr_reader :${a}, :${name(c, NOUNS, [a])}; end`; } },
+];
+
 const BY_LANGUAGE: Record<CodeLanguage, { templates: Template[]; join: string }> = {
   js: { templates: JS, join: ' ' },
   ts: { templates: TS, join: ' ' },
@@ -384,6 +447,9 @@ const BY_LANGUAGE: Record<CodeLanguage, { templates: Template[]; join: string }>
   go: { templates: GO, join: '; ' },
   rust: { templates: RUST, join: ' ' },
   php: { templates: PHP, join: ' ' },
+  kotlin: { templates: KOTLIN, join: '; ' },
+  swift: { templates: SWIFT, join: '; ' },
+  ruby: { templates: RUBY, join: '; ' },
   sql: { templates: SQL, join: ' ' },
   css: { templates: CSS, join: ' ' },
   html: { templates: HTML, join: ' ' },
@@ -394,7 +460,7 @@ function languagesFor(level: 0 | 1 | 2): CodeLanguage[] {
   return level === 0 ? ['js', 'python', 'html', 'css'] : ['js', 'python', 'sql', 'css', 'html'];
 }
 
-const STANDALONE = new Set<CodeLanguage>(['python', 'java', 'cpp', 'csharp', 'go', 'rust']);
+const STANDALONE = new Set<CodeLanguage>(['python', 'java', 'kotlin', 'cpp', 'csharp', 'go', 'rust', 'swift']);
 
 export function generateCode(req: CodeRequest): CodeText {
   const language = req.language ?? pickOne(languagesFor(req.level), req.rand);

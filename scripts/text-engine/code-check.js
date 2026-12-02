@@ -1,5 +1,5 @@
 // Code generator check: JavaScript snippets are parsed with node, Python with Python's ast (needs `python`), TypeScript with the
-// TypeScript compiler (syntax and types), CSS, HTML and SQL by structure; Java, C++, C#, Go, Rust and PHP only for balanced brackets and quotes
+// TypeScript compiler (syntax and types), CSS, HTML and SQL by structure; Java, Kotlin, C++, C#, Go, Rust, Swift, PHP and Ruby only for balanced brackets and quotes
 // (no compiler for them is used). Also checks that the first five languages still give the same text as the committed generator.
 // Run: node scripts/text-engine/code-check.js
 process.argv[2] = process.argv[2] || require('os').tmpdir() + '/freetyper-text-engine';
@@ -18,7 +18,7 @@ const C = require(out + 'engine/code.js'), R = require(out + 'engine/rng.js');
 let bad = 0; const fail = (m) => { bad++; if (bad < 12) console.log('FAIL', m); };
 const py = [];
 const counts = {};
-const ALL = ['js', 'ts', 'python', 'java', 'cpp', 'csharp', 'go', 'rust', 'php', 'sql', 'css', 'html'];
+const ALL = ['js', 'ts', 'python', 'java', 'kotlin', 'cpp', 'csharp', 'go', 'rust', 'swift', 'php', 'ruby', 'sql', 'css', 'html'];
 const ts_snippets = [];
 const balanced = (text) => {
   const st = []; let q = null;
@@ -37,9 +37,11 @@ for (const language of ALL) {
       const { text } = C.generateCode({ level, language, weight: () => 1, targetChars: 60 + (i % 4) * 60, rand: R.seeded(language + level + i) });
       counts[language] = (counts[language] || 0) + 1;
       if (!/^[\x20-\x7e]+$/.test(text)) fail('non-ascii ' + text);
+      if (language !== 'python' && language !== 'js' && /\b(?:let|val|var|const)\s+(?:mut\s+)?(\w+)\b[^;=]*=\s*\1[.\s;]/.test(text)) fail('uses a name in its own declaration ' + language + ' ' + text);
+      if (/^(\w+) = \1\.map/.test(text) || /; (\w+) = \1\.map/.test(text)) fail('ruby self map ' + text);
       if (text.length < 8) fail('too short ' + language + ' ' + text);
-      if (['java', 'cpp', 'csharp', 'go', 'rust', 'php'].includes(language)) { if (!balanced(text)) fail(language + ' brackets ' + text); if (/\$\$|undefined|NaN/.test(text)) fail(language + ' junk ' + text); }
-      if (language === 'ts' && i < 100) ts_snippets.push(text);
+      if (['java', 'kotlin', 'cpp', 'csharp', 'go', 'rust', 'swift', 'php', 'ruby'].includes(language)) { if (!balanced(text)) fail(language + ' brackets ' + text); if (/\$\$|undefined|NaN/.test(text)) fail(language + ' junk ' + text); }
+      if (language === 'ts' && i < 200) ts_snippets.push(text);
       if (language === 'js') { try { new vm.Script(text); } catch (e) { fail('js ' + e.message + ' :: ' + text); } }
       else if (language === 'python') py.push(text);
       else if (language === 'css') { if ((text.match(/{/g) || []).length !== (text.match(/}/g) || []).length) fail('css braces ' + text); }
@@ -67,7 +69,7 @@ for (const language of ALL) {
 // The first five languages must give the same text as the committed generator (shared challenge links depend on it)
 {
   let oldSrc = '';
-  try { oldSrc = cp.execFileSync('git', ['show', 'HEAD:src/components/skills/typing/engine/code.ts'], { cwd: path.join(__dirname, '..', '..'), encoding: 'utf8', maxBuffer: 1 << 24 }); } catch { /* not in a repo */ }
+  try { oldSrc = cp.execFileSync('git', ['show', (process.env.BASE || 'HEAD') + ':src/components/skills/typing/engine/code.ts'], { cwd: path.join(__dirname, '..', '..'), encoding: 'utf8', maxBuffer: 1 << 24 }); } catch { /* not in a repo */ }
   if (oldSrc && !oldSrc.includes('CODE_LANGUAGE_IDS')) {
     fs.mkdirSync(out + 'old/engine', { recursive: true });
     fs.copyFileSync(out + 'engine/rng.js', out + 'old/engine/rng.js');

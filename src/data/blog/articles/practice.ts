@@ -163,8 +163,8 @@ export const practiceArticles: Record<string, string> = {
 
 <h2 id="practising-code-typing-on-freetyper">Practising code typing on FreeTyper</h2>
 <ul>
-<li>The <a href="/coding-typing-test">coding typing test</a> is the speed test opened on its <strong>code</strong> text type, with a language row for twelve languages, including Python, Java, C++, C#, JavaScript, TypeScript, Go, Rust, PHP, SQL, CSS and HTML. Expect a lower WPM than on words or sentences, because the symbols sit far from the home row. Compare code runs only with other code runs.</li>
-<li><a href="/typing-practice">Typing practice</a> has a Code tab with the same twelve languages; your choice carries over between the two.</li>
+<li>The <a href="/coding-typing-test">coding typing test</a> is the speed test opened on its <strong>code</strong> text type, with a language row for fifteen languages, including Python, Java, Kotlin, C++, C#, JavaScript, TypeScript, Go, Rust, Swift, PHP, Ruby, SQL, CSS and HTML. Expect a lower WPM than on words or sentences, because the symbols sit far from the home row. Compare code runs only with other code runs.</li>
+<li><a href="/typing-practice">Typing practice</a> has a Code tab with the same fifteen languages; your choice carries over between the two.</li>
 <li>The <a href="/typing-lessons">typing lessons</a> include a numbers and symbols lesson for the number row and common punctuation.</li>
 <li>The heatmap and weakest-keys list on the <a href="/typing-progress">progress page</a> show the physical keys, including the bracket, quote and punctuation keys, so you can see which of those you miss. Shifted symbols such as curly braces are not shown as separate keys.</li>
 </ul>
