@@ -384,4 +384,69 @@ await t('lastRun is the newest counted score of that member, or nothing', async 
   assert.equal(await C.lastRun(db, 'u-nobody'), null);
 });
 
+// ---------------------------------------------------------------- helpful, delete, owner removal (Task 6)
+await t('helpful turns on and off for one member, and the count follows', async () => {
+  const { id } = await newPost('t6author');
+  const a = await member('t6a'); const b = await member('t6b');
+  assert.deepEqual(await C.toggleHelpful(db, a.u, id), { ok: true, helpful: true, count: 1 });
+  assert.deepEqual(await C.toggleHelpful(db, b.u, id), { ok: true, helpful: true, count: 2 });
+  assert.deepEqual(await C.toggleHelpful(db, a.u, id), { ok: true, helpful: false, count: 1 });
+});
+await t('helpful on a hidden, deleted or unknown post is not found, and a non-text id is bad input', async () => {
+  const { id } = await newPost('t6author2');
+  const a = await member('t6c');
+  await db.update(schema.communityPost).set({ status: 'hidden', hiddenAt: NOW }).where(eq(schema.communityPost.id, id));
+  assert.equal((await C.toggleHelpful(db, a.u, id)).reason, 'not_found');
+  await db.update(schema.communityPost).set({ status: 'deleted' }).where(eq(schema.communityPost.id, id));
+  assert.equal((await C.toggleHelpful(db, a.u, id)).reason, 'not_found');
+  assert.equal((await C.toggleHelpful(db, a.u, 'no-such-post')).reason, 'not_found');
+  assert.equal((await C.toggleHelpful(db, a.u, 42)).reason, 'bad_input');
+});
+await t('only the author can delete a post; deleting clears the text and removes it from the feed', async () => {
+  const { a, id } = await newPost('t6author3');
+  const other = await member('t6d');
+  assert.equal((await C.deleteOwn(db, other.u, { postId: id })).reason, 'not_found');
+  assert.equal((await C.deleteOwn(db, a.u, { postId: id })).ok, true);
+  const row = await postRow(id);
+  assert.deepEqual([row.status, row.body], ['deleted', '']);
+  assert.equal((await C.listPosts(db, null, { topic: 'tips' }, NOW)).posts.find((p) => p.id === id), undefined);
+  assert.equal((await C.deleteOwn(db, a.u, { postId: id })).reason, 'not_found', 'a second delete finds nothing');
+  assert.equal((await C.deleteOwn(db, a.u, {})).reason, 'bad_input');
+});
+await t('an author can delete their own reply', async () => {
+  const { id } = await newPost('t6author4');
+  const r = await member('t6e');
+  const reply = await C.createReply(db, r.u, id, 'a reply to delete', NOW);
+  assert.equal((await C.deleteOwn(db, r.u, { replyId: reply.id })).ok, true);
+  const [row] = await db.select().from(schema.communityReply).where(eq(schema.communityReply.id, reply.id));
+  assert.deepEqual([row.status, row.body], ['deleted', '']);
+  assert.deepEqual(await C.listReplies(db, null, id), []);
+});
+await t('deleting a hidden post keeps its hide time, so the strike still counts', async () => {
+  const m = await member('t6striker');
+  await db.insert(schema.communityPost).values([
+    { id: 's1', typistId: m.ty.id, topic: 'tips', body: 'one', status: 'hidden', hiddenAt: at(-1 * DAY), createdAt: at(-2 * DAY) },
+    { id: 's2', typistId: m.ty.id, topic: 'tips', body: 'two', status: 'hidden', hiddenAt: at(-2 * DAY), createdAt: at(-3 * DAY) },
+    { id: 's3', typistId: m.ty.id, topic: 'tips', body: 'three', status: 'hidden', hiddenAt: at(-3 * DAY), createdAt: at(-4 * DAY) },
+  ]);
+  assert.equal((await post(m, { body: 'try one' })).reason, 'posting_paused');
+  assert.equal((await C.deleteOwn(db, m.u, { postId: 's1' })).ok, true);
+  const [row] = await db.select().from(schema.communityPost).where(eq(schema.communityPost.id, 's1'));
+  assert.equal(row.status, 'deleted');
+  assert.equal(row.hiddenAt.getTime(), at(-1 * DAY).getTime());
+  assert.equal((await post(m, { body: 'try two' })).reason, 'posting_paused', 'still paused after deleting a hidden post');
+});
+await t('ownerRemove hides a visible post without touching its reports, and says false for an unknown id', async () => {
+  const { id } = await newPost('t6author5');
+  const v = await voter('t6voter');
+  await report(v, { postId: id });
+  assert.equal(await C.ownerRemove(db, id), true);
+  const row = await postRow(id);
+  assert.equal(row.status, 'hidden');
+  assert.notEqual(row.hiddenAt, null);
+  assert.equal(await reportCount(id), 1);
+  assert.equal(await C.ownerRemove(db, id), true, 'already hidden stays hidden');
+  assert.equal(await C.ownerRemove(db, 'no-such-post'), false);
+});
+
 console.log(`\n${n} passed`);

@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
-import { and, desc, eq, gte, isNotNull, max, sql } from 'drizzle-orm';
-import { communityPost, communityReply, communityReport, score } from '@/lib/db/schema';
+import { and, desc, eq, gte, inArray, isNotNull, max, sql } from 'drizzle-orm';
+import { communityLike, communityPost, communityReply, communityReport, score } from '@/lib/db/schema';
 import { ensureTypist, getTypist, type LbDb } from '@/lib/leaderboard/store';
 import {
   canPost, canReport, cleanBody, containsLink, DUPLICATE_WINDOW_MS, HIDE_THRESHOLD, isReason, isTopic, levelFor, linkAllowed, PAGE_SIZE, POST_MAX, postingPausedUntil, REPLY_MAX, STRIKE_WINDOW_MS, type Topic,
@@ -281,4 +281,54 @@ export async function lastRun(
   const [row] = await db.select({ id: score.id, wpm: score.wpm, accuracy: score.accuracy, seconds: score.seconds, textMode: score.textMode })
     .from(score).where(and(eq(score.typistId, me.id), eq(score.hidden, false))).orderBy(desc(score.createdAt)).limit(1);
   return row ?? null;
+}
+
+// ---------------------------------------------------------------- helpful, delete, owner removal
+
+/** Marks a visible post "helpful", or takes the mark back. */
+export async function toggleHelpful(
+  db: LbDb, user: SessionUser, postId: unknown,
+): Promise<{ ok: true; helpful: boolean; count: number } | { ok: false; reason: 'bad_input' | 'not_found' }> {
+  if (typeof postId !== 'string' || postId.length > 64) return { ok: false, reason: 'bad_input' };
+  const [target] = await db.select({ id: communityPost.id }).from(communityPost).where(and(eq(communityPost.id, postId), eq(communityPost.status, 'visible')));
+  if (!target) return { ok: false, reason: 'not_found' };
+  const me = await ensureTypist(db, user);
+  const added = await db.insert(communityLike).values({ postId, typistId: me.id }).onConflictDoNothing().returning({ postId: communityLike.postId });
+  const helpful = added.length > 0;
+  if (!helpful) await db.delete(communityLike).where(and(eq(communityLike.postId, postId), eq(communityLike.typistId, me.id)));
+  const [{ n }] = await db.select({ n: sql<number>`count(*)::int` }).from(communityLike).where(eq(communityLike.postId, postId));
+  return { ok: true, helpful, count: n };
+}
+
+/**
+ * An author deletes their own post or reply (visible or hidden). The text is cleared and the status becomes
+ * 'deleted', but hidden_at is left alone, so deleting a hidden post does not erase the strike.
+ */
+export async function deleteOwn(
+  db: LbDb, user: SessionUser, target: { postId?: unknown; replyId?: unknown },
+): Promise<{ ok: true } | { ok: false; reason: 'bad_input' | 'not_found' }> {
+  const hasPost = target.postId !== undefined && target.postId !== null;
+  const hasReply = target.replyId !== undefined && target.replyId !== null;
+  if (hasPost === hasReply) return { ok: false, reason: 'bad_input' };
+  const id = hasPost ? target.postId : target.replyId;
+  if (typeof id !== 'string' || id.length > 64) return { ok: false, reason: 'bad_input' };
+  const me = await getTypist(db, user.id);
+  if (!me) return { ok: false, reason: 'not_found' };
+  const done = hasPost
+    ? await db.update(communityPost).set({ status: 'deleted', body: '', updatedAt: new Date() })
+      .where(and(eq(communityPost.id, id), eq(communityPost.typistId, me.id), inArray(communityPost.status, ['visible', 'hidden']))).returning({ id: communityPost.id })
+    : await db.update(communityReply).set({ status: 'deleted', body: '' })
+      .where(and(eq(communityReply.id, id), eq(communityReply.typistId, me.id), inArray(communityReply.status, ['visible', 'hidden']))).returning({ id: communityReply.id });
+  return done.length ? { ok: true } : { ok: false, reason: 'not_found' };
+}
+
+/**
+ * The owner's private way to take one post down (a legal or copyright request cannot wait for three reports).
+ * Used only by scripts/community-remove.mjs, never by a route. Reports are left as they are.
+ */
+export async function ownerRemove(db: LbDb, postId: string): Promise<boolean> {
+  const done = await db.update(communityPost)
+    .set({ status: 'hidden', hiddenAt: sql`coalesce(${communityPost.hiddenAt}, now())`, updatedAt: sql`now()` })
+    .where(and(eq(communityPost.id, postId), inArray(communityPost.status, ['visible', 'hidden']))).returning({ id: communityPost.id });
+  return done.length > 0;
 }
