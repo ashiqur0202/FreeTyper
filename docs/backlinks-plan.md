@@ -23,6 +23,8 @@ Made 2026-11-29. Research by a Haiku agent, then checked by Claude against each 
 Time zones in December: US Eastern = UTC-5, US Pacific = UTC-8, Bangladesh = UTC+6 (ET + 11 h, PT + 14 h).
 
 ### Show HN (planned Tuesday 2026-12-01, about 19:00-21:00 Bangladesh time = 8-10 am ET)
+
+**2026-12-01 result: blocked, nothing posted.** HN showed "Update re Show HNs": Show HNs are temporarily restricted for new users; it asks them to get to know the community first. Our account was 2 days old with karma 1. Retry after some weeks of genuine comments; HN states no threshold.
 Before: blog update live (optional), check freetyper.com loads on phone and laptop, and keep 2-3 hours free.
 1. Logged in as AshiqurRahman, open https://news.ycombinator.com/submit.
 2. Title: "Show HN: FreeTyper – a free typing tutor that opens keys as you learn them" (HN titles max 80 characters).

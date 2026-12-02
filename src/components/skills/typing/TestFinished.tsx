@@ -2,14 +2,16 @@
 
 import Link from 'next/link';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
-import { ChevronDown, Share2, X } from 'lucide-react';
+import { Share2, X } from 'lucide-react';
 import { trackEvent } from '@/lib/analytics';
 import type { RunRank } from '@/lib/leaderboard/client';
 import type { CardBoard } from '@/lib/leaderboard/store';
-import { LEVELS, levelIndex } from './levelLadder';
+import { LEVELS, bandFill, levelIndex } from './levelLadder';
 import RunGraph from './RunGraph';
 import { shareFormat, shareResult, type ShareExtra } from './shareImage';
-import type { TypingSession } from './types';
+import { inkOnAccent } from './inkOnAccent';
+import { shareSerif } from './shareFonts';
+import type { RunSpot, TypingSession } from './types';
 
 interface TestFinishedProps {
   wpm: number;
@@ -36,23 +38,6 @@ interface TestFinishedProps {
 type Period = 'today' | 'week' | 'all';
 const PERIOD_LABEL: Record<Period, string> = { today: 'Today', week: 'Week', all: 'All time' };
 const PERIOD_WORDS: Record<Period, string> = { today: 'today', week: 'this week', all: 'all time' };
-
-/** Near-black or white, whichever reads better on the accent colour in use (any accent, any theme). */
-function inkOnAccent(): string {
-  const dark = '#16140f';
-  if (typeof document === 'undefined') return dark;
-  const m = /^#?([0-9a-f]{6})/i.exec(getComputedStyle(document.documentElement).getPropertyValue('--color-accent').trim());
-  if (!m) return dark;
-  const n = parseInt(m[1], 16);
-  const lin = (c: number) => {
-    const s = c / 255;
-    return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
-  };
-  const lum = 0.2126 * lin((n >> 16) & 255) + 0.7152 * lin((n >> 8) & 255) + 0.0722 * lin(n & 255);
-  const onDark = (lum + 0.05) / (0.008 + 0.05);
-  const onWhite = 1.05 / (lum + 0.05);
-  return onDark >= onWhite ? dark : '#ffffff';
-}
 
 function prefersReducedMotion() {
   return typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches === true;
@@ -99,15 +84,6 @@ function Note({ wpm, previousWpm, newBest }: { wpm: number; previousWpm: number 
       <b className="font-mono font-medium text-error">↓ {Math.abs(d)} wpm</b> under your last run. Go again?
     </>
   );
-}
-
-/** How far through the current level the speed is (0 to 100), and the text under the bar. */
-function levelProgress(wpm: number) {
-  const i = levelIndex(wpm);
-  const next = LEVELS[i + 1];
-  if (!next) return { pct: 100, left: 'top level' };
-  const cur = LEVELS[i];
-  return { pct: Math.round(((wpm - cur.min) / (next.min - cur.min)) * 100), left: `+${Math.ceil(next.min - wpm)} to ${next.name}` };
 }
 
 const btnBase =
@@ -332,55 +308,81 @@ function ShareTray({ run, rank, period, previousWpm, average }: { run: TypingSes
   );
 }
 
-/** The details of this run, inside the popup: speed graph, four facts, the slowest spots. */
-function Details({ run }: { run: TypingSession }) {
-  const d = run.run;
-  if (!d) return <p className="rounded-[0.75em] border border-surface-border bg-surface p-[0.8em] text-[0.82em] text-text-dim">Details are kept for your latest few runs only, and this one has none.</p>;
-  const rawAvg = d.raw.length ? Math.round(d.raw.reduce((a, b) => a + b, 0) / d.raw.length) : run.wpm;
-  const peak = d.speed.length ? Math.max(...d.speed) : run.wpm;
-  const mistakes = run.incorrectChars;
-  const word = d.consistency >= 90 ? 'very steady' : d.consistency >= 80 ? 'steady' : 'uneven';
-  const fact = (label: string, value: string, sub: string) => (
-    <div className="rounded-[0.5em] border border-surface-border bg-surface-raised px-[0.6em] py-[0.45em]">
-      <p className="text-[0.7em] uppercase tracking-[0.08em] text-text-dim">{label}</p>
-      <p className="font-mono text-[1.15em] tabular-nums text-text-bright">{value}</p>
-      <p className="text-[0.7em] text-text-dim">{sub}</p>
-    </div>
-  );
+/** One number with its label, in the row under the speed. */
+function Stat({ label, value, unit }: { label: string; value: string; unit?: string }) {
   return (
-    <div className="grid gap-[0.75em] rounded-[0.75em] border border-surface-border bg-surface p-[0.75em]" aria-label="Run details">
-      <div className="flex flex-wrap items-center justify-between gap-x-[0.6em] text-[0.72em] uppercase tracking-[0.1em] text-text-dim">
-        <span>Speed over time</span>
-        <span className="normal-case tracking-normal">net · raw · mistakes</span>
-      </div>
-      <RunGraph run={d} />
-      <div className="grid grid-cols-2 gap-[0.5em] sm:grid-cols-4">
-        {fact('Raw speed', String(rawAvg), 'before mistakes')}
-        {fact('Consistency', `${d.consistency}%`, word)}
-        {fact('Mistakes', String(mistakes), mistakes ? 'red dots above' : 'a clean run')}
-        {fact('Peak', String(peak), 'wpm, best moment')}
-      </div>
-      {d.spots.length > 0 && (
-        <div className="flex flex-wrap items-center gap-[0.4em] text-[0.85em]">
-          <span className="text-[0.82em] text-text-dim">Weak spots:</span>
-          {d.spots.map((sp) => (
-            <span key={sp.kind + sp.label} className="inline-flex items-baseline gap-[0.5em] rounded-[0.45em] border border-surface-border bg-surface-raised px-[0.6em] py-[0.15em] font-mono text-text-bright">
-              <span className={sp.kind === 'key' ? 'uppercase' : ''}>{sp.label}</span>
-              <span className="text-[0.85em] text-text-dim">{sp.detail}</span>
-            </span>
-          ))}
-          <Link href="/typing-practice" className={`${btnBase} px-[0.85em] py-[0.35em] text-[0.84em] text-accent`}>Practice these</Link>
-        </div>
-      )}
-      <p className="text-[0.76em] text-text-dim">Consistency is our own measure of how steady your speed was, not a standard. Every run is saved in your history below the test.</p>
+    <div className="min-w-0 bg-surface px-[0.75em] py-[0.6em]">
+      <p className="text-[0.75em] uppercase tracking-[0.07em] text-text-dim">{label}</p>
+      <p className="mt-[0.1em] font-mono text-[1.35em] font-light tabular-nums text-text-bright">
+        {value}
+        {unit && <span className="ml-[0.12em] text-[0.6em] text-text-dim">{unit}</span>}
+      </p>
     </div>
   );
 }
 
+/** The five speed levels as five bands, the one you are in lit, and how far the next one is. */
+function Ladder({ wpm }: { wpm: number }) {
+  const i = levelIndex(wpm);
+  const next = LEVELS[i + 1];
+  return (
+    <div
+      className="grid gap-[0.4em]"
+      role="img"
+      aria-label={`Speed level ${LEVELS[i].name}${next ? `, ${Math.ceil(next.min - wpm)} words per minute to ${next.name}` : ', top level'}`}
+    >
+      <div className="grid grid-cols-5 gap-[0.25em]" aria-hidden="true">
+        {LEVELS.map((l, k) => (
+          <div key={l.key} className="h-[0.4em] overflow-hidden rounded-full bg-surface">
+            <span className="block h-full rounded-full bg-accent" style={{ width: `${bandFill(wpm, k) * 100}%` }} />
+          </div>
+        ))}
+      </div>
+      <div className="grid grid-cols-5 gap-[0.25em] text-[0.75em] text-text-dim" aria-hidden="true">
+        {LEVELS.map((l, k) => (
+          <span key={l.key} className={k === i ? 'font-semibold text-accent' : ''}>
+            {l.name}
+          </span>
+        ))}
+      </div>
+      <p className="text-[0.85em] text-text-dim">
+        {next ? (
+          <>
+            <b className="font-mono font-medium text-text-bright">{Math.ceil(next.min - wpm)} wpm</b> more to reach {next.name}.
+          </>
+        ) : (
+          'Top level. These levels are our own, not a standard.'
+        )}
+      </p>
+    </div>
+  );
+}
+
+/** The keys with several mistakes and the slow letter pairs of this run, with a way into practice. */
+function WeakSpots({ spots }: { spots: RunSpot[] }) {
+  if (!spots.length) return null;
+  return (
+    <div className="flex flex-wrap items-center gap-[0.4em] text-[0.85em]">
+      <span className="text-[0.9em] text-text-dim">Weak spots</span>
+      {spots.map((sp) => (
+        <span key={sp.kind + sp.label} className="inline-flex items-baseline gap-[0.5em] rounded-[0.45em] border border-b-2 border-surface-border bg-surface px-[0.6em] py-[0.15em] font-mono text-text-bright">
+          <span className={sp.kind === 'key' ? 'uppercase' : ''}>{sp.label}</span>
+          <span className="text-[0.85em] text-text-dim">{sp.detail}</span>
+        </span>
+      ))}
+      <Link href="/typing-practice" className="ml-auto text-accent underline underline-offset-[3px]">
+        Practice these
+      </Link>
+    </div>
+  );
+}
+
+const SERIF = `${shareSerif.style.fontFamily}, "Times New Roman", serif`;
+
 /**
- * The box shown over the text when a speed test ends: level and comparison, the numbers with a progress bar,
- * your leaderboard rank, then what to do next (test again, challenge, share, details). Nothing starts again
- * until the person chooses.
+ * The box shown over the text when a speed test ends, in the order of the share picture: level and comparison,
+ * the speed with its curve, the numbers behind it, the level ladder, weak spots, your leaderboard rank, then what
+ * to do next (test again, challenge, share). Nothing starts again until the person chooses.
  */
 export default function TestFinished({
   wpm,
@@ -399,12 +401,24 @@ export default function TestFinished({
   const shown = useCountUp(wpm);
   const [ink] = useState(inkOnAccent);
   const [period, setPeriod] = useState<Period>('today');
-  const [panel, setPanel] = useState<'' | 'share' | 'details'>('');
-  const lvl = levelProgress(wpm);
-  const toggle = (p: 'share' | 'details') => setPanel((cur) => (cur === p ? '' : p));
+  const [shareOpen, setShareOpen] = useState(false);
+  const d = run.run;
+  const rawAvg = d && d.raw.length ? Math.round(d.raw.reduce((a, b) => a + b, 0) / d.raw.length) : wpm;
+  const stats: { label: string; value: string; unit?: string }[] = d
+    ? [
+        { label: 'Accuracy', value: String(accuracy), unit: '%' },
+        { label: 'Raw', value: String(rawAvg), unit: 'wpm' },
+        { label: 'Consistency', value: String(d.consistency), unit: '%' },
+        { label: 'Time', value: String(seconds), unit: 's' },
+      ]
+    : [
+        { label: 'Accuracy', value: String(accuracy), unit: '%' },
+        { label: 'Mistakes', value: String(run.incorrectChars) },
+        { label: 'Time', value: String(seconds), unit: 's' },
+      ];
 
   return (
-    // An overlay over the page: the popup now holds a rank block and optional panels, so it needs more room than the
+    // An overlay over the page: the popup holds a rank block and a share panel, so it needs more room than the
     // test area. A click on the dimmed page closes it; Enter (test again) and Escape (close) are handled by the test page.
     <div
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-3"
@@ -418,7 +432,7 @@ export default function TestFinished({
         aria-label="Test finished"
         aria-modal="true"
         style={{ ['--ink' as string]: ink }}
-        className={`test-finished relative max-h-[92vh] w-full max-w-[34em] animate-fade-up overflow-y-auto rounded-[1em] border bg-surface-raised px-[1em] py-[0.875em] shadow-2xl sm:px-[1.25em] ${
+        className={`test-finished relative grid max-h-[92vh] w-full max-w-[34em] animate-fade-up gap-[1em] overflow-y-auto rounded-[1em] border bg-surface-raised px-[1em] py-[1em] shadow-2xl sm:px-[1.25em] ${
           newBest ? 'border-accent shadow-[0_0_28px_var(--color-accent-bg)]' : 'border-accent/40'
         }`}
       >
@@ -426,64 +440,69 @@ export default function TestFinished({
           type="button"
           onClick={onClose}
           aria-label="Close"
-          className="absolute right-[0.5em] top-[0.5em] rounded-md p-[0.25em] text-text-dim transition-colors hover:bg-surface hover:text-text-bright"
+          className="absolute right-[0.5em] top-[0.5em] rounded-md p-[0.35em] text-text-dim transition-colors hover:bg-surface hover:text-text-bright"
         >
-          <X className="size-[0.875em]" />
+          <X className="size-[1.1em]" />
         </button>
 
-        <div className="flex min-h-[1.5em] flex-wrap items-center justify-between gap-x-[0.75em] gap-y-[0.25em] pr-[1.75em]">
-          <div className="flex items-center gap-[0.375em]">
-            {!plain && (
-              <span className="rounded-full bg-accent-bg px-[0.625em] py-[0.125em] text-[0.625em] font-semibold uppercase tracking-wider text-accent">
-                {LEVELS[levelIndex(wpm)].key}
-              </span>
-            )}
-            {newBest && (
-              <span className="rounded-full bg-accent px-[0.625em] py-[0.125em] text-[0.625em] font-semibold uppercase tracking-wider" style={{ color: ink }}>
-                new best
-              </span>
-            )}
-          </div>
-          <p className="text-[0.75em] text-text-dim">
+        <div className="flex min-h-[1.6em] flex-wrap items-center gap-x-[0.5em] gap-y-[0.25em] pr-[2em]">
+          {!plain && (
+            <span className="rounded-full bg-accent-bg px-[0.7em] py-[0.15em] text-[0.75em] font-semibold uppercase tracking-wider text-accent">
+              {LEVELS[levelIndex(wpm)].key}
+            </span>
+          )}
+          {newBest && (
+            <span className="rounded-full bg-accent px-[0.7em] py-[0.15em] text-[0.75em] font-semibold uppercase tracking-wider" style={{ color: ink }}>
+              new best
+            </span>
+          )}
+          <p className="text-[0.85em] text-text-dim sm:ml-auto">
             <Note wpm={wpm} previousWpm={previousWpm} newBest={newBest} />
           </p>
         </div>
 
-        <div className="mt-[0.5em] flex items-end gap-[1.25em]">
+        <div className={`grid gap-[0.8em] ${d ? 'sm:grid-cols-[auto_minmax(0,1fr)] sm:items-end sm:gap-[1.2em]' : ''}`}>
           <div>
-            <p className="font-mono text-[3em] font-extralight leading-none tabular-nums text-accent">{shown}</p>
-            <p className="mt-[0.25em] text-[0.625em] uppercase tracking-widest text-text-dim">net wpm</p>
-          </div>
-          <div>
-            <p className="font-mono text-[1.5em] font-light leading-none tabular-nums text-text-bright">
-              {accuracy}
-              <span className="text-[0.58em] text-text-dim">%</span>
+            <div className="flex items-baseline gap-[0.3em] text-accent">
+              <span className="text-[5.5em] leading-[0.85] tracking-[-0.02em] tabular-nums" style={{ fontFamily: SERIF }}>
+                {shown}
+              </span>
+              <span className="text-[1.6em] italic opacity-85" style={{ fontFamily: SERIF }}>
+                wpm
+              </span>
+            </div>
+            <p className="mt-[0.5em] text-[0.85em] text-text-dim">
+              {average !== null ? (
+                <>
+                  Your average <b className="font-mono font-medium text-text-bright">{average}</b>
+                  {previousWpm !== null && (
+                    <>
+                      {' '}
+                      · last <b className="font-mono font-medium text-text-bright">{previousWpm}</b>
+                    </>
+                  )}
+                </>
+              ) : (
+                'Net words per minute'
+              )}
             </p>
-            <p className="mt-[0.25em] text-[0.625em] uppercase tracking-widest text-text-dim">accuracy</p>
           </div>
-          <div>
-            <p className="font-mono text-[1.5em] font-light leading-none tabular-nums text-text-bright">
-              {seconds}
-              <span className="text-[0.58em] text-text-dim">s</span>
-            </p>
-            <p className="mt-[0.25em] text-[0.625em] uppercase tracking-widest text-text-dim">time</p>
-          </div>
+          {d && <RunGraph run={d} compact />}
         </div>
 
-        {!plain && (
-          <div className="mt-[0.7em]" aria-hidden="true">
-            <div className="h-[5px] overflow-hidden rounded-full bg-surface"><span className="block h-full rounded-full bg-accent" style={{ width: `${lvl.pct}%` }} /></div>
-            <p className="mt-[0.3em] flex justify-between text-[0.72em] text-text-dim"><span>{LEVELS[levelIndex(wpm)].name}</span><span>{lvl.left}</span></p>
-          </div>
-        )}
+        <div className={`grid gap-px overflow-hidden rounded-[0.75em] border border-surface-border bg-surface-border ${stats.length === 4 ? 'grid-cols-2 sm:grid-cols-4' : 'grid-cols-3'}`}>
+          {stats.map((st) => (
+            <Stat key={st.label} {...st} />
+          ))}
+        </div>
 
-        {!plain && rank.kind !== 'none' && (
-          <div className="mt-[0.8em]">
-            <RankBlock rank={rank} runWpm={wpm} period={period} onPeriodChange={setPeriod} />
-          </div>
-        )}
+        {!plain && <Ladder wpm={wpm} />}
 
-        <div className="mt-[0.8em] grid grid-cols-2 gap-[0.5em]">
+        {d && <WeakSpots spots={d.spots} />}
+
+        {!plain && rank.kind !== 'none' && <RankBlock rank={rank} runWpm={wpm} period={period} onPeriodChange={setPeriod} />}
+
+        <div className="sticky bottom-0 z-10 -mb-[0.2em] grid grid-cols-2 gap-[0.5em] bg-surface-raised pb-[0.2em] pt-[0.4em]">
           <button
             type="button"
             onClick={onAgain}
@@ -491,41 +510,23 @@ export default function TestFinished({
             className="col-span-2 inline-flex items-center justify-center gap-[0.5em] rounded-[0.5em] bg-accent px-[1em] py-[0.7em] text-[0.95em] font-semibold transition-opacity hover:opacity-90"
           >
             Test again
-            <kbd className="hidden rounded border border-current/40 px-[0.3em] font-mono text-[0.72em] sm:inline">Enter</kbd>
+            <kbd className="hidden rounded border border-current/40 px-[0.3em] font-mono text-[0.75em] sm:inline">Enter</kbd>
           </button>
           {challenge ?? <span />}
           <button
             type="button"
-            aria-expanded={panel === 'share'}
-            onClick={() => toggle('share')}
-            className={`${btnBase} ${panel === 'share' ? 'border-accent bg-accent-bg text-accent' : ''} ${challenge ? '' : 'col-span-2'}`}
+            aria-expanded={shareOpen}
+            onClick={() => setShareOpen((v) => !v)}
+            className={`${btnBase} ${shareOpen ? 'border-accent bg-accent-bg text-accent' : ''} ${challenge ? '' : 'col-span-2'}`}
           >
             <Share2 className="size-[1em]" />
             Share
           </button>
         </div>
 
-        {panel === 'share' && <div className="mt-[0.6em]"><ShareTray run={run} rank={rank} period={period} previousWpm={previousWpm} average={average} /></div>}
+        {shareOpen && <ShareTray run={run} rank={rank} period={period} previousWpm={previousWpm} average={average} />}
 
-        <button
-          type="button"
-          aria-expanded={panel === 'details'}
-          onClick={() => toggle('details')}
-          className={`mt-[0.6em] flex w-full items-center gap-[0.7em] rounded-[0.65em] border px-[0.8em] py-[0.55em] text-left transition-colors ${
-            panel === 'details' ? 'border-accent bg-accent-bg' : 'border-dashed border-surface-border hover:border-solid hover:border-text-dim hover:bg-surface'
-          }`}
-        >
-          <span className="grid size-[1.9em] shrink-0 place-items-center rounded-[0.5em] border border-surface-border bg-surface text-accent">
-            <svg width="1em" height="1em" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M2 13V9M6 13V4M10 13v-6M14 13V2" /></svg>
-          </span>
-          <span className="grid min-w-0 flex-1 leading-tight">
-            <b className={`text-[0.92em] font-semibold ${panel === 'details' ? 'text-accent' : 'text-text-bright'}`}>{panel === 'details' ? 'Hide details' : 'See details'}</b>
-            <small className="truncate text-[0.76em] text-text-dim">{panel === 'details' ? 'Back to your result' : 'Speed graph, consistency, weak spots'}</small>
-          </span>
-          <ChevronDown className={`size-[1em] shrink-0 transition-transform ${panel === 'details' ? 'rotate-180 text-accent' : 'text-text-dim'}`} />
-        </button>
-
-        {panel === 'details' && <div className="mt-[0.6em]"><Details run={run} /></div>}
+        {d && <p className="text-[0.75em] text-text-dim">Consistency is our own measure of how steady your speed was, not a standard. Every run is saved in your history below the test.</p>}
       </div>
     </div>
   );
