@@ -1,4 +1,4 @@
-import type { CodeLanguage } from './code';
+import { CODE_LANGUAGE_IDS, type CodeLanguage } from './code';
 import { pickWeighted, type Rand } from './rng';
 
 /**
@@ -24,7 +24,7 @@ export const SOURCE_TABS: { id: PracticeSource; label: string }[] = [
 export const CUSTOM_MAX = 5000;
 
 const SOURCE_IDS = SOURCE_TABS.map((t) => t.id as string);
-const LANGUAGES = ['any', 'js', 'python', 'sql', 'css', 'html'];
+const LANGUAGES: string[] = ['any', ...CODE_LANGUAGE_IDS];
 
 /** Plain, typable text from whatever was pasted: curly quotes and dashes made plain, whitespace collapsed, anything else dropped. */
 export function cleanCustomText(raw: string): string {

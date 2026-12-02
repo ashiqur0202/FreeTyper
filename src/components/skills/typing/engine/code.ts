@@ -1,7 +1,7 @@
 import { pickOne, pickWeighted, type Rand } from './rng';
 
 /**
- * Makes short code to type, in five languages. It is built from templates with names and numbers filled in, so no
+ * Makes short code to type, in twelve languages. It is built from templates with names and numbers filled in, so no
  * two snippets are the same. A snippet has to be typeable as plain text with no Enter key, so every snippet is one
  * line: statements are joined with a space or a semicolon.
  *
@@ -11,18 +11,32 @@ import { pickOne, pickWeighted, type Rand } from './rng';
  *
  * What changes with the level: Beginner is short statements; Intermediate adds functions, conditions and loops;
  * Advanced adds arrow functions, objects, queries with several parts, and more symbols. Tests run JavaScript and
- * Python snippets through the real parsers.
+ * Python snippets through the real parsers and TypeScript through the TypeScript compiler (syntax and types); Java,
+ * C++, C#, Go, Rust and PHP are checked for balanced brackets and quotes only, since no compiler for them is used.
+ *
+ * The languages added after the first five (TypeScript, Java, C++, C#, Go, Rust, PHP) are never picked by "Any", so
+ * a shared challenge link made before they existed gives the same text as before.
  */
 
-export type CodeLanguage = 'js' | 'python' | 'sql' | 'css' | 'html';
+export type CodeLanguage = 'js' | 'ts' | 'python' | 'java' | 'cpp' | 'csharp' | 'go' | 'rust' | 'php' | 'sql' | 'css' | 'html';
 
+/** In the order the language buttons show. */
 export const CODE_LANGUAGE_NAMES: Record<CodeLanguage, string> = {
   js: 'JavaScript',
+  ts: 'TypeScript',
   python: 'Python',
+  java: 'Java',
+  cpp: 'C++',
+  csharp: 'C#',
+  go: 'Go',
+  rust: 'Rust',
+  php: 'PHP',
   sql: 'SQL',
   css: 'CSS',
   html: 'HTML',
 };
+
+export const CODE_LANGUAGE_IDS = Object.keys(CODE_LANGUAGE_NAMES) as CodeLanguage[];
 
 export interface CodeRequest {
   /** 0 Beginner, 1 Intermediate, 2 Advanced. */
@@ -55,6 +69,10 @@ interface Ctx {
   declared: string[];
   /** Just the variables, which later statements may use. */
   vars: string[];
+  /** Typed languages only: variables by kind, so a template never adds to a string or prints an array. */
+  nums: string[];
+  strs: string[];
+  arrs: string[];
 }
 
 function score(ctx: Ctx, w: string): number {
@@ -96,11 +114,11 @@ function existing(ctx: Ctx, style: 'camel' | 'snake'): string {
   return ctx.vars.length ? pickOne(ctx.vars, ctx.r) : declare(ctx, style);
 }
 
-function fnName(ctx: Ctx, style: 'camel' | 'snake'): string {
+function fnName(ctx: Ctx, style: 'camel' | 'snake' | 'pascal'): string {
   for (let i = 0; i < 40; i++) {
     const v = name(ctx, VERBS);
     const n = name(ctx, NOUNS);
-    const id = style === 'camel' ? v + cap(n) : v + '_' + n;
+    const id = style === 'camel' ? v + cap(n) : style === 'pascal' ? cap(v) + cap(n) : v + '_' + n;
     if (!ctx.declared.includes(id)) {
       ctx.declared.push(id);
       return id;
@@ -113,11 +131,43 @@ function num(ctx: Ctx, max = 99): number {
   return 1 + Math.floor(ctx.r() * (ctx.level === 0 ? 9 : max));
 }
 
+type Kind = 'num' | 'str' | 'arr' | 'print';
+
+/** A new variable of one kind (a number, a string or an array). */
+function declareKind(ctx: Ctx, style: 'camel' | 'snake', kind: Exclude<Kind, 'print'>): string {
+  const id = declare(ctx, style);
+  (kind === 'num' ? ctx.nums : kind === 'str' ? ctx.strs : ctx.arrs).push(id);
+  return id;
+}
+
+function pool(ctx: Ctx, kind: Kind): string[] {
+  return kind === 'num' ? ctx.nums : kind === 'str' ? ctx.strs : kind === 'arr' ? ctx.arrs : [...ctx.nums, ...ctx.strs];
+}
+
+/** A variable of this kind that already exists in the snippet (a template that needs one only runs once there is one). */
+function have(ctx: Ctx, kind: Kind): string {
+  return pickOne(pool(ctx, kind), ctx.r);
+}
+
+/** A fresh type name such as User or Order (interfaces, types, enums). */
+function typeName(ctx: Ctx): string {
+  for (let i = 0; i < 40; i++) {
+    const id = cap(name(ctx, NOUNS));
+    if (!ctx.declared.includes(id)) {
+      ctx.declared.push(id);
+      return id;
+    }
+  }
+  return `Type${ctx.declared.length + 1}`;
+}
+
 type Template = {
   level: 0 | 1 | 2;
   make: (c: Ctx) => string;
-  /** A statement that must stand alone on its line (Python for, if, def). */
+  /** A statement that must stand alone on its line (Python for, if, def; a method or struct in Java, C++, C#, Go, Rust). */
   alone?: boolean;
+  /** Typed languages: only usable once the snippet has a variable of this kind. */
+  needs?: Kind;
 };
 
 const JS: Template[] = [
@@ -185,31 +235,180 @@ const HTML: Template[] = [
   { level: 2, make: (c) => `<input type="text" name="${name(c, NOUNS)}" placeholder="${cap(name(c, WORDS))}">` },
 ];
 
+// The templates below for TypeScript, Java, C++, C#, Go, Rust and PHP track what each variable is (number, string or
+// array), and a template marked `needs` only runs once the snippet has a variable of that kind.
+const TS: Template[] = [
+  { level: 0, make: (c) => `let ${declareKind(c, 'camel', 'num')}: number = ${num(c)};` },
+  { level: 0, make: (c) => `const ${declareKind(c, 'camel', 'str')}: string = "${name(c, WORDS)}";` },
+  { level: 0, needs: 'print', make: (c) => `console.log(${have(c, 'print')});` },
+  { level: 0, needs: 'num', make: (c) => { const a = have(c, 'num'); return `${a} = ${a} + ${num(c)};`; } },
+  { level: 1, make: (c) => { const x = name(c, NOUNS); const y = name(c, NOUNS, [x]); return `function ${fnName(c, 'camel')}(${x}: number, ${y}: number): number { return ${x} + ${y}; }`; } },
+  { level: 1, needs: 'num', make: (c) => { const a = have(c, 'num'); return `if (${a} > ${num(c)}) { ${a} = 0; }`; } },
+  { level: 1, make: (c) => `for (let i = 0; i < ${num(c, 20)}; i++) { console.log(i); }` },
+  { level: 1, make: (c) => `const ${declareKind(c, 'camel', 'arr')}: number[] = [${num(c)}, ${num(c)}, ${num(c)}];` },
+  { level: 1, needs: 'num', make: (c) => { const a = have(c, 'num'); return `while (${a} < ${num(c, 50)}) { ${a}++; }`; } },
+  { level: 2, make: (c) => { const x = name(c, NOUNS); return `const ${fnName(c, 'camel')} = (${x}: number): number => ${x} * ${num(c, 20)};`; } },
+  { level: 2, make: (c) => { const t = typeName(c); const a = name(c, NOUNS); return `interface ${t} { ${a}: string; ${name(c, NOUNS, [a])}: number }`; } },
+  { level: 2, make: (c) => `type ${typeName(c)} = string | number;` },
+  { level: 2, make: (c) => `enum ${typeName(c)} { ${cap(name(c, WORDS))}, Other }` },
+  { level: 2, make: (c) => `function ${fnName(c, 'camel')}<T>(items: T[]): T { return items[0]; }` },
+  { level: 2, make: (c) => `async function ${fnName(c, 'camel')}(): Promise<void> { const res = await fetch("/api/${name(c, NOUNS)}"); console.log(res.status); }` },
+  { level: 2, needs: 'arr', make: (c) => `const ${declareKind(c, 'camel', 'arr')} = ${have(c, 'arr')}.map((n: number) => n + ${num(c, 9)});` },
+  { level: 2, make: () => `try { JSON.parse("{}"); } catch (err) { console.error(err); }` },
+];
+
+const JAVA: Template[] = [
+  { level: 0, make: (c) => `int ${declareKind(c, 'camel', 'num')} = ${num(c)};` },
+  { level: 0, make: (c) => `String ${declareKind(c, 'camel', 'str')} = "${name(c, WORDS)}";` },
+  { level: 0, needs: 'print', make: (c) => `System.out.println(${have(c, 'print')});` },
+  { level: 0, needs: 'num', make: (c) => { const a = have(c, 'num'); return `${a} = ${a} + ${num(c)};`; } },
+  { level: 1, needs: 'num', make: (c) => { const a = have(c, 'num'); return `if (${a} > ${num(c)}) { ${a} = 0; }`; } },
+  { level: 1, make: (c) => `for (int i = 0; i < ${num(c, 20)}; i++) { System.out.println(i); }` },
+  { level: 1, make: (c) => `int[] ${declareKind(c, 'camel', 'arr')} = {${num(c)}, ${num(c)}, ${num(c)}};` },
+  { level: 1, needs: 'num', make: (c) => { const a = have(c, 'num'); return `while (${a} < ${num(c, 50)}) { ${a}++; }`; } },
+  { level: 1, alone: true, make: (c) => { const x = name(c, NOUNS); const y = name(c, NOUNS, [x]); return `public static int ${fnName(c, 'camel')}(int ${x}, int ${y}) { return ${x} + ${y}; }`; } },
+  { level: 2, needs: 'arr', make: (c) => `for (int n : ${have(c, 'arr')}) { System.out.println(n); }` },
+  { level: 2, make: (c) => `List<Integer> ${declare(c, 'camel')} = new ArrayList<>();` },
+  { level: 2, make: (c) => `Map<String, Integer> ${declare(c, 'camel')} = new HashMap<>();` },
+  { level: 2, make: (c) => `String ${declareKind(c, 'camel', 'str')} = ${num(c)} > ${num(c)} ? "${name(c, WORDS)}" : "${name(c, WORDS)}";` },
+  { level: 2, make: () => `try { Thread.sleep(100); } catch (InterruptedException e) { e.printStackTrace(); }` },
+  { level: 2, needs: 'num', make: (c) => `System.out.println("Total: " + ${have(c, 'num')});` },
+  { level: 2, alone: true, make: (c) => `public static void ${fnName(c, 'camel')}(String ${name(c, NOUNS)}) { System.out.println("${name(c, WORDS)}"); }` },
+];
+
+const CPP: Template[] = [
+  { level: 0, make: (c) => `int ${declareKind(c, 'camel', 'num')} = ${num(c)};` },
+  { level: 0, make: (c) => `std::string ${declareKind(c, 'camel', 'str')} = "${name(c, WORDS)}";` },
+  { level: 0, needs: 'print', make: (c) => `std::cout << ${have(c, 'print')} << std::endl;` },
+  { level: 0, needs: 'num', make: (c) => { const a = have(c, 'num'); return `${a} = ${a} + ${num(c)};`; } },
+  { level: 1, needs: 'num', make: (c) => { const a = have(c, 'num'); return `if (${a} > ${num(c)}) { ${a} = 0; }`; } },
+  { level: 1, make: (c) => `for (int i = 0; i < ${num(c, 20)}; i++) { std::cout << i << std::endl; }` },
+  { level: 1, make: (c) => `std::vector<int> ${declareKind(c, 'camel', 'arr')} = {${num(c)}, ${num(c)}, ${num(c)}};` },
+  { level: 1, needs: 'num', make: (c) => { const a = have(c, 'num'); return `while (${a} < ${num(c, 50)}) { ${a}++; }`; } },
+  { level: 1, alone: true, make: (c) => { const x = name(c, NOUNS); const y = name(c, NOUNS, [x]); return `int ${fnName(c, 'camel')}(int ${x}, int ${y}) { return ${x} + ${y}; }`; } },
+  { level: 2, needs: 'arr', make: (c) => `for (int n : ${have(c, 'arr')}) { std::cout << n << std::endl; }` },
+  { level: 2, needs: 'arr', make: (c) => `${have(c, 'arr')}.push_back(${num(c)});` },
+  { level: 2, make: (c) => { const x = name(c, NOUNS); return `auto ${fnName(c, 'camel')} = [](int ${x}) { return ${x} * ${num(c, 20)}; };`; } },
+  { level: 2, make: (c) => { const a = name(c, WORDS); return `std::map<std::string, int> ${declare(c, 'camel')} = {{"${a}", ${num(c)}}, {"${name(c, WORDS, [a])}", ${num(c)}}};`; } },
+  { level: 2, needs: 'num', make: (c) => `std::cout << (${have(c, 'num')} > ${num(c)} ? "${name(c, WORDS)}" : "${name(c, WORDS)}") << std::endl;` },
+  { level: 2, make: (c) => `auto ${declare(c, 'camel')} = std::make_unique<int>(${num(c)});` },
+  { level: 2, alone: true, make: (c) => `void ${fnName(c, 'camel')}(const std::string& ${name(c, NOUNS)}) { std::cout << "${name(c, WORDS)}" << std::endl; }` },
+];
+
+const CSHARP: Template[] = [
+  { level: 0, make: (c) => `int ${declareKind(c, 'camel', 'num')} = ${num(c)};` },
+  { level: 0, make: (c) => `string ${declareKind(c, 'camel', 'str')} = "${name(c, WORDS)}";` },
+  { level: 0, needs: 'print', make: (c) => `Console.WriteLine(${have(c, 'print')});` },
+  { level: 0, needs: 'num', make: (c) => { const a = have(c, 'num'); return `${a} = ${a} + ${num(c)};`; } },
+  { level: 1, needs: 'num', make: (c) => { const a = have(c, 'num'); return `if (${a} > ${num(c)}) { ${a} = 0; }`; } },
+  { level: 1, make: (c) => `for (int i = 0; i < ${num(c, 20)}; i++) { Console.WriteLine(i); }` },
+  { level: 1, make: (c) => `int[] ${declareKind(c, 'camel', 'arr')} = { ${num(c)}, ${num(c)}, ${num(c)} };` },
+  { level: 1, needs: 'num', make: (c) => { const a = have(c, 'num'); return `while (${a} < ${num(c, 50)}) { ${a}++; }`; } },
+  { level: 1, alone: true, make: (c) => { const x = name(c, NOUNS); const y = name(c, NOUNS, [x]); return `static int ${fnName(c, 'pascal')}(int ${x}, int ${y}) { return ${x} + ${y}; }`; } },
+  { level: 2, needs: 'arr', make: (c) => `foreach (var n in ${have(c, 'arr')}) { Console.WriteLine(n); }` },
+  { level: 2, make: (c) => `var ${declare(c, 'camel')} = new List<int> { ${num(c)}, ${num(c)}, ${num(c)} };` },
+  { level: 2, make: (c) => { const a = name(c, WORDS); return `var ${declare(c, 'camel')} = new Dictionary<string, int> { { "${a}", ${num(c)} }, { "${name(c, WORDS, [a])}", ${num(c)} } };`; } },
+  { level: 2, make: (c) => { const x = name(c, NOUNS); return `Func<int, int> ${fnName(c, 'camel')} = ${x} => ${x} * ${num(c, 20)};`; } },
+  { level: 2, needs: 'num', make: (c) => `Console.WriteLine($"Total: {${have(c, 'num')}}");` },
+  { level: 2, make: (c) => `string ${declareKind(c, 'camel', 'str')} = ${num(c)} > ${num(c)} ? "${name(c, WORDS)}" : "${name(c, WORDS)}";` },
+  { level: 2, make: () => `try { Console.WriteLine(int.Parse("42")); } catch (Exception e) { Console.WriteLine(e.Message); }` },
+  { level: 2, alone: true, make: (c) => `static void ${fnName(c, 'pascal')}(string ${name(c, NOUNS)}) { Console.WriteLine("${name(c, WORDS)}"); }` },
+];
+
+const GO: Template[] = [
+  { level: 0, make: (c) => `${declareKind(c, 'camel', 'num')} := ${num(c)}` },
+  { level: 0, make: (c) => `${declareKind(c, 'camel', 'str')} := "${name(c, WORDS)}"` },
+  { level: 0, needs: 'print', make: (c) => `fmt.Println(${have(c, 'print')})` },
+  { level: 0, needs: 'num', make: (c) => { const a = have(c, 'num'); return `${a} = ${a} + ${num(c)}`; } },
+  { level: 1, needs: 'num', make: (c) => { const a = have(c, 'num'); return `if ${a} > ${num(c)} { ${a} = 0 }`; } },
+  { level: 1, make: (c) => `for i := 0; i < ${num(c, 20)}; i++ { fmt.Println(i) }` },
+  { level: 1, make: (c) => `${declareKind(c, 'camel', 'arr')} := []int{${num(c)}, ${num(c)}, ${num(c)}}` },
+  { level: 1, needs: 'num', make: (c) => { const a = have(c, 'num'); return `for ${a} < ${num(c, 50)} { ${a}++ }`; } },
+  { level: 1, alone: true, make: (c) => { const x = name(c, NOUNS); const y = name(c, NOUNS, [x]); return `func ${fnName(c, 'camel')}(${x} int, ${y} int) int { return ${x} + ${y} }`; } },
+  { level: 2, needs: 'arr', make: (c) => `for _, n := range ${have(c, 'arr')} { fmt.Println(n) }` },
+  { level: 2, needs: 'arr', make: (c) => { const a = have(c, 'arr'); return `${a} = append(${a}, ${num(c)})`; } },
+  { level: 2, make: (c) => { const a = name(c, WORDS); return `${declare(c, 'camel')} := map[string]int{"${a}": ${num(c)}, "${name(c, WORDS, [a])}": ${num(c)}}`; } },
+  { level: 2, make: (c) => { const x = name(c, NOUNS); return `${fnName(c, 'camel')} := func(${x} int) int { return ${x} * ${num(c, 20)} }`; } },
+  { level: 2, needs: 'arr', make: (c) => `fmt.Println(len(${have(c, 'arr')}))` },
+  { level: 2, make: (c) => `defer fmt.Println("${name(c, WORDS)}")` },
+  { level: 2, alone: true, make: (c) => { const a = name(c, NOUNS); return `type ${typeName(c)} struct { ${cap(a)} string; ${cap(name(c, NOUNS, [a]))} int }`; } },
+];
+
+const RUST: Template[] = [
+  { level: 0, make: (c) => `let mut ${declareKind(c, 'snake', 'num')} = ${num(c)};` },
+  { level: 0, make: (c) => `let ${declareKind(c, 'snake', 'str')} = "${name(c, WORDS)}";` },
+  { level: 0, needs: 'print', make: (c) => `println!("{}", ${have(c, 'print')});` },
+  { level: 0, needs: 'num', make: (c) => { const a = have(c, 'num'); return `${a} = ${a} + ${num(c)};`; } },
+  { level: 1, needs: 'num', make: (c) => { const a = have(c, 'num'); return `if ${a} > ${num(c)} { ${a} = 0; }`; } },
+  { level: 1, make: (c) => `for i in 0..${num(c, 20)} { println!("{}", i); }` },
+  { level: 1, make: (c) => `let ${declareKind(c, 'snake', 'arr')} = vec![${num(c)}, ${num(c)}, ${num(c)}];` },
+  { level: 1, needs: 'num', make: (c) => { const a = have(c, 'num'); return `while ${a} < ${num(c, 50)} { ${a} += 1; }`; } },
+  { level: 1, alone: true, make: (c) => { const x = name(c, NOUNS); const y = name(c, NOUNS, [x]); return `fn ${fnName(c, 'snake')}(${x}: i32, ${y}: i32) -> i32 { ${x} + ${y} }`; } },
+  { level: 2, needs: 'arr', make: (c) => `for n in &${have(c, 'arr')} { println!("{}", n); }` },
+  { level: 2, needs: 'arr', make: (c) => `println!("{:?}", ${have(c, 'arr')});` },
+  { level: 2, needs: 'arr', make: (c) => `let ${declareKind(c, 'snake', 'arr')}: Vec<i32> = ${have(c, 'arr')}.iter().map(|x| x + ${num(c, 9)}).collect();` },
+  { level: 2, make: (c) => { const x = name(c, NOUNS); return `let ${fnName(c, 'snake')} = |${x}: i32| ${x} * ${num(c, 20)};`; } },
+  { level: 2, make: (c) => `let ${declare(c, 'snake')}: Option<i32> = Some(${num(c)});` },
+  { level: 2, needs: 'num', make: (c) => `match ${have(c, 'num')} { ${num(c)} => println!("${name(c, WORDS)}"), _ => println!("${name(c, WORDS)}") }` },
+  { level: 2, make: (c) => `let ${declareKind(c, 'snake', 'str')}: String = String::from("${name(c, WORDS)}");` },
+  { level: 2, alone: true, make: (c) => { const a = name(c, NOUNS); return `struct ${typeName(c)} { ${a}: String, ${name(c, NOUNS, [a])}: i32 }`; } },
+];
+
+const PHP: Template[] = [
+  { level: 0, make: (c) => `$${declareKind(c, 'camel', 'num')} = ${num(c)};` },
+  { level: 0, make: (c) => `$${declareKind(c, 'camel', 'str')} = "${name(c, WORDS)}";` },
+  { level: 0, needs: 'print', make: (c) => `echo $${have(c, 'print')};` },
+  { level: 0, needs: 'num', make: (c) => { const a = have(c, 'num'); return `$${a} = $${a} + ${num(c)};`; } },
+  { level: 1, needs: 'num', make: (c) => { const a = have(c, 'num'); return `if ($${a} > ${num(c)}) { $${a} = 0; }`; } },
+  { level: 1, make: (c) => `for ($i = 0; $i < ${num(c, 20)}; $i++) { echo $i; }` },
+  { level: 1, make: (c) => `$${declareKind(c, 'camel', 'arr')} = [${num(c)}, ${num(c)}, ${num(c)}];` },
+  { level: 1, needs: 'num', make: (c) => { const a = have(c, 'num'); return `while ($${a} < ${num(c, 50)}) { $${a}++; }`; } },
+  { level: 1, make: (c) => { const x = name(c, NOUNS); const y = name(c, NOUNS, [x]); return `function ${fnName(c, 'camel')}($${x}, $${y}) { return $${x} + $${y}; }`; } },
+  { level: 2, needs: 'arr', make: (c) => `foreach ($${have(c, 'arr')} as $n) { echo $n; }` },
+  { level: 2, needs: 'arr', make: (c) => `$${have(c, 'arr')}[] = ${num(c)};` },
+  { level: 2, needs: 'arr', make: (c) => `echo count($${have(c, 'arr')});` },
+  { level: 2, make: (c) => { const a = name(c, WORDS); return `$${declare(c, 'camel')} = ["${a}" => ${num(c)}, "${name(c, WORDS, [a])}" => ${num(c)}];`; } },
+  { level: 2, make: (c) => { const x = name(c, NOUNS); return `$${fnName(c, 'camel')} = fn($${x}) => $${x} * ${num(c, 20)};`; } },
+  { level: 2, needs: 'num', make: (c) => `echo "Total: $${have(c, 'num')}";` },
+  { level: 2, make: (c) => `try { throw new Exception("${name(c, WORDS)}"); } catch (Exception $e) { echo $e->getMessage(); }` },
+  { level: 2, needs: 'num', make: (c) => `$${declareKind(c, 'camel', 'str')} = $${have(c, 'num')} > ${num(c)} ? "${name(c, WORDS)}" : "${name(c, WORDS)}";` },
+];
+
 const BY_LANGUAGE: Record<CodeLanguage, { templates: Template[]; join: string }> = {
   js: { templates: JS, join: ' ' },
+  ts: { templates: TS, join: ' ' },
   python: { templates: PY, join: '; ' },
+  java: { templates: JAVA, join: ' ' },
+  cpp: { templates: CPP, join: ' ' },
+  csharp: { templates: CSHARP, join: ' ' },
+  go: { templates: GO, join: '; ' },
+  rust: { templates: RUST, join: ' ' },
+  php: { templates: PHP, join: ' ' },
   sql: { templates: SQL, join: ' ' },
   css: { templates: CSS, join: ' ' },
   html: { templates: HTML, join: ' ' },
 };
 
-/** The languages a level may get: Beginner skips SQL (it needs the most symbols and words). */
+/** The languages a level may get when none is chosen: Beginner skips SQL (it needs the most symbols and words). The newer languages are left out on purpose (see the note at the top). */
 function languagesFor(level: 0 | 1 | 2): CodeLanguage[] {
   return level === 0 ? ['js', 'python', 'html', 'css'] : ['js', 'python', 'sql', 'css', 'html'];
 }
 
+const STANDALONE = new Set<CodeLanguage>(['python', 'java', 'cpp', 'csharp', 'go', 'rust']);
+
 export function generateCode(req: CodeRequest): CodeText {
   const language = req.language ?? pickOne(languagesFor(req.level), req.rand);
   const { templates, join } = BY_LANGUAGE[language];
-  const ctx: Ctx = { r: req.rand, weight: req.weight, level: req.level, declared: [], vars: [] };
+  const ctx: Ctx = { r: req.rand, weight: req.weight, level: req.level, declared: [], vars: [], nums: [], strs: [], arrs: [] };
   const usable = templates.filter((t) => t.level <= req.level);
   const chain = usable.filter((t) => !t.alone);
   // the newest level of the typist weighs most, so Advanced gets mostly advanced shapes
   const weightOf = (t: Template) => (t.level === req.level ? 3 : 1);
 
-  // Python: a for, if or def cannot follow a semicolon, so now and then the whole snippet is one such statement
+  // Python: a for, if or def cannot follow a semicolon; Java, C++, C#, Go and Rust: a method or struct cannot sit among
+  // statements. So now and then the whole snippet is one such statement.
   const alone = usable.filter((t) => t.alone);
-  if (language === 'python' && alone.length && req.rand() < 0.2) {
+  if (STANDALONE.has(language) && alone.length && req.rand() < 0.2) {
     return { text: pickWeighted(alone, weightOf, req.rand).make(ctx), language };
   }
 
@@ -218,8 +417,9 @@ export function generateCode(req: CodeRequest): CodeText {
   let total = 0;
   for (let guard = 0; total < req.targetChars && guard < 40; guard++) {
     // a different kind of statement each time, until every kind has been used
-    const fresh = chain.filter((t) => !used.has(t));
-    const t = pickWeighted(fresh.length ? fresh : chain, weightOf, req.rand);
+    const ready = chain.filter((t) => !t.needs || pool(ctx, t.needs).length > 0);
+    const fresh = ready.filter((t) => !used.has(t));
+    const t = pickWeighted(fresh.length ? fresh : ready, weightOf, req.rand);
     const piece = t.make(ctx);
     if (parts.includes(piece)) continue;
     used.add(t);

@@ -3,17 +3,20 @@
  * for people who search for a coding, code or programming typing test or one for a single language.
  *
  * Every statement describes what the code does today (`engine/code.ts`, `testText.ts`, `challengeLink.ts`,
- * `lib/leaderboard/rules.ts`): code is generated from templates in five languages (JavaScript, Python, SQL, CSS,
- * HTML), one line per snippet with no Enter key or indentation, the difficulty level maps to the generator's
- * Beginner, Intermediate and Advanced (test levels 1 and 2, 3 and 4, 5), code runs can be sent as challenge links
- * (the language travels in the link) and count for the leaderboard like other text types. The sample snippets in
- * the table were produced by the real generator. If the generator, the languages or the scoring change, update
- * this file in the same commit.
+ * `lib/leaderboard/rules.ts`): code is generated from templates in twelve languages (JavaScript, TypeScript, Python,
+ * Java, C++, C#, Go, Rust, PHP, SQL, CSS, HTML), one line per snippet with no Enter key or indentation, "Any" mixes
+ * only the original five (JavaScript, Python, SQL, CSS, HTML) so older challenge links keep their text, the
+ * difficulty level maps to the generator's Beginner, Intermediate and Advanced (test levels 1 and 2, 3 and 4, 5),
+ * code runs can be sent as challenge links (the language travels in the link) and count for the leaderboard like
+ * other text types. What is checked (`scripts/text-engine/code-check.js`): JavaScript and Python snippets with the
+ * real parsers, TypeScript with the TypeScript compiler (syntax and types), the rest only for matching brackets and
+ * quotes, never compiled. The sample snippets in the table were produced by the real generator. If the generator,
+ * the languages or the scoring change, update this file in the same commit.
  *
  * The only outside evidence is the pair of developer time studies summarised, with links, in our post on typing
  * speed for programmers; no typing-speed benchmark for programmers is quoted because we found none.
  *
- * Last real edit: 2026-12-02 (page created).
+ * Last real edit: 2026-12-02 (page created; Java, C++, C#, TypeScript, Go, Rust and PHP added the same day).
  */
 
 export type CodingPage = {
@@ -37,17 +40,27 @@ const faqs: CodingPage['faqs'] = [
   {
     question: 'What is a coding typing test?',
     answer:
-      'A typing test where the text is code instead of prose, so the symbols (brackets, quotes, colons, operators) count as much as the letters. Here you choose JavaScript, Python, SQL, CSS or HTML, type for the length you pick, and get net WPM, accuracy and a speed graph.',
+      'A typing test where the text is code instead of prose, so the symbols (brackets, quotes, colons, operators) count as much as the letters. Here you choose a language (Python, Java, C++, JavaScript and more), type for the length you pick, and get net WPM, accuracy and a speed graph.',
+  },
+  {
+    question: 'Which programming languages can I choose?',
+    answer:
+      'Twelve: JavaScript, TypeScript, Python, Java, C++, C#, Go, Rust, PHP, SQL, CSS and HTML. Press one in the language row under the typing box. Any mixes only the original five (JavaScript, Python, SQL, CSS and HTML); the other seven appear when you choose them by name.',
   },
   {
     question: 'Is there a free Python typing test?',
     answer:
-      'Yes. Open this page, press Python in the language row under the typing box, and the test fills with Python snippets. It is free, runs in your browser and needs no signup. The same goes for JavaScript, SQL, CSS and HTML.',
+      'Yes. Open this page, press Python in the language row under the typing box, and the test fills with Python snippets. It is free, runs in your browser and needs no signup. The same goes for every other language in the row.',
   },
   {
-    question: 'Does it have Java, C++ or C# typing tests?',
+    question: 'Is there a Java, C++ or C# typing test?',
     answer:
-      'No. The five languages are JavaScript, Python, SQL, CSS and HTML. Choosing Any mixes them. If a language you need is missing, tell us on the contact page; we would rather say so than pretend.',
+      'Yes. Press Java, C++ or C# in the language row. The snippets are statements such as variable declarations, loops and printing (for example System.out.println in Java, std::cout in C++ and Console.WriteLine in C#). They are typing text: we check that the brackets and quotes match but we do not compile them.',
+  },
+  {
+    question: 'Is the code valid, or just random symbols?',
+    answer:
+      'It is built from templates of real statements. Our tests run the JavaScript and Python snippets through the real parsers and the TypeScript snippets through the TypeScript compiler. For Java, C++, C#, Go, Rust and PHP we only check that brackets and quotes match, so a snippet may not compile on its own (Go, for one, refuses to compile a variable that is declared and never used, and our snippets often do that). Treat it as typing practice, not as code to copy.',
   },
   {
     question: 'Do I have to press Enter or type indentation?',
@@ -67,14 +80,14 @@ const faqs: CodingPage['faqs'] = [
   {
     question: 'Can I practise code typing for free online, not just test it?',
     answer:
-      'Yes. The typing practice page has a Code tab with the same five languages, and your language choice carries over. Practice adapts to the keys you miss, which on code are often the bracket and quote keys.',
+      'Yes. The typing practice page has a Code tab with the same twelve languages, and your language choice carries over. Practice adapts to the keys you miss, which on code are often the bracket and quote keys.',
   },
 ];
 
 const howToSteps: CodingPage['howToSteps'] = [
   {
     name: 'Choose a language',
-    text: 'The test opens on Code. Press JavaScript, Python, SQL, CSS or HTML in the language row under the typing box, or leave it on Any for a mix.',
+    text: 'The test opens on Code. Press a language in the row under the typing box (for example Python, Java, C++ or JavaScript), or leave it on Any for a mix of JavaScript, Python, SQL, CSS and HTML.',
   },
   {
     name: 'Choose a length',
@@ -96,19 +109,19 @@ export const codingTestContent: CodingPage = {
   meta: {
     title: 'Coding Typing Test — Free Code Speed Test for Programmers',
     description:
-      'Free coding typing test online: type JavaScript, Python, SQL, CSS or HTML for 15 seconds to 30 minutes and see your WPM, accuracy and speed graph. No signup.',
+      'Free coding typing test: type Python, Java, C++, JavaScript, C#, TypeScript, Go, Rust, PHP, SQL, HTML or CSS for 15 seconds to 30 minutes. No signup.',
   },
   howToName: 'How to Take a Coding Typing Test',
   faqs,
   howToSteps,
   previewHtml: `
-<h2>Coding Typing Test — Type Real Code in Python, JavaScript, SQL, CSS and HTML</h2>${byline('2026-12-02', 'December 2, 2026')}
+<h2>Coding Typing Test — Type Code in Python, Java, C++, JavaScript and 8 More Languages</h2>${byline('2026-12-02', 'December 2, 2026')}
 <p>This is a free coding typing test, which some people search for as a code typing test or a programming typing test: the same speed test as the home page, opened on its Code text type. Pick a language, type the snippet, and you get net WPM, accuracy and a graph of your speed. It is a code typing test for programmers, students and anyone who wants their brackets, quotes and operators to come out clean.</p>
-<p>Below: what the code looks like and what it is not, why symbols slow you down, a short note on each language (a Python typing test, a JavaScript typing test, HTML, CSS and SQL), and how to choose a length.</p>
+<p>Below: what the code looks like and what it is not, why symbols slow you down, a short note on each language (a Python typing test, a Java typing test, C++, C#, JavaScript, TypeScript, Go, Rust, PHP, HTML, CSS and SQL), and how to choose a length.</p>
 `,
   bodyHtml: `
 <h2 id="how-the-coding-typing-test-works">How the coding typing test works</h2>
-<p>Under the typing box you will see a row of text types, and this page opens on <strong>Code</strong>. When Code is selected a second row appears with the languages: Any, JavaScript, Python, SQL, CSS and HTML. The timer starts on your first keystroke, runs for the length you chose (60 seconds to begin with), and net WPM is correct characters divided by five, divided by the minutes. Accuracy and the Backspace rule are the same as everywhere on the site and are written out in the <a href="/">typing speed test guide</a>. You can change the length from 15 seconds to 30 minutes, or enter your own, and the page also works as an online coding typing test for 5 minutes or longer.</p>
+<p>Under the typing box you will see a row of text types, and this page opens on <strong>Code</strong>. When Code is selected a second row appears with the languages: Any, JavaScript, TypeScript, Python, Java, C++, C#, Go, Rust, PHP, SQL, CSS and HTML. Any mixes only the original five (JavaScript, Python, SQL, CSS and HTML); choose the others by name. The timer starts on your first keystroke, runs for the length you chose (60 seconds to begin with), and net WPM is correct characters divided by five, divided by the minutes. Accuracy and the Backspace rule are the same as everywhere on the site and are written out in the <a href="/">typing speed test guide</a>. You can change the length from 15 seconds to 30 minutes, or enter your own, and the page also works as an online coding typing test for 5 minutes or longer.</p>
 
 <h2 id="what-the-code-looks-like">What the code looks like, and what it is not</h2>
 <p>The snippets are generated, not copied from a list: templates have names and numbers filled in, so no two snippets are the same. Each snippet is one line, with statements joined by a space or a semicolon. That means you never press Enter or type indentation, and in Python a block such as a loop appears as one statement on its own line. The test is therefore a drill for symbols and names, not a test of editing real multi-line code in an editor. The samples below were made by the generator itself; every test makes new ones.</p>
@@ -116,13 +129,20 @@ export const codingTestContent: CodingPage = {
 <thead><tr><th>Language</th><th>Beginner sample</th><th>Advanced sample</th></tr></thead>
 <tbody>
 <tr><td>Python</td><td><code>height = 9; print("apple"); size = "river"; note = 1; order = 3</code></td><td><code>money = money + 99; squares = [n * n for n in range(5)]; names = [w.upper() for w in ["paper", "quick"]]</code></td></tr>
+<tr><td>Java</td><td><code>int city = 9; String name = "garden"; System.out.println(name); city = city + 4;</code></td><td><code>try { Thread.sleep(100); } catch (InterruptedException e) { e.printStackTrace(); } List&lt;Integer&gt; name = new ArrayList&lt;&gt;();</code></td></tr>
+<tr><td>C++</td><td><code>std::string size = "world"; std::cout &lt;&lt; size &lt;&lt; std::endl; int name = 5;</code></td><td><code>auto nameWidth = std::make_unique&lt;int&gt;(51); std::map&lt;std::string, int&gt; scorePrice = {{"apple", 89}, {"blue", 7}};</code></td></tr>
+<tr><td>C#</td><td><code>int color = 3; color = color + 1; string size = "typing"; Console.WriteLine(color);</code></td><td><code>var name = new List&lt;int&gt; { 33, 24, 27 }; Func&lt;int, int&gt; parseTotal = rate =&gt; rate * 6; string count = 72 &gt; 95 ? "hello" : "typing";</code></td></tr>
 <tr><td>JavaScript</td><td><code>let page = 6; const tag = "light"; page = page + 5; console.log(page);</code></td><td><code>const user = 7 &gt; 37 ? "start" : "apple"; for (let i = 0; i &lt; 15; i++) { console.log(i); }</code></td></tr>
+<tr><td>TypeScript</td><td><code>const color: string = "garden"; let step: number = 3; step = step + 8;</code></td><td><code>enum Money { Garden, Other } async function makeCount(): Promise&lt;void&gt; { const res = await fetch("/api/index"); console.log(res.status); }</code></td></tr>
+<tr><td>Go</td><td><code>color := 1; color = color + 3; age := "green"; fmt.Println(color); size := 7</code></td><td><code>listNote := map[string]int{"happy": 78, "blue": 83}; for i := 0; i &lt; 17; i++ { fmt.Println(i) }; defer fmt.Println("green")</code></td></tr>
+<tr><td>Rust</td><td><code>let mut size = 2; size = size + 5; println!("{}", size); let color = "garden";</code></td><td><code>let height: Option&lt;i32&gt; = Some(24); for i in 0..14 { println!("{}", i); } let update_tag = |path: i32| path * 5;</code></td></tr>
+<tr><td>PHP</td><td><code>$price = 9; $price = $price + 8; echo $price; $width = "ready"; echo $width;</code></td><td><code>try { throw new Exception("world"); } catch (Exception $e) { echo $e-&gt;getMessage(); } $note = ["blue" =&gt; 3, "quick" =&gt; 90];</code></td></tr>
 <tr><td>HTML</td><td><code>&lt;span&gt;Done&lt;/span&gt; &lt;b&gt;Green&lt;/b&gt; &lt;b&gt;River&lt;/b&gt; &lt;p&gt;Blue&lt;/p&gt;</code></td><td><code>&lt;div class="rate"&gt;&lt;button type="button" onclick="findResult()"&gt;Light&lt;/button&gt;&lt;/div&gt;</code></td></tr>
 <tr><td>CSS</td><td><code>body { margin: 0; } .rate { color: black; } p { color: blue; }</code></td><td><code>.note { margin: 24px; padding: 27px; } .tag:hover &gt; a { background: gray; border-radius: 9px; }</code></td></tr>
 <tr><td>SQL</td><td><code>SELECT * FROM teams LIMIT 9; SELECT * FROM items; SELECT result FROM notes;</code></td><td><code>SELECT rate, SUM(size) FROM items GROUP BY rate ORDER BY rate DESC;</code></td></tr>
 </tbody>
 </table>
-<p>The level menu changes the code too. Levels 1 and 2 give short statements; levels 3 and 4 add functions, conditions and loops; level 5 adds arrow functions, objects, queries with several parts and more symbols. Our own tests run the JavaScript and Python snippets through the real parsers, so what you type is valid code.</p>
+<p>The level menu changes the code too. Levels 1 and 2 give short statements; levels 3 and 4 add functions, conditions and loops; level 5 adds arrow functions, objects, queries with several parts and more symbols. In Python, Java, C++, C#, Go and Rust a block, method or struct is a snippet on its own, because it cannot sit between plain statements. Our own tests run the JavaScript and Python snippets through the real parsers and the TypeScript snippets through the TypeScript compiler, so those are valid code. For Java, C++, C#, Go, Rust and PHP we only check that brackets and quotes match; we do not compile them, so they are typing text and not code to copy.</p>
 
 <h2 id="why-symbols-slow-you-down">Why symbols slow you down</h2>
 <p>In prose most of your keystrokes are letters on or near the home row. In code a big share are brackets, braces, quotes, colons, semicolons and operators, which sit at the edges of the keyboard and often need Shift. A wrong one also counts as an error, so a clean run needs accuracy on exactly the keys that are hardest to hit. That is our reasoning and not a measured figure, but it is why we suggest comparing code runs only with other code runs. The <a href="/keyboard-guide">keyboard finger chart</a> shows which finger owns each symbol key.</p>
@@ -132,6 +152,27 @@ export const codingTestContent: CodingPage = {
 
 <h2 id="a-javascript-typing-test">JavaScript typing test</h2>
 <p>JavaScript brings braces, parentheses, semicolons, the arrow <code>=&gt;</code> and quotes together, and names are written in camelCase, so you press Shift in the middle of a word (<code>indexLevel</code>, <code>saveCity</code>). It is usually the language with the most Shift presses per line in this test, which is a good reason to take a JavaScript typing speed test on its own and not mixed with the others.</p>
+
+<h2 id="a-java-typing-test">Java typing test</h2>
+<p>Java ends every statement with a semicolon and wraps blocks in braces, with types written out in full: <code>int</code>, <code>String</code>, and at Advanced <code>List&lt;Integer&gt;</code> and <code>Map&lt;String, Integer&gt;</code>, where the angle brackets need Shift. The long call <code>System.out.println</code> comes up again and again, so a Java typing speed test is partly a drill in typing that one phrase cleanly. Methods such as <code>public static int addTotal(int a, int b)</code> appear as a snippet of their own.</p>
+
+<h2 id="a-cpp-typing-test">C++ typing test</h2>
+<p>C++ snippets lean on the double colon in <code>std::string</code> and <code>std::cout</code>, the stream operator <code>&lt;&lt;</code> and <code>std::endl</code>, so Shift and the colon key come up constantly. Advanced adds <code>std::vector&lt;int&gt;</code>, <code>std::map</code> with nested braces, lambdas such as <code>[](int x) { return x * 3; }</code> and <code>std::make_unique</code>. The test leaves out <code>#include</code> lines and the <code>main</code> function, so it is a drill in statements.</p>
+
+<h2 id="a-csharp-typing-test">C# typing test</h2>
+<p>C# looks like Java with its own habits: method names start with a capital (<code>Console.WriteLine</code>, <code>FindTeam</code>), <code>foreach (var n in list)</code> loops, <code>List&lt;int&gt;</code> and <code>Dictionary</code> with braces, lambdas with <code>=&gt;</code>, and at Advanced a string with interpolation such as <code>$"Total: {total}"</code>, which mixes a dollar sign, quotes and braces.</p>
+
+<h2 id="a-typescript-typing-test">TypeScript typing test</h2>
+<p>TypeScript is JavaScript with types, so you type the same braces and arrows plus a colon and a type after each name: <code>let step: number = 3;</code>, <code>number[]</code>, <code>Promise&lt;void&gt;</code>. Advanced adds <code>interface</code>, <code>type</code>, <code>enum</code> and generics such as <code>&lt;T&gt;</code>. Our tests run these snippets through the TypeScript compiler, so they are valid TypeScript.</p>
+
+<h2 id="a-go-typing-test">Go typing test</h2>
+<p>Go declares with <code>:=</code>, which is a colon and an equals sign in a row, and it prints with <code>fmt.Println</code>. Go does not end a statement with a semicolon, so in this test statements are joined with <code>; </code> only to keep each snippet on one line. Advanced adds <code>[]int{...}</code>, <code>map[string]int{...}</code>, <code>func</code> values, <code>defer</code> and a <code>struct</code> as a snippet of its own.</p>
+
+<h2 id="a-rust-typing-test">Rust typing test</h2>
+<p>Rust prints with a macro, <code>println!("{}", x)</code>, where the exclamation mark, quotes and braces all need Shift. Names are snake_case, numbers are declared <code>let mut</code>, and ranges are written <code>0..10</code>. Advanced adds <code>vec![...]</code>, closures such as <code>|x: i32| x * 5</code>, <code>Option&lt;i32&gt;</code>, <code>String::from</code> and <code>match</code>.</p>
+
+<h2 id="a-php-typing-test">PHP typing test</h2>
+<p>Every PHP variable starts with a dollar sign (<code>$total</code>), so Shift and the 4 key repeat all through a snippet. You also meet <code>echo</code>, the array arrow <code>=&gt;</code>, <code>foreach ($list as $n)</code>, short functions with <code>fn($x) =&gt; ...</code> and the object arrow in <code>$e-&gt;getMessage()</code>. The snippets have no opening <code>&lt;?php</code> tag.</p>
 
 <h2 id="an-html-typing-test">HTML typing test</h2>
 <p>HTML is almost all angle brackets, slashes and quotation marks: every tag opens and closes, and attributes such as <code>href="/page"</code> need quotes. The angle brackets are Shift on the comma and full stop keys, and the closing slash is its own key. An HTML code typing test rewards a steady rhythm for the repeated open-and-close pattern.</p>
@@ -154,7 +195,8 @@ export const codingTestContent: CodingPage = {
 <h2 id="limits-of-the-coding-typing-test">Limits of this test</h2>
 <ul>
 <li>The snippets are single lines with no Enter key and no indentation, so this is a symbol and speed drill, not a replica of editing real code.</li>
-<li>Only JavaScript, Python, SQL, CSS and HTML are available. There is no Java, C++ or C#.</li>
+<li>The twelve languages are JavaScript, TypeScript, Python, Java, C++, C#, Go, Rust, PHP, SQL, CSS and HTML. There is no Kotlin, Swift, Ruby, R, Dart, Bash or others yet, and Any mixes only the original five.</li>
+<li>Java, C++, C#, Go, Rust and PHP snippets are checked only for matching brackets and quotes. They are not compiled and some would not compile as written.</li>
 <li>It is practice. Employer and exam tests set their own text and rules, and the <a href="/#limits-of-this-test">home guide</a> lists the limits that apply to every test.</li>
 </ul>
 

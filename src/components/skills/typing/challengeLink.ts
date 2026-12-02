@@ -1,6 +1,7 @@
 import type { TestTextVersion, TextMode } from './testText';
 import { DEFAULT_TEXT_LEVEL, normalizeLevel, type TextLevel } from './textGenerator';
 import type { CodeChoice } from './engine/sources';
+import { CODE_LANGUAGE_IDS } from './engine/code';
 
 const ALPHABET = '0123456789abcdefghijklmnopqrstuvwxyz';
 const SEED_RE = /^[a-z0-9]{4,12}$/;
@@ -11,7 +12,7 @@ export const CHALLENGE_SECONDS: readonly number[] = [15, 30, 60, 120, 180, 300];
 /** The text types a version 1 link can carry; version 2 (`g=2`) adds quotes, facts and mixed. */
 const MODES_V1: readonly TextMode[] = ['words', 'sentences', 'code'];
 /** The code languages a version 2 code link can name with `k` (no `k` means any). */
-const CODE_LANGUAGES: readonly CodeChoice[] = ['js', 'python', 'sql', 'css', 'html'];
+const CODE_LANGUAGES: readonly CodeChoice[] = CODE_LANGUAGE_IDS;
 const MODES_V2: readonly TextMode[] = ['standard', 'words', 'sentences', 'quotes', 'facts', 'code', 'mixed'];
 
 export interface Challenge {

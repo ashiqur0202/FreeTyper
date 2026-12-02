@@ -14,7 +14,7 @@
  * Also describes the text engine (`engine/`): the checked quotes and facts libraries (`engine/library/`), the code generator
  * (`engine/code.ts`) and the sentence and word generators. If the library size or a rule changes, change it here in the same commit.
  *
- * Last real edit: 2026-12-02 (SEO pass: new section and FAQs using the search phrases people type, shorter description, main keywords kept; earlier edit 2026-11-27) (optional account: wording about where progress is stored; earlier edit 2026-11-27) (the tabs became text types: Mixed, Sentences, Quotes, Facts, Code, Custom; all adaptive)
+ * Last real edit: 2026-12-02 (Code tab now has twelve languages; earlier edit the same day) (SEO pass: new section and FAQs using the search phrases people type, shorter description, main keywords kept; earlier edit 2026-11-27) (optional account: wording about where progress is stored; earlier edit 2026-11-27) (the tabs became text types: Mixed, Sentences, Quotes, Facts, Code, Custom; all adaptive)
  */
 
 export const meta = {
@@ -119,7 +119,7 @@ export const bodyHtml = `
 <tr><td>Sentences</td><td>Words and made-up everyday sentences built from the keys you have open and your own scores, one text at a time, recalculated after each</td><td>1 to 3 lines, by level</td></tr>
 <tr><td>Quotes</td><td>36 quotations, each an exact sentence or two from a public-domain book or document</td><td>about 40 to 220 characters each; two or three are joined for longer levels</td></tr>
 <tr><td>Facts</td><td>55 short facts in our own words, each checked against a Wikipedia article</td><td>about 35 to 130 characters each; two or three are joined for longer levels</td></tr>
-<tr><td>Code</td><td>Short snippets in JavaScript, Python, SQL, CSS and HTML, generated from templates; a row under the tabs lets you pick one language or leave it on Any</td><td>1 to 3 lines, by level</td></tr>
+<tr><td>Code</td><td>Short snippets in twelve languages (JavaScript, TypeScript, Python, Java, C++, C#, Go, Rust, PHP, SQL, CSS and HTML), generated from templates; a row under the tabs lets you pick one language or leave it on Any, which mixes the original five (JavaScript, Python, SQL, CSS and HTML)</td><td>1 to 3 lines, by level</td></tr>
 <tr><td>Custom</td><td>Your own text, pasted into a box (up to 5,000 characters). Curly quotes and long dashes are made plain, line breaks become spaces and characters a keyboard cannot type are dropped. We do not check it, and it repeats until you press "Change text". A long text shows three lines at a time and scrolls as you type, keeping the line you are on as the second one</td><td>as pasted</td></tr>
 </tbody>
 </table>
