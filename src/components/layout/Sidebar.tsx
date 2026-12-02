@@ -19,6 +19,7 @@ import {
   Menu,
   Hash,
   Braces,
+  MessagesSquare,
   Trophy,
   X,
 } from 'lucide-react';
@@ -62,6 +63,10 @@ const navGroups = [
       { href: '/coding-typing-test', label: 'coding', icon: Braces },
       { href: '/number-row-typing-test', label: 'number row', icon: Hash },
     ],
+  },
+  {
+    label: 'people',
+    items: [{ href: '/community', label: 'community', icon: MessagesSquare }],
   },
   {
     label: 'games',
@@ -148,7 +153,7 @@ export default function Sidebar({ accountsEnabled = false }: { accountsEnabled?:
                 {group.label}
               </span>
             )}
-            {group.items.filter((item) => item.href !== '/leaderboard' || accountsEnabled).map((item) => {
+            {group.items.filter((item) => (item.href !== '/leaderboard' && item.href !== '/community') || accountsEnabled).map((item) => {
               const isActive = pathname === item.href;
               const Icon = item.icon;
               return (
