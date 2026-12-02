@@ -144,6 +144,17 @@ const reportRows = await q('select count(*)::int n from community_report where p
 const hidRow = (await q('select status, hidden_at from community_post where id = $1', [postId]))[0];
 check('three private report rows exist and hidden_at is set', reportRows[0].n === 3 && hidRow.status === 'hidden' && hidRow.hidden_at !== null);
 
+console.log('--- reporting a reply');
+const alexPost = (await feed(null, '?topic=runs')).json.posts.find((p) => p.author.username === 'alex');
+const dReply = await call('POST', `/api/community/posts/${alexPost.id}/replies`, { user: 'dave', body: { body: 'A reply that will be reported' } });
+check('a member replies to a visible post', dReply.status === 200 && dReply.json?.ok === true);
+r = await call('POST', '/api/community/report', { user: 'carol', body: { replyId: dReply.json.id, reason: 'Off-topic' } });
+check('a reply is reported by its own id: 200', r.status === 200 && r.json?.ok === true && r.json?.hidden === false);
+r = await call('POST', '/api/community/report', { user: 'alex', body: { postId: alexPost.id, replyId: dReply.json.id, reason: 'Off-topic' } });
+check('a report naming both a post and a reply is refused: 400 bad_input', r.status === 400 && r.json?.error === 'bad_input');
+r = await call('GET', `/api/community/posts/${alexPost.id}/replies`, { user: 'carol' });
+check('the reported reply shows as reported for the reporter only', r.json?.replies?.find((x) => x.id === dReply.json.id)?.iReported === true && (await call('GET', `/api/community/posts/${alexPost.id}/replies`)).json.replies.find((x) => x.id === dReply.json.id).iReported === false);
+
 console.log('--- three reports arriving at the same moment');
 // This goes through the store with three real connections (not through HTTP): the rig is ONE in-memory Postgres
 // session shared by every connection, so over HTTP another request's login lookup can land inside an open
@@ -153,11 +164,13 @@ const [samT] = await q('select id from typist where user_id = $1', [U.sam.id]);
 await q("insert into community_post (id, typist_id, topic, body) values ('qa-race', $1, 'tips', 'a post three members report together')", [samT.id]);
 const { drizzle } = await import('drizzle-orm/node-postgres');
 const schema = await import('../../src/lib/db/schema.ts');
-const { reportTarget } = await import('../../src/lib/community/store.ts');
+const { reportTarget, createPost } = await import('../../src/lib/community/store.ts');
 const racePool = new pg.Pool({ connectionString: rig.dbUrl, max: 3 });
 const raceDb = drizzle(racePool, { schema });
 const settled = await Promise.allSettled(['alex', 'carol', 'dave'].map((u) => reportTarget(raceDb, { id: U[u].id, name: u }, { postId: 'qa-race', reason: 'Spam or links' })));
+const parallel = await Promise.allSettled([0, 1, 2, 3, 4].map((i) => createPost(raceDb, { id: U.dave.id, name: 'dave' }, { body: 'parallel post number ' + i, topic: 'tips' })));
 await racePool.end();
+check('five posts at the same moment from one member: exactly one is accepted (real driver)', parallel.filter((x) => x.status === 'fulfilled' && x.value.ok).length === 1, parallel.map((x) => (x.status === 'fulfilled' ? (x.value.ok ? 'ok' : x.value.reason) : String(x.reason?.message))).join(','));
 check('no report failed', settled.every((x) => x.status === 'fulfilled' && x.value.ok), settled.map((x) => (x.status === 'fulfilled' ? JSON.stringify(x.value) : String(x.reason?.message))).join(' | '));
 check('exactly one report did the hiding', settled.filter((x) => x.status === 'fulfilled' && x.value.hidden === true).length === 1);
 const raced = (await q("select status, hidden_at from community_post where id = 'qa-race'"))[0];

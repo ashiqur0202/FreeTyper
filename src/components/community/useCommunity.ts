@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { applyPoll } from '@/lib/community/feed';
+import { applyPoll, reportBody } from '@/lib/community/feed';
 import { FALLBACK_MESSAGE, messageFor } from '@/lib/community/messages';
 import type { Topic } from '@/lib/community/rules';
 import type { PostView, ReplyView } from '@/lib/community/store';
@@ -168,7 +168,7 @@ export function useCommunity(opts: { topic: Topic | 'all'; sort: Sort; enabled: 
   }, [send, mapPosts]);
 
   const report = useCallback(async (target: Target & { reason: string }): Promise<ActionResult> => {
-    const r = await send('POST', '/api/community/report', target);
+    const r = await send('POST', '/api/community/report', reportBody(target, target.reason));
     if (!r.ok) return r;
     if (r.json.hidden) {
       await refreshFirst(false);

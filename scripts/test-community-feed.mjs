@@ -1,6 +1,6 @@
 // Run: npm run test:community-feed (the pure parts of the page's live feed: how a poll is merged, and the error sentences)
 import assert from 'node:assert/strict';
-import { applyPoll } from '../src/lib/community/feed.ts';
+import { applyPoll, reportBody } from '../src/lib/community/feed.ts';
 import { messageFor, FALLBACK_MESSAGE } from '../src/lib/community/messages.ts';
 import { ERROR_CODES } from '../src/lib/community/http.ts';
 
@@ -68,6 +68,13 @@ t('the key sentences say what the rule is', () => {
   assert.match(messageFor('posting_paused'), /paused/i);
   assert.match(messageFor('not_eligible_to_report'), /24 hours/);
   assert.match(messageFor('signed_out'), /log in/i);
+});
+
+// Found in the final review: the page sent BOTH ids when reporting a reply, which the server refuses as bad input.
+t('a report on a reply sends only the reply id; a report on a post sends only the post id', () => {
+  assert.deepEqual(reportBody({ postId: 'p1' }, 'Spam or links'), { postId: 'p1', reason: 'Spam or links' });
+  assert.deepEqual(reportBody({ postId: 'p1', replyId: 'r1' }, 'Off-topic'), { replyId: 'r1', reason: 'Off-topic' });
+  assert.equal('postId' in reportBody({ postId: 'p1', replyId: 'r1' }, 'Off-topic'), false);
 });
 
 console.log(`\n${n} passed`);

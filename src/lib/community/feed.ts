@@ -22,3 +22,8 @@ export function applyPoll(current: PostView[], incoming: PostView[], atTop: bool
   const fresh = incoming.filter((p) => !onScreen.has(p.id) && p.createdAt > newest);
   return atTop ? { posts: [...fresh, ...kept], pendingNew: 0 } : { posts: kept, pendingNew: fresh.length };
 }
+
+/** The body of a report request: a reply is reported by its own id only (sending the post id too is refused by the server). */
+export function reportBody(target: { postId: string; replyId?: string }, reason: string): { postId?: string; replyId?: string; reason: string } {
+  return target.replyId ? { replyId: target.replyId, reason } : { postId: target.postId, reason };
+}

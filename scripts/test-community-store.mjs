@@ -449,4 +449,27 @@ await t('ownerRemove hides a visible post without touching its reports, and says
   assert.equal(await C.ownerRemove(db, 'no-such-post'), false);
 });
 
+// ---------------------------------------------------------------- found in the final review: limits hold under parallel requests
+await t('five posts sent at the same moment by one member: exactly one is accepted', async () => {
+  const m = await member('parallelposter');
+  const results = await Promise.all([0, 1, 2, 3, 4].map((i) => post(m, { body: 'parallel post number ' + i, topic: 'tips' }, NOW)));
+  assert.equal(results.filter((r) => r.ok).length, 1, results.map((r) => r.ok ? 'ok' : r.reason).join(','));
+  assert.equal(results.filter((r) => !r.ok && r.reason === 'rate_limited').length, 4);
+  assert.equal((await db.select().from(schema.communityPost).where(eq(schema.communityPost.typistId, m.ty.id))).length, 1);
+});
+await t('five replies sent at the same moment by one member: exactly one is accepted', async () => {
+  const { id } = await newPost('parallelhost');
+  const m = await member('parallelreplier');
+  const results = await Promise.all([0, 1, 2, 3, 4].map((i) => C.createReply(db, m.u, id, 'parallel reply number ' + i, NOW)));
+  assert.equal(results.filter((r) => r.ok).length, 1, results.map((r) => r.ok ? 'ok' : r.reason).join(','));
+});
+await t('six reports sent at the same moment by one member on six posts: at most five are accepted', async () => {
+  const v = await voter('parallelreporter');
+  const ids = [];
+  for (let i = 0; i < 6; i++) ids.push((await newPost('pr' + i)).id);
+  const results = await Promise.all(ids.map((id) => report(v, { postId: id })));
+  assert.equal(results.filter((r) => r.ok).length, 5, results.map((r) => r.ok ? 'ok' : r.reason).join(','));
+  assert.equal(results.filter((r) => !r.ok && r.reason === 'rate_limited').length, 1);
+});
+
 console.log(`\n${n} passed`);

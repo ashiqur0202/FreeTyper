@@ -59,6 +59,18 @@ async function allowed(
   return { ok: true };
 }
 
+/**
+ * Runs `fn` as ONE step per member: a transaction that first takes a lock named after the member, so two requests
+ * from the same person (a script sending 50 at once) are handled one after the other. Without it every request
+ * would read "you have posted 0 times" before any of them saved, and the speed and daily limits could be bypassed.
+ */
+async function serialized<T>(db: LbDb, typistId: string, fn: (tx: LbDb) => Promise<T>): Promise<T> {
+  return db.transaction(async (tx) => {
+    await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${'community:' + typistId}))`);
+    return fn(tx as unknown as LbDb);
+  });
+}
+
 export async function createPost(
   db: LbDb, user: SessionUser, input: { body: unknown; topic: unknown; scoreId?: unknown }, now = new Date(),
 ): Promise<CreateResult> {
@@ -68,17 +80,19 @@ export async function createPost(
   const wantsRun = input.scoreId !== undefined && input.scoreId !== null;
   if (wantsRun && (typeof input.scoreId !== 'string' || input.scoreId.length > 64)) return { ok: false, reason: 'bad_input' };
   const me = await ensureTypist(db, user);
-  const check = await allowed(db, 'post', me, text.value, now);
-  if (!check.ok) return check;
-  let scoreId: string | null = null;
-  if (wantsRun) {
-    const [mine] = await db.select({ id: score.id }).from(score).where(and(eq(score.id, input.scoreId as string), eq(score.typistId, me.id)));
-    if (!mine) return { ok: false, reason: 'not_your_score' };
-    scoreId = mine.id;
-  }
-  const id = randomUUID();
-  await db.insert(communityPost).values({ id, typistId: me.id, topic: input.topic, body: text.value, scoreId, createdAt: now, updatedAt: now });
-  return { ok: true, id };
+  return serialized(db, me.id, async (tx): Promise<CreateResult> => {
+    const check = await allowed(tx, 'post', me, text.value, now);
+    if (!check.ok) return check;
+    let scoreId: string | null = null;
+    if (wantsRun) {
+      const [mine] = await tx.select({ id: score.id }).from(score).where(and(eq(score.id, input.scoreId as string), eq(score.typistId, me.id)));
+      if (!mine) return { ok: false, reason: 'not_your_score' };
+      scoreId = mine.id;
+    }
+    const id = randomUUID();
+    await tx.insert(communityPost).values({ id, typistId: me.id, topic: input.topic as Topic, body: text.value, scoreId, createdAt: now, updatedAt: now });
+    return { ok: true, id };
+  });
 }
 
 export async function createReply(db: LbDb, user: SessionUser, postId: unknown, body: unknown, now = new Date()): Promise<CreateResult> {
@@ -89,11 +103,13 @@ export async function createReply(db: LbDb, user: SessionUser, postId: unknown, 
     .where(and(eq(communityPost.id, postId), eq(communityPost.status, 'visible')));
   if (!target) return { ok: false, reason: 'not_found' };
   const me = await ensureTypist(db, user);
-  const check = await allowed(db, 'reply', me, text.value, now);
-  if (!check.ok) return check;
-  const id = randomUUID();
-  await db.insert(communityReply).values({ id, postId: target.id, typistId: me.id, body: text.value, createdAt: now });
-  return { ok: true, id };
+  return serialized(db, me.id, async (tx): Promise<CreateResult> => {
+    const check = await allowed(tx, 'reply', me, text.value, now);
+    if (!check.ok) return check;
+    const id = randomUUID();
+    await tx.insert(communityReply).values({ id, postId: target.id, typistId: me.id, body: text.value, createdAt: now });
+    return { ok: true, id };
+  });
 }
 
 // ---------------------------------------------------------------- reports and the automatic hide
@@ -120,6 +136,8 @@ export async function reportTarget(
   const me = await ensureTypist(db, user);
 
   return db.transaction(async (tx): Promise<ReportResult> => {
+    // The reporter's own lock first (so the 5-a-day limit holds when one member reports six posts at once), then the target's row.
+    await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${'community:' + me.id}))`);
     const table = hasPost ? communityPost : communityReply;
     const [row] = await tx.select({ id: table.id, typistId: table.typistId, status: table.status }).from(table).where(eq(table.id, id)).for('update');
     if (!row || row.status !== 'visible') return { ok: false, reason: 'not_found' };
