@@ -16,7 +16,8 @@
     "test:leaderboard-rules": "node --import ./scripts/register-ts.mjs scripts/test-leaderboard-rules.mjs",
     "test:leaderboard-store": "node --import ./scripts/register-ts.mjs scripts/test-leaderboard-store.mjs",
     "test:accounts": "node --import ./scripts/register-ts.mjs scripts/test-accounts-db.mjs",
-    "test:performance-stats": "node --import ./scripts/register-ts.mjs scripts/test-performance-stats.mjs"
+    "test:performance-stats": "node --import ./scripts/register-ts.mjs scripts/test-performance-stats.mjs",
+    "test:community-rules": "node --import ./scripts/register-ts.mjs scripts/test-community-rules.mjs"
   },
   "dependencies": {
     "better-auth": "^1.7.28",
