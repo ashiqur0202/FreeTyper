@@ -9,7 +9,7 @@
  * The FAQ list below is the single source for both the visible FAQ and the
  * FAQPage JSON-LD, so they cannot drift apart.
  *
- * Last real edit: 2026-11-27 (optional account: wording about where progress is stored; earlier edit 2026-11-27) (text types: quotes, facts and mixed added, code made by the code generator; the five difficulty levels are visible pills; challenge links carry a text version)
+ * Last real edit: 2026-12-02 (the Code bullet links the coding typing test page; the old claim that code snippets are a small fixed set was wrong and is fixed; earlier edit 2026-11-27) (optional account: wording about where progress is stored; earlier edit 2026-11-27) (text types: quotes, facts and mixed added, code made by the code generator; the five difficulty levels are visible pills; challenge links carry a text version)
  */
 
 export const meta = {
@@ -175,7 +175,7 @@ export const bodyHtml = `
 <li><strong>Run at least one minute.</strong> Fifteen and thirty seconds are dominated by your first few words.</li>
 <li><strong>Take three runs and use the middle one.</strong> Same length, same text type, same keyboard.</li>
 <li><strong>Compare like with like.</strong> Words mode usually reads higher than sentences, and code mode reads lower than both, because symbols are slow for everyone.</li>
-<li><strong>Compare like with like.</strong> Sentences and words are made fresh for every test, so you rarely see the same text twice: this browser keeps short fingerprints of the last sentences you saw (not the text itself) and avoids them when it starts a new test. Harder difficulties give a lower WPM, so compare scores only at the same difficulty and text type. Code snippets are a small fixed set and do repeat.</li>
+<li><strong>Compare like with like.</strong> Sentences and words are made fresh for every test, so you rarely see the same text twice: this browser keeps short fingerprints of the last sentences you saw (not the text itself) and avoids them when it starts a new test. Harder difficulties give a lower WPM, so compare scores only at the same difficulty and text type. Code is generated from templates with names and numbers filled in, so no two snippets are the same.</li>
 <li><strong>Use the history.</strong> Your last five runs are listed under the test as rows, newest first. Click a row to open its full result, which shows how it compares with the run before it.</li>
 </ol>
 
@@ -183,7 +183,7 @@ export const bodyHtml = `
 <ul>
 <li><strong>Words</strong> is the best measure of raw finger speed. There is no punctuation and no capital letters to slow you down, and it is the cleanest way to track change over weeks.</li>
 <li><strong>Sentences</strong> is the closest to real writing, with capitals, commas and full stops. Use it when you want to know your everyday typing speed.</li>
-<li><strong>Code</strong> is for programmers. Expect a lower WPM than in the other two. It tells you how comfortable you are with brackets, operators and quotes.</li>
+<li><strong>Code</strong> is for programmers, and the <a href="/coding-typing-test">coding typing test</a> page opens straight on it. Expect a lower WPM than in the other two. It tells you how comfortable you are with brackets, operators and quotes.</li>
 </ul>
 
 <h2 id="how-to-type-faster-after-the-test">How to type faster after the test</h2>

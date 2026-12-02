@@ -144,11 +144,14 @@ function loadSpeedLog(key: string = LOG_KEY): PracticeLogEntry[] {
 
 export default function TypingSpeedTest({
   initialDuration = 60,
+  initialTextMode = 'standard',
   daily = false,
   challenge = false,
   numberRow = false,
 }: {
   initialDuration?: number;
+  /** The text type the page opens on (the coding test page opens on 'code'); the person can still change it. */
+  initialTextMode?: TextMode;
   /** Number row test: digits (and the shifted symbols above them) instead of prose. Own result list, not saved to progress. */
   numberRow?: boolean;
   /** Daily challenge: a fixed 60 s run on the passage chosen by today's UTC date. */
@@ -193,7 +196,7 @@ export default function TypingSpeedTest({
   const [customDuration, setCustomDuration] = useState<number | null>(null);
   const [showCustomInput, setShowCustomInput] = useState(false);
   const [customValue, setCustomValue] = useState('');
-  const [textMode, setTextMode] = useState<TextMode>('standard');
+  const [textMode, setTextMode] = useState<TextMode>(initialTextMode);
   const [rowMode, setRowMode] = useState<NumberRowMode>('digits');
   const [digitStats, setDigitStats] = useState<ReturnType<typeof digitSpeeds> | null>(null);
   // Gaps (ms) before each correct press of a number key, for the run in progress.
@@ -353,10 +356,10 @@ export default function TypingSpeedTest({
     } else if (numberRow) {
       setText(numberRowText('digits', initialDuration));
     } else {
-      setText(freshTest(codeLanguageRef.current, textSeedRef, 'standard', initialDuration, storedTextLevel()));
+      setText(freshTest(codeLanguageRef.current, textSeedRef, initialTextMode, initialDuration, storedTextLevel()));
     }
     setLog(challenge ? [] : loadSpeedLog(numberRow ? NUMBER_ROW_LOG_KEY : daily ? DAILY_LOG_KEY : LOG_KEY));
-  }, [initialDuration, daily, challenge, numberRow]);
+  }, [initialDuration, initialTextMode, daily, challenge, numberRow]);
 
   // One path for every typed character: keyboard events and touch/IME input both use it.
   const playKeySound = useKeySound();

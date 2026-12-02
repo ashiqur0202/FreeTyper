@@ -97,7 +97,7 @@ export const blogPosts: BlogPost[] = [
     title: 'Typing Speed for Programmers: How Much Does It Matter?',
     excerpt: 'Two field studies of how developers spend their time show editing is only about 5 percent of it. What that means for typing speed, where typing still matters, and how to practise code typing.',
     date: '2026-08-07',
-    updated: '2026-10-04',
+    updated: '2026-12-02',
     author: 'Ashiqur Rahman',
     category: 'Practice',
     readTime: '6 min',

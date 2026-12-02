@@ -18,6 +18,7 @@ import {
   Settings,
   Menu,
   Hash,
+  Braces,
   Trophy,
   X,
 } from 'lucide-react';
@@ -58,6 +59,7 @@ const navGroups = [
       { href: '/3-minute-typing-test', label: '3 minutes', icon: Timer },
       { href: '/5-minute-typing-test', label: '5 minutes', icon: Timer },
       { href: '/10-minute-typing-test', label: '10 minutes', icon: Timer },
+      { href: '/coding-typing-test', label: 'coding', icon: Braces },
       { href: '/number-row-typing-test', label: 'number row', icon: Hash },
     ],
   },

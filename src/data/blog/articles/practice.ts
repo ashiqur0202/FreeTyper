@@ -163,12 +163,12 @@ export const practiceArticles: Record<string, string> = {
 
 <h2 id="practising-code-typing-on-freetyper">Practising code typing on FreeTyper</h2>
 <ul>
-<li>The <a href="/">speed test</a> has a <strong>code</strong> text type made of programming snippets. Expect a lower WPM than on words or sentences, because the symbols sit far from the home row. Compare code runs only with other code runs.</li>
-<li><a href="/typing-practice">Typing practice</a> has a code category with five snippets: a React component, a Python function, a TypeScript interface, an SQL query and a CSS grid layout.</li>
+<li>The <a href="/coding-typing-test">coding typing test</a> is the speed test opened on its <strong>code</strong> text type, with a language row for JavaScript, Python, SQL, CSS and HTML. Expect a lower WPM than on words or sentences, because the symbols sit far from the home row. Compare code runs only with other code runs.</li>
+<li><a href="/typing-practice">Typing practice</a> has a Code tab with the same five languages; your choice carries over between the two.</li>
 <li>The <a href="/typing-lessons">typing lessons</a> include a numbers and symbols lesson for the number row and common punctuation.</li>
 <li>The heatmap and weakest-keys list on the <a href="/typing-progress">progress page</a> show the physical keys, including the bracket, quote and punctuation keys, so you can see which of those you miss. Shifted symbols such as curly braces are not shown as separate keys.</li>
 </ul>
-<p>With only five code snippets, you will see repeats. Use them as a warm-up for symbol accuracy, and keep most of your practice in real work.</p>
+<p>The code is generated from templates with names and numbers filled in, so no two snippets are the same, but each is one line with no Enter key or indentation. Use it as a drill for symbol accuracy, and keep most of your practice in real work.</p>
 
 <h2 id="what-not-to-do">What not to do</h2>
 <ul>
