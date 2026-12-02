@@ -461,7 +461,7 @@ const twoMinute: DurationPage = {
   meta: {
     title: '2 Minute Typing Test — Free WPM Check, Two Halves Compared',
     description:
-      'Take a free 2 minute typing test and see net WPM, accuracy and a speed graph. See how a slow start weighs less than in one minute, and what your two halves say. No signup.',
+      'Free 2 minute typing test online: net WPM, accuracy and a speed graph that compares your two halves. A typing test of 2 minutes, no signup.',
   },
   howToName: 'How to Take a 2 Minute Typing Test',
   faqs: [
@@ -595,7 +595,7 @@ const tenMinute: DurationPage = {
   meta: {
     title: '10 Minute Typing Test — Free Endurance Check with Speed Graph',
     description:
-      'A free 10 minute typing test for endurance: see whether you hold your WPM or fade, with a speed graph and a plan for your first long run. No signup, nothing to install.',
+      'Free 10 minute typing test for endurance: see if you hold your WPM or fade, with a speed graph and a plan for your first long run. No signup.',
   },
   howToName: 'How to Take a 10 Minute Typing Test',
   faqs: [

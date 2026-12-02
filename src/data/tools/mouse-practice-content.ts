@@ -10,7 +10,7 @@
  *
  * The FAQ list is the single source for the visible FAQ and the FAQPage JSON-LD.
  *
- * Last real edit: 2026-11-27 (optional account: wording about where progress is stored; earlier edit 2026-11-21) (new page)
+ * Last real edit: 2026-12-02 (SEO pass: new section and FAQs using the search phrases people type, shorter description, main keywords kept; earlier edit 2026-11-27) (optional account: wording about where progress is stored; earlier edit 2026-11-21) (new page)
  */
 
 export const faqs: { question: string; answer: string }[] = [
@@ -64,6 +64,16 @@ export const faqs: { question: string; answer: string }[] = [
     answer:
       'Your level for each skill, your practice minutes for today and your latest 12 rounds are saved in your own browser, on this device only, and clearing your site data erases them. It is not saved to an account. Google Analytics also receives the skill, level, hits and accuracy of a round; the privacy section on this page and the privacy policy list what.',
   },
+  {
+    question: 'Are there mouse practice games here?',
+    answer:
+      'The trainer plays like a game without being one: timed 30-second rounds, hits, accuracy and speed for each round, and levels that open as you do well. It is built to repeat mouse skills, so it has no story or characters.',
+  },
+  {
+    question: 'Is there mouse practice for beginners and adults?',
+    answer:
+      'Yes. Beginners can start with the mouse lessons and then use this trainer to repeat each skill; adults who already use a mouse can start here at level 1 and let the weak-spot map show where they miss. It works with a trackpad too, and needs no account.',
+  },
 ];
 
 const faqHtml = faqs
@@ -71,16 +81,16 @@ const faqHtml = faqs
   .join('\n');
 
 export const meta = {
-  title: 'Mouse Practice Trainer — Non-Stop Click, Scroll & Aim Drills (Free)',
+  title: 'Mouse Practice Trainer — Free Click, Scroll & Aim Drills',
   description:
-    'Free non-stop mouse and trackpad practice: eight skills, 30-second rounds that follow one another, ten levels that open one at a time and a map of where you miss. No signup.',
+    'Free mouse practice and trackpad drills: eight skills in non-stop 30-second rounds, ten levels and a map of where you miss. For beginners and adults, no signup.',
 };
 
 export const previewHtml = `
 <h2>Mouse Practice Trainer: Non-Stop Drills</h2>
 <p class="article-byline">
   <span>By <a href="/about#author"><strong>Ashiqur Rahman</strong></a></span>
-  <span>Last updated <time datetime="2026-11-27">November 27, 2026</time></span>
+  <span>Last updated <time datetime="2026-12-02">December 2, 2026</time></span>
   <span>~4 min read</span>
 </p>
 <p>This page is for repeating mouse skills until your hand is fast and steady. Pick one of eight skills, such as clicking circles, double-clicking, scrolling a list to find an item, dragging, or following a moving dot, and press Start. Rounds last 30 seconds and keep coming until you stop. The levels run from 1 (easy) to 10 (hard) and open one at a time as you do well, and a map of nine squares shows where on the screen you miss or are slow. It is free, needs no signup, and your progress stays in your browser.</p>
@@ -123,6 +133,10 @@ export const bodyHtml = `
 
 <h2 id="your-old-aim-scores">Your old Aim scores</h2>
 <p>The page used to have an Aim tab with Classic, Moving and Shrinking modes. Those modes are skills here now. If you saved best Aim scores before, they are still stored in your browser and are listed at the bottom of the tool, by mode and size.</p>
+
+<h2 id="mouse-practice-games-and-exercises">Mouse practice games and exercises for beginners and adults</h2>
+<p>If you searched for mouse practice games, mouse practice for beginners or exercises to learn how to use a mouse, this trainer, a set of mouse exercises you can repeat, is the closest thing here to a game: 30-second rounds that follow one another, hits, accuracy and speed for each round, and ten levels that open as you improve. It works the same with a mouse or a trackpad, and you need no account.</p>
+<p>Complete beginners may prefer the step-by-step <a href="/mouse-lessons">mouse lessons</a>, which introduce clicking, dragging and scrolling in four levels before you come here. Adults who already use a computer but feel slow or imprecise can start with this trainer and let the weak-spot map show which skills need work.</p>
 
 <h2 id="what-this-page-cannot-do">What this page cannot do</h2>
 <ul>

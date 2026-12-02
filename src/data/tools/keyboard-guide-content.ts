@@ -8,13 +8,13 @@
  *
  * The FAQ list is the single source for the visible FAQ and the FAQPage JSON-LD.
  *
- * Last real edit: 2026-11-27 (optional account: wording about where progress is stored; earlier edit 2026-11-18) (learning routine now lives in the lessons guide)
+ * Last real edit: 2026-12-02 (SEO pass: new section and FAQs using the search phrases people type, shorter description, main keywords kept; earlier edit 2026-11-27) (optional account: wording about where progress is stored; earlier edit 2026-11-18) (learning routine now lives in the lessons guide)
  */
 
 export const meta = {
   title: 'Keyboard Finger Chart — Which Finger Types Which Key (Free)',
   description:
-    'A colour-coded laptop keyboard with two hands: see which finger types each key, including Shift symbols, Enter and Backspace, plus your own key accuracy. Free, no signup, QWERTY.',
+    'Keyboard finger chart: which finger types which key on a colour-coded keyboard with two hands, plus Shift symbols, Enter and Backspace. Free, QWERTY.',
 };
 
 export const faqs: { question: string; answer: string }[] = [
@@ -68,6 +68,16 @@ export const faqs: { question: string; answer: string }[] = [
     answer:
       'Your key statistics are stored in your own browser using local storage on this device. You do not need an account, and what you type is never uploaded. If you choose to log in with Google, your key statistics (counts only) are also saved to your account, so they follow you to other devices. Clearing your site data erases the copy on this device.',
   },
+  {
+    question: 'What are the home row keys?',
+    answer:
+      'The home row is the middle letter row. The left hand rests on A, S, D and F and the right hand on J, K, L and the semicolon. Your index fingers sit on F and J, which have small bumps so you can find them without looking.',
+  },
+  {
+    question: 'What is the correct finger position on the keyboard?',
+    answer:
+      'Fingers curved over the home row keys, thumbs on the space bar, wrists in a neutral line. Each finger then reaches to the keys in its own column and returns home. The colour-coded keyboard above shows the column of every finger.',
+  },
 ];
 
 const faqHtml = faqs
@@ -78,7 +88,7 @@ export const previewHtml = `
 <h2>Keyboard Guide — Color-Coded Finger Placement for Touch Typing</h2>
 <p class="article-byline">
   <span>By <a href="/about#author"><strong>Ashiqur Rahman</strong></a></span>
-  <span>Last updated <time datetime="2026-11-27">November 27, 2026</time></span>
+  <span>Last updated <time datetime="2026-12-02">December 2, 2026</time></span>
   <span>~6 min read</span>
 </p>
 <p>This keyboard guide shows the correct finger placement for each key on a standard US laptop keyboard (QWERTY). Every key is coloured by the finger that owns it, the eight home-row keys carry a small underline, and two drawn hands show which finger to use. Click or hover over any key, or press a key on your own keyboard, to see its finger, how to reach it and your own accuracy on it. It is a reference for learning touch typing and for working out why certain keys keep going wrong.</p>
@@ -136,6 +146,10 @@ export const bodyHtml = `
 <h2 id="finger-map-and-typing-speed">Does the finger map decide how fast you type?</h2>
 <p>Not by itself. In <a href="https://userinterfaces.aalto.fi/136Mkeystrokes/" rel="noopener" target="_blank">a study of 168,000 online typists</a> (Dhakal, Feit, Kristensson and Oulasvirta, CHI 2018), the authors cite earlier work finding that people who do not use all their fingers, and have no touch-typing training, can still reach speeds comparable to touch typists. In their own analysis, which finger presses which key did not on its own explain why some typists were fast and others slow. Consistency in moving between awkward letter pairs mattered more.</p>
 <p>That does not make the map pointless. A fixed finger for each key is the most dependable way to build consistency when you are starting out, because it removes guessing. Treat it as a starting framework, and let your own accuracy data tell you where you still need work.</p>
+
+<h2 id="finger-placement-on-keyboard">Finger placement on the keyboard: the home row keys and hand position</h2>
+<p>The keyboard finger placement chart above answers the question most people start with: where do my fingers go? In touch typing, correct finger position on the keyboard starts from the home row keys. The left hand rests on A, S, D and F and the right hand on J, K, L and the semicolon, with both thumbs on the space bar. The small bumps on F and J let your index fingers find home without looking.</p>
+<p>From there each finger owns a column of keys: it reaches up to the row above, down to the row below, and returns to the home row. The coloured keys on the guide are that typing finger chart, so you can check any key before you learn it. For a step-by-step way to build these touch typing finger positions into habit, follow the free <a href="/typing-lessons">typing lessons</a>.</p>
 
 <h2 id="limits-of-the-keyboard-guide">Limits of the keyboard guide</h2>
 <ul>

@@ -12,13 +12,13 @@
  * Also describes Smart lessons as coded in `smartEngine.ts` and `SmartLessons.tsx` (the page shows both modes through `LessonsHub.tsx`).
  * If a number in the Smart lessons section changes in `smartEngine.ts`, change it here in the same commit.
  *
- * Last real edit: 2026-11-27 (optional account: wording about where progress is stored; earlier edit 2026-11-24) (Smart lessons added beside the course)
+ * Last real edit: 2026-12-02 (SEO pass: new section and FAQs using the search phrases people type, shorter description, main keywords kept; earlier edit 2026-11-27) (optional account: wording about where progress is stored; earlier edit 2026-11-24) (Smart lessons added beside the course)
  */
 
 export const meta = {
-  title: 'Free Typing Lessons for Beginners & Adults — 34 Lessons',
+  title: 'Free Typing Lessons for Beginners & Adults — Learn to Type Free',
   description:
-    'Free online typing lessons for beginners and adults: 34 lessons from the home row to symbols, a live keyboard and a 95% accuracy pass mark. No signup.',
+    'Free online typing lessons for beginners and adults: learn to type with 34 lessons from the home row to symbols, a live keyboard and a 95% pass mark. No signup.',
 };
 
 export const faqs: { question: string; answer: string }[] = [
@@ -77,6 +77,26 @@ export const faqs: { question: string; answer: string }[] = [
     answer:
       'Yes, in your browser on this device. Which lessons you have passed or skipped, and your latest five lesson results, are kept in local storage. Clearing your site data erases them, and a different browser or device starts from the first lesson.',
   },
+  {
+    question: 'Where can I learn typing free online?',
+    answer:
+      'Right here. The course of 34 free typing lessons and the adaptive Smart lessons run in your browser with no account and no download, so you can learn typing free from the first key. Start with lesson 1 or the Smart lessons tab.',
+  },
+  {
+    question: 'Is there a free typing tutor for beginners?',
+    answer:
+      'These lessons work as one. A live keyboard shows which key comes next, each lesson uses only keys you have already met, and you move on with 95% accuracy. It is a program, not a person, so there is no teacher to ask.',
+  },
+  {
+    question: 'Are there free typing lessons for adults?',
+    answer:
+      'Yes. These typing lessons for adults, and for anyone starting from scratch, follow one path: the home row first, then the other rows, Shift and punctuation, then numbers and symbols. The 95% pass mark is there to build accuracy before speed; that is our design choice, not a measured result.',
+  },
+  {
+    question: 'Is this a typing class or a typing tutorial?',
+    answer:
+      'A tutorial: self-paced lessons you open when you like, with no teacher, timetable or sign-up. If you need a live typing class with a teacher, this is not a replacement; if you want to learn at your own pace for free, it is built for that.',
+  },
 ];
 
 const faqHtml = faqs
@@ -87,10 +107,10 @@ export const previewHtml = `
 <h2>Free Typing Lessons — Learn Touch Typing Step by Step</h2>
 <p class="article-byline">
   <span>By <a href="/about#author"><strong>Ashiqur Rahman</strong></a></span>
-  <span>Last updated <time datetime="2026-11-27">November 27, 2026</time></span>
+  <span>Last updated <time datetime="2026-12-02">December 2, 2026</time></span>
   <span>~7 min read</span>
 </p>
-<p>These free typing lessons are a course of 34 short lessons in six stages. You begin with two keys on the home row, add the rest of the home row, then the top and bottom rows, then Shift and punctuation, then numbers and symbols, and finish with speed and accuracy practice. A live keyboard above the text shows which key comes next, and your progress is saved in your browser without an account.</p>
+<p>These free typing lessons are a course of 34 short lessons in six stages. You begin with two keys on the home row, add the rest of the home row, then the top and bottom rows, then Shift and punctuation, then numbers and symbols, and finish with speed and accuracy practice. A live keyboard above the text shows which key comes next, and your progress is saved in your browser without an account. If you are looking for typing for beginners, a free typing tutor or a typing tutorial you can start today, this is a self-paced course: you can learn to type free from lesson 1, with no teacher and no signup.</p>
 <p>Below you will find what each stage covers, exactly how the lessons unlock and what the pass mark is, how to tell when you are ready to move on, and what the course does not do.</p>
 `;
 
@@ -165,6 +185,14 @@ export const bodyHtml = `
 <h2 id="what-lessons-do-for-your-speed">What do typing lessons actually do for your speed?</h2>
 <p>Less than most lesson pages claim, and it is worth knowing. In <a href="https://userinterfaces.aalto.fi/136Mkeystrokes/" rel="noopener" target="_blank">a study of 168,000 online typists</a> (Dhakal, Feit, Kristensson and Oulasvirta, CHI 2018), people who reported formal typing training were on average about 5 WPM faster than people who did not, and they left slightly fewer errors uncorrected. The effect was modest and the training was self-reported, so it does not prove that lessons cause speed.</p>
 <p>The same study found that how long a key is held down differs by only about 20 ms between fast and slow typists, while the average gap between keystrokes is about 120 ms for fast typists and over 480 ms for slow ones. The authors point out that this implies most speed gains come from elsewhere, which fits what typists describe: fast typists are ahead of their fingers, reading the next word while typing the current one. Lessons support that by making finger positions automatic, so your attention is free to look ahead.</p>
+
+<h2 id="typing-for-beginners">Typing for beginners: free typing lessons online you can start today</h2>
+<p>If you searched for typing lessons free, free typing lessons online or a free typing tutor, this page is the course itself, not a list of links to other sites. You can learn typing free, starting from the first key: there is no account to create and nothing to download, and your place is saved in your browser so you can stop and come back.</p>
+<p>Typing for beginners works best in short sessions. Each lesson is short, and the course asks for 95% accuracy before it moves you on, so you build the habit before the speed. Adults who never learned to touch type, and anyone coming back after years of two-finger typing, follow the same path as a first-time typist: the home row first, then the rows above and below, then Shift, punctuation and numbers.</p>
+<h3>A typing tutorial, not a typing class</h3>
+<p>This is a self-paced typing tutorial, not a live typing class: there is no teacher, no timetable and no sign-up. That is also why it works as free typing training, and as typing classes free of charge that you can fit around your day. If you want a person in the room, this is not that; if you want to learn touch typing free at your own pace, begin with lesson 1 or the Smart lessons tab.</p>
+<h3>What to do after the lessons</h3>
+<p>When the course feels easy, <a href="/typing-practice">free typing practice</a> keeps the habit going with quotes, facts and code, and the <a href="/1-minute-typing-test">1 minute typing test</a> shows where your speed stands.</p>
 
 <h2 id="limits-of-the-course">Limits of the course</h2>
 <ul>

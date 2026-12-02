@@ -55,3 +55,19 @@ Collected with Google Suggest and Bing autosuggest (public endpoints), 15 seed p
 2. **Our biggest Bing demand is lessons and practice, not tests:** "typing lessons" 21,300 impressions at position 5.9 (CTR 1.3%), "free typing lessons" 4,500, "free typing practice" 3,900 (position 7.8), "free typing practice for beginners" 2,500, "typing lessons free" 2,300, "learn typing free" 1,600, "typing for beginners" 1,400, "typing tutor free". Titles and descriptions of `/typing-lessons` and `/typing-practice` are the cheapest win (same method: real phrasings, own content).
 3. **Click-through:** "typing test 5 minutes" has 5,800 impressions and a 0.69% CTR at position 8.6; the rewritten title and description aim at that.
 4. **Seconds forms:** "60 second typing test" is covered on the 1 minute page; 15 and 30 second pages stay skipped (advice: thin near-copies).
+
+## Other pages, SEO pass 2026-12-02 (additive: no main keyword removed)
+
+Method: for each page, list the real queries that bring impressions (Bing, 12 Oct to 29 Nov), check which of them the page does not yet contain (title, description, headings, FAQ, body), then **add** the missing phrases inside real sentences, a new section and FAQ items, and shorten descriptions to 160 characters or fewer, keeping the existing leading keywords. Only titles, descriptions, dates and header comments changed; no body text was removed (checked with `git diff`).
+
+| Page | Main terms kept | Real phrases that were missing and are now in the copy | Title / description change |
+|---|---|---|---|
+| `/typing-lessons` | free typing lessons, typing lessons for beginners, free online typing lessons, beginners and adults | typing lessons free, learn typing free, typing for beginners, typing tutor, free typing tutor, typing tutorial, typing class, free typing classes, learn touch typing free, learn to type free, free typing lessons online, typing lessons for adults, typing training | "34 Lessons" moved from the title to the description; "Learn to Type Free" added |
+| `/typing-practice` | free typing practice, online, quotes, code, weak-key drills | free typing practice for beginners, typing practice free, free online typing practice, typing practice for beginners free, typing exercises, typing practice paragraph | description cut from 188 to 157 characters |
+| `/mouse-practice` | mouse practice trainer, click, scroll and aim drills, free | mouse practice games, mouse practice for beginners, mouse exercises, games to learn how to use a mouse | "Non-Stop" left the title (still in the H1 and description) |
+| `/keyboard-guide` | keyboard finger chart, which finger types which key | finger placement on the keyboard, keyboard finger placement chart, typing finger chart, home row keys, touch typing finger positions, correct finger position on the keyboard | description cut from 178 to 149 characters |
+| `/` (home) | free typing speed test, WPM, accuracy | none added (the short-tail terms stay on the home page) | description cut from 212 to 154 characters |
+
+Not touched this round: number row, daily challenge, progress, games, mouse lessons (their titles already carry the main terms and descriptions are under 160). Keyboard guide terms are standard phrasings (inference), not measured on our site.
+
+**Watch (read again on 2026-12-09 or later):** Bing impressions, clicks and position for "typing lessons", "free typing lessons", "free typing practice", "mouse practice". If a main phrase drops more than a few positions after the change, restore the old title from git (`git log -p src/data/tools/typing-lessons-content.ts`). Title changes are the only edit that can move an existing ranking; the lessons title keeps "Free Typing Lessons for Beginners & Adults" as its opening words for that reason.

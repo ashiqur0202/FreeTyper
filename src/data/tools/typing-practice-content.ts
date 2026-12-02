@@ -14,13 +14,13 @@
  * Also describes the text engine (`engine/`): the checked quotes and facts libraries (`engine/library/`), the code generator
  * (`engine/code.ts`) and the sentence and word generators. If the library size or a rule changes, change it here in the same commit.
  *
- * Last real edit: 2026-11-27 (optional account: wording about where progress is stored; earlier edit 2026-11-27) (the tabs became text types: Mixed, Sentences, Quotes, Facts, Code, Custom; all adaptive)
+ * Last real edit: 2026-12-02 (SEO pass: new section and FAQs using the search phrases people type, shorter description, main keywords kept; earlier edit 2026-11-27) (optional account: wording about where progress is stored; earlier edit 2026-11-27) (the tabs became text types: Mixed, Sentences, Quotes, Facts, Code, Custom; all adaptive)
  */
 
 export const meta = {
   title: 'Free Typing Practice Online — Quotes, Code & Weak-Key Drills',
   description:
-    'Free typing practice exercises online: checked quotes and facts, generated code, plus an adaptive plan that opens keys as you get good at them and drills the ones you miss most. No signup.',
+    'Free typing practice exercises online: checked quotes and facts, generated code and an adaptive plan for your weak keys. For beginners and adults, no signup.',
 };
 
 export const faqs: { question: string; answer: string }[] = [
@@ -74,6 +74,16 @@ export const faqs: { question: string; answer: string }[] = [
     answer:
       'Yes. All categories and adaptive practice are free, with no account and no email address needed.',
   },
+  {
+    question: 'Is there free typing practice online for beginners?',
+    answer:
+      'Yes. This page is free typing practice with no account: choose a text type, start typing, and the plan adapts to the keys you miss. Beginners can pair it with the free typing lessons, which teach the key positions first.',
+  },
+  {
+    question: 'What typing exercises should I do?',
+    answer:
+      'We suggest short daily sessions of sentences or quotes for rhythm, the adaptive plan for the keys you miss, and code or your own text if you type those words for work. This is our recommendation, not a tested method.',
+  },
 ];
 
 const faqHtml = faqs
@@ -84,7 +94,7 @@ export const previewHtml = `
 <h2>Free Typing Practice — Adaptive Drills, Quotes, Facts, Code and Your Own Text</h2>
 <p class="article-byline">
   <span>By <a href="/about#author"><strong>Ashiqur Rahman</strong></a></span>
-  <span>Last updated <time datetime="2026-11-27">November 27, 2026</time></span>
+  <span>Last updated <time datetime="2026-12-02">December 2, 2026</time></span>
   <span>~6 min read</span>
 </p>
 <p>This free typing practice page gives you a short passage to type, scores it when you finish, and immediately loads the next one so you can keep going. You choose the kind of text with the tabs: a mix of everything, plain sentences, quotes from classic books, short true facts, generated code snippets, or your own pasted text. Whatever you pick, the plan behind it is the same adaptive one: it favours the keys you are slowest or least accurate on and opens new keys as you get good at the ones you have.</p>
@@ -169,6 +179,12 @@ export const bodyHtml = `
 <li><strong>Use Custom for what you really type.</strong> Paste a paragraph from your own work or study. We cannot check it or pick it for you, but your keys and speed still count toward your level.</li>
 <li><strong>Keep sessions short and regular.</strong> Ten to twenty minutes on most days, and stop when accuracy starts to slip.</li>
 </ol>
+
+<h2 id="free-typing-practice-for-beginners">Free typing practice for beginners and adults</h2>
+<p>People look for typing practice free online, typing practice for beginners free or free online typing practice, and what they usually want is something to type right now. That is what this page is: pick a text type (Mixed, Sentences, Quotes, Facts, Code or your own text) and start typing. There is nothing to install and no account, and the first exercise opens as soon as the page does.</p>
+<p>If you are a complete beginner, do the <a href="/typing-lessons">free typing lessons</a> first or alongside them: the lessons teach where the keys are, and this page then gives you fresh text to build the habit. If you already type with all your fingers, go straight to the adaptive plan, which opens keys as you get good at them and returns to the ones you miss. Sentences and quotes read like a short typing practice paragraph, Code suits programmers, and your own text lets you practise the words you actually use.</p>
+<h3>Typing exercises that change with you</h3>
+<p>Typing exercises that never change stop teaching, so the text changes every round: generated sentences and code, and quotes and facts picked from a checked set. The plan watches your accuracy and speed on each key and gives the weaker ones more attention in the next round.</p>
 
 <h2 id="limits-of-typing-practice">Limits of this practice tool</h2>
 <ul>

@@ -15,7 +15,7 @@
 export const meta = {
   title: 'Free Typing Speed Test — Check Your WPM & Accuracy Online',
   description:
-    'Free typing speed test with net WPM, gross WPM and accuracy. 15 seconds to 30 minutes; standard, words, sentences, quotes, facts, code or mixed, at five difficulty levels. No signup, results stay in your browser.',
+    'Free typing speed test: net WPM, gross WPM and accuracy. 15 seconds to 30 minutes, seven text types, five levels. No signup; results stay in your browser.',
 };
 
 export const faqs: { question: string; answer: string }[] = [
