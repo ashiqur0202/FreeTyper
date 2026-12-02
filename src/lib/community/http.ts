@@ -19,6 +19,9 @@ const STATUS: Record<string, number> = {
 /** The HTTP status for an error code from the store or the helpers (an unknown code is a 500). */
 export const statusFor = (reason: string): number => STATUS[reason] ?? 500;
 
+/** Every code the routes can send, so the page can be tested to have a sentence for each. */
+export const ERROR_CODES: readonly string[] = Object.keys(STATUS);
+
 /** A weak ETag from the exact body a reader would get, so an unchanged feed costs one tiny 304. */
 export const etagFor = (body: unknown): string => `W/"${createHash('sha1').update(JSON.stringify(body)).digest('hex')}"`;
 
