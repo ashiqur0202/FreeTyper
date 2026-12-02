@@ -46,7 +46,6 @@ export function cleanBody(raw: unknown, max: number): BodyResult {
   const value = raw
     .replace(/\r\n?/g, '\n')
     .replace(/\t/g, ' ')
-    // eslint-disable-next-line no-control-regex
     .replace(/[\u0000-\u0009\u000B-\u001F\u007F​‪-‮⁦-⁩﻿]/g, '')
     .replace(/\n{3,}/g, '\n\n')
     .trim();
