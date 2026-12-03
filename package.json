@@ -20,7 +20,8 @@
     "test:community-rules": "node --import ./scripts/register-ts.mjs scripts/test-community-rules.mjs",
     "test:community-store": "node --import ./scripts/register-ts.mjs scripts/test-community-store.mjs",
     "test:community-http": "node --import ./scripts/register-ts.mjs scripts/test-community-http.mjs",
-    "test:community-feed": "node --import ./scripts/register-ts.mjs scripts/test-community-feed.mjs"
+    "test:community-feed": "node --import ./scripts/register-ts.mjs scripts/test-community-feed.mjs",
+    "test:security-headers": "node --import ./scripts/register-ts.mjs scripts/test-security-headers.mjs"
   },
   "dependencies": {
     "better-auth": "^1.7.28",

@@ -28,8 +28,27 @@ const nextConfig: NextConfig = {
   // The standalone bundle only copies the files it can trace; the account database's migrations are read at run time.
   outputFileTracingIncludes: { "/api/**": ["./drizzle/**/*"] },
   trailingSlash: false,
+  // Do not announce the framework to every visitor.
+  poweredByHeader: false,
   images: {
     unoptimized: true,
+  },
+  // Safe browser-side protections on every response. No CSP on purpose: AdSense and Analytics would break.
+  async headers() {
+    return [
+      {
+        source: "/:path*",
+        headers: [
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          // Our own pages may frame our pages; other websites may not (clickjacking).
+          { key: "X-Frame-Options", value: "SAMEORIGIN" },
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+          // One year, this host only (no subdomains: the mail server lives on one).
+          { key: "Strict-Transport-Security", value: "max-age=31536000" },
+          { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
+        ],
+      },
+    ];
   },
   async redirects() {
     return [
