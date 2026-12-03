@@ -25,6 +25,15 @@ A chatbot (Google AI) suggested NitroPay, Playwire and Snigel and said we were "
 4. The biggest lever is not the network: it is more US/UK/CA/AU visitors and return visits (daily challenge and shareable result image, already planned in `freetyper.md` section 8). Also keep invalid traffic low (Singapore traffic with 16.5 % engagement) because Playwire sets 7 %, and every network claws back for bots.
 5. No ads run on `/community` (set already).
 
+## UPDATE 2026-12-03 (second chatbot list): Adnimation, Newor, RITS, Setupad checked; mostly not usable as written
+- **Adnimation** own FAQ: "we only work with websites that generate substantial traffic" (the "no minimum" claim is false); a third-party page says 150K views, not verified. Offers viewable refresh ads.
+- **Setupad** own FAQ: smart refresh when an ad has been viewable 30-40 seconds and the next bid is higher (not keystroke-based); payouts include Payoneer and Wise, minimum EUR 100; Managed Prebid needs full admin access to our Google Ad Manager. "Approves tools under 100K" not found.
+- **Newor Media, RITS Ads:** own pages gave no requirements; RITS's page is about popunder, push and native ads (not wanted). Not checked further.
+- **NitroPay "refreshes on keystrokes":** not on its FAQ. Ask before relying on it.
+- **Do not copy the suggested application note.** Facts in it that do not match our records: "10m 26s" (GA4 shows about 19-20 minutes per user, a different metric), "over 50% tier 1" (ours is 43-48 %), "25,000 views" (we have about 15K), "200,000+ impressions" (invented). A false application risks rejection or a ban. Use real GA4 numbers only.
+- **Refresh rule:** Google AdSense forbids refreshing ads without a user action; refresh is allowed only through Ad Manager/AdX with the inventory declared. Our product rule also stands: no ads in or over the typing area, so refresh while typing is a UX decision for Ashiqur, not a default.
+- **Plan unchanged:** grow tier-1 visits and return visits; Raptive/Journey at the monthly read; NitroPay as the conditional ask around 2027-01-15.
+
 ## Goal
 **Ultimate target: Raptive.** Path: **Journey by Mediavine now → Raptive at 25K views a month with 50 % tier 1 → Playwire only if we pass 500K.** AdSense is a fallback only.
 
