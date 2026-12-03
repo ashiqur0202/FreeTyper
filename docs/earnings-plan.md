@@ -34,6 +34,14 @@ A chatbot (Google AI) suggested NitroPay, Playwire and Snigel and said we were "
 - **Refresh rule:** Google AdSense forbids refreshing ads without a user action; refresh is allowed only through Ad Manager/AdX with the inventory declared. Our product rule also stands: no ads in or over the typing area, so refresh while typing is a UX decision for Ashiqur, not a default.
 - **Plan unchanged:** grow tier-1 visits and return visits; Raptive/Journey at the monthly read; NitroPay as the conditional ask around 2027-01-15.
 
+## DECISION 2026-12-03 (Ashiqur: "apply both"): at the bar, apply to NitroPay AND Raptive, then choose on real terms
+- **When:** only at 25K views a month (30-day GA4 window) or the 5K-session mark Ashiqur named. Nothing is applied before that. Journey only if it reaches 5,000 premium-country sessions first (total sessions do not count).
+- **Why both:** an application puts no ads on the site and costs nothing. Our layout has no in-content or in-typing-area ads, so blog-style earnings per 1,000 views will not apply; nobody publishes rates, so only real answers can decide.
+- **Before sending:** (1) use only real GA4 numbers (views, sessions, tier-1 share, engagement time as GA4 shows it); (2) re-read Raptive's own eligibility page (its help page would not load on 2026-12-03); (3) ask each in writing: ad layout allowed with no ads in or over the typing area, guaranteed or typical earnings per 1,000 views for a tool site, payout to Bangladesh and fees, contract length, notice period, exclusivity; read Raptive's RPM guarantee page.
+- **Choosing:** sign with ONE only (NitroPay is exclusive; two ad systems on one site is not allowed). Compare terms and payouts; if equal, prefer the one with the shorter exit. NitroPay: 12-month term, 90 days' notice, Net-7, Trolley fees (SWIFT 10 USD).
+- **Raptive's 50 % tier-1 rule is still the risk** (we are at 43-48 %); if under 50 % at the bar, apply to NitroPay only and keep growing tier-1 traffic.
+- **After month one:** replace every assumed figure in this file with our real earnings per 1,000 views.
+
 ## Goal
 **Ultimate target: Raptive.** Path: **Journey by Mediavine now → Raptive at 25K views a month with 50 % tier 1 → Playwire only if we pass 500K.** AdSense is a fallback only.
 
