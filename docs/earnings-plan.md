@@ -6,6 +6,10 @@ Decided 2026-11-29 by Ashiqur after Claude's analysis. Update this file when a s
 Ashiqur applied (individual, legal name, Bangladesh). Journey's reason, from its publisher portal: **"Our minimum is 5,000 premium country sessions per month."** The 1,000 figure below came from a third-party guide and is WRONG for now; always read the network's own requirements page before applying. Our 30-day number is about 2,000 engaged tier-1 sessions (all sessions not read), so Journey is about 2-2.5x away and Raptive (about 1.7x away on views) is now the closer target.
 **Plan now:** no ad network yet; each month read GA4 (30-day window: premium-country sessions, views, tier-1 share) and apply to whichever bar we reach first (Raptive 25K views with 50 % tier 1, or Journey 5,000 premium sessions); AdSense stays an optional fallback under the 11-08 rule. The Journey account exists (Payoneer, W-8BEN still to set if it reopens). Growth is the only lever.
 
+## UPDATE 2026-12-03: plan kept; one outside suggestion checked, two small tweaks
+A chatbot (Google AI) suggested NitroPay, Playwire and Snigel as long-term networks and said we were "1,939 Tier-1 sessions" from Journey. **Not used as evidence:** 1,939 is 5,000 minus 3,061, and 3,061 is our total users, not tier-1 sessions. Our tier-1 count is still about 2,000 engaged sessions, so Journey is about 2.5x away. Its revenue shares, view thresholds and Bangladesh payout claims are unverified.
+**Tweaks:** (1) NitroPay, Playwire and Snigel stay as later-stage options; before any application, read each network's OWN requirements page and quote it here (not done yet). (2) The growth lever is tier-1 visitors (US, UK, CA, AU), not the choice of network: judge each month's GA4 read on tier-1 sessions and views, then apply to whichever bar (Raptive or Journey) is reached first. The rest of the plan is unchanged.
+
 ## Goal
 **Ultimate target: Raptive.** Path: **Journey by Mediavine now → Raptive at 25K views a month with 50 % tier 1 → Playwire only if we pass 500K.** AdSense is a fallback only.
 
