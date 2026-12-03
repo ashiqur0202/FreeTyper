@@ -6,9 +6,24 @@ Decided 2026-11-29 by Ashiqur after Claude's analysis. Update this file when a s
 Ashiqur applied (individual, legal name, Bangladesh). Journey's reason, from its publisher portal: **"Our minimum is 5,000 premium country sessions per month."** The 1,000 figure below came from a third-party guide and is WRONG for now; always read the network's own requirements page before applying. Our 30-day number is about 2,000 engaged tier-1 sessions (all sessions not read), so Journey is about 2-2.5x away and Raptive (about 1.7x away on views) is now the closer target.
 **Plan now:** no ad network yet; each month read GA4 (30-day window: premium-country sessions, views, tier-1 share) and apply to whichever bar we reach first (Raptive 25K views with 50 % tier 1, or Journey 5,000 premium sessions); AdSense stays an optional fallback under the 11-08 rule. The Journey account exists (Payoneer, W-8BEN still to set if it reopens). Growth is the only lever.
 
-## UPDATE 2026-12-03: plan kept; one outside suggestion checked, two small tweaks
-A chatbot (Google AI) suggested NitroPay, Playwire and Snigel as long-term networks and said we were "1,939 Tier-1 sessions" from Journey. **Not used as evidence:** 1,939 is 5,000 minus 3,061, and 3,061 is our total users, not tier-1 sessions. Our tier-1 count is still about 2,000 engaged sessions, so Journey is about 2.5x away. Its revenue shares, view thresholds and Bangladesh payout claims are unverified.
-**Tweaks:** (1) NitroPay, Playwire and Snigel stay as later-stage options; before any application, read each network's OWN requirements page and quote it here (not done yet). (2) The growth lever is tier-1 visitors (US, UK, CA, AU), not the choice of network: judge each month's GA4 read on tier-1 sessions and views, then apply to whichever bar (Raptive or Journey) is reached first. The rest of the plan is unchanged.
+## UPDATE 2026-12-03: outside suggestion checked against each network's OWN pages; plan kept, with one change of order
+A chatbot (Google AI) suggested NitroPay, Playwire and Snigel and said we were "1,939 Tier-1 sessions" from Journey. **1,939 is 5,000 minus 3,061 (our total users), not tier-1 sessions;** our tier-1 count is about 2,000 engaged sessions, so Journey is about 2.5x away.
+
+**What the networks' own pages say (opened 2026-12-03 with curl; text quoted or paraphrased from the page):**
+| Network | Own page says | Us now | Verdict |
+|---|---|---|---|
+| NitroPay (nitropay.com/docs FAQ and sign-up form) | No published minimum. Reviews "traffic amount (sessions and pageviews), traffic location and the content"; form offers tiers from "Below 50K" monthly pageviews. Supports SPAs. 12-month term, 90 days' notice. Exclusive: no other programmatic ad script or ads.txt line. Net-7 pay via Trolley (ACH or SWIFT; SWIFT fee 10 USD); no Payoneer mentioned. 90-day test period advised. The "100K" figure is third-party only. | about 15K views | **Can apply now to see** (case by case); not a known pass |
+| Playwire (playwire.com/faq) | 500,000 page views a month; footprint in US/UK/CA; invalid traffic under 7 %; at least 3 highly viewable ads per device; Net 60. | about 15K | 30x away. Not for now. |
+| Snigel (snigel.com/faq) | 3 million page views a month outside its favoured genres (it names Technology, Video Gaming, Knowledge & Education among them; for those the page is less strict, number not found). 80/20 share is third-party only. | about 15K | 100x+ away. Not for now. |
+| Raptive | 25K views, 50 % tier 1 (checked 11-29). "Hard for interactive tools" not found on any page. | about 15K, about 46 % | Target, unchanged. |
+| Journey | 5,000 premium sessions a month (its rejection text). | about 2,000 | About 2.5x away. |
+
+**My analysis:**
+1. The chatbot's order is wrong for our size. Playwire and Snigel are 30x to 100x away, so they are not a plan, only a later destination.
+2. **NitroPay is the one new idea worth testing**, because it states no hard minimum and reads the real traffic. Costs to weigh first: it is exclusive (the same site cannot also run AdSense or Journey), the 12-month term, 90 days' notice, and payout through Trolley with bank fees (we have not confirmed Bangladesh support).
+3. **Order of tries:** (a) grow tier-1 traffic and sessions per user, which every network judges; (b) at the next monthly GA4 read, apply to Raptive or Journey if a bar is met; (c) if neither is met by about 2027-01-15 and views are 20K or more, ask NitroPay (free to apply, read their contract and Trolley fees first) rather than wait.
+4. The biggest lever is not the network: it is more US/UK/CA/AU visitors and return visits (daily challenge and shareable result image, already planned in `freetyper.md` section 8). Also keep invalid traffic low (Singapore traffic with 16.5 % engagement) because Playwire sets 7 %, and every network claws back for bots.
+5. No ads run on `/community` (set already).
 
 ## Goal
 **Ultimate target: Raptive.** Path: **Journey by Mediavine now → Raptive at 25K views a month with 50 % tier 1 → Playwire only if we pass 500K.** AdSense is a fallback only.
