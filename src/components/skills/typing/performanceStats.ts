@@ -268,8 +268,9 @@ export interface WeakKey {
 
 /** The keys with the most mistakes overall (at least 20 presses, so one slip on a rare key does not count). */
 export function weakKeys(keyStats: Record<string, KeyStats>, count = 4): WeakKey[] {
-  return Object.values(keyStats)
-    .filter((k) => k.key.length === 1 && k.incorrectPresses > 0 && k.totalPresses >= 20)
+  // Saved data can be damaged (an old version, a hand edit): skip entries that are not a key with counts instead of crashing the page.
+  return Object.values(keyStats ?? {})
+    .filter((k) => !!k && typeof k.key === 'string' && k.key.length === 1 && k.incorrectPresses > 0 && k.totalPresses >= 20)
     .sort((a, b) => b.incorrectPresses - a.incorrectPresses || b.incorrectPresses / b.totalPresses - a.incorrectPresses / a.totalPresses || (a.key < b.key ? -1 : 1))
     .slice(0, count)
     .map((k) => ({ key: k.key, errors: k.incorrectPresses, presses: k.totalPresses }));

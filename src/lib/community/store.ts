@@ -18,6 +18,8 @@ export type CreateResult = { ok: true; id: string } | { ok: false; reason: Creat
 type SessionUser = { id: string; name: string };
 
 const DAY_MS = 86_400_000;
+/** Every id we make is a UUID or a short slug of letters, digits, _ and -. Anything else cannot exist, and must never reach the database (a NUL character makes Postgres fail). */
+const ID_RE = /^[\w-]{1,64}$/;
 
 /** The end of this typist's posting pause, from hidden posts and replies in the last 30 days (null when none). */
 async function pausedUntil(db: LbDb, typistId: string, now: Date): Promise<Date | null> {
@@ -78,13 +80,14 @@ export async function createPost(
   if (!text.ok) return text;
   if (!isTopic(input.topic)) return { ok: false, reason: 'bad_topic' };
   const wantsRun = input.scoreId !== undefined && input.scoreId !== null;
-  if (wantsRun && (typeof input.scoreId !== 'string' || input.scoreId.length > 64)) return { ok: false, reason: 'bad_input' };
+  if (wantsRun && typeof input.scoreId !== 'string') return { ok: false, reason: 'bad_input' };
   const me = await ensureTypist(db, user);
   return serialized(db, me.id, async (tx): Promise<CreateResult> => {
     const check = await allowed(tx, 'post', me, text.value, now);
     if (!check.ok) return check;
     let scoreId: string | null = null;
     if (wantsRun) {
+      if (!ID_RE.test(input.scoreId as string)) return { ok: false, reason: 'not_your_score' };
       const [mine] = await tx.select({ id: score.id }).from(score).where(and(eq(score.id, input.scoreId as string), eq(score.typistId, me.id)));
       if (!mine) return { ok: false, reason: 'not_your_score' };
       scoreId = mine.id;
@@ -98,7 +101,7 @@ export async function createPost(
 export async function createReply(db: LbDb, user: SessionUser, postId: unknown, body: unknown, now = new Date()): Promise<CreateResult> {
   const text = cleanBody(body, REPLY_MAX);
   if (!text.ok) return text;
-  if (typeof postId !== 'string' || postId.length > 64) return { ok: false, reason: 'not_found' };
+  if (typeof postId !== 'string' || !ID_RE.test(postId)) return { ok: false, reason: 'not_found' };
   const [target] = await db.select({ id: communityPost.id }).from(communityPost)
     .where(and(eq(communityPost.id, postId), eq(communityPost.status, 'visible')));
   if (!target) return { ok: false, reason: 'not_found' };
@@ -131,7 +134,8 @@ export async function reportTarget(
   const hasReply = replyId !== undefined && replyId !== null;
   if (hasPost === hasReply || !isReason(target.reason)) return { ok: false, reason: 'bad_input' };
   const id = hasPost ? postId : replyId;
-  if (typeof id !== 'string' || id.length > 64) return { ok: false, reason: 'bad_input' };
+  if (typeof id !== 'string') return { ok: false, reason: 'bad_input' };
+  if (!ID_RE.test(id)) return { ok: false, reason: 'not_found' };
   const reason = target.reason;
   const me = await ensureTypist(db, user);
 
@@ -195,7 +199,6 @@ async function viewerTypistId(db: LbDb, userId: string | null): Promise<string |
 
 /** A cursor is "<created at>~<id>" for newest first and "<helpful>~<created at>~<id>" for most helpful; a bad one is ignored. */
 const ISO_RE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/;
-const ID_RE = /^[\w-]{1,64}$/;
 function parseCursor(raw: unknown, sort: 'new' | 'top'): { helpful: number; at: string; id: string } | null {
   if (typeof raw !== 'string' || raw.length > 120) return null;
   const parts = raw.split('~');
@@ -203,6 +206,9 @@ function parseCursor(raw: unknown, sort: 'new' | 'top'): { helpful: number; at: 
   const helpful = sort === 'top' ? Number(parts[0]) : 0;
   const [at, id] = sort === 'top' ? [parts[1], parts[2]] : [parts[0], parts[1]];
   if (!Number.isInteger(helpful) || helpful < 0 || !ISO_RE.test(at) || !ID_RE.test(id)) return null;
+  // Date-shaped is not enough ("2026-02-31", "9999-99-99"): it must be a real moment, or the database rejects it.
+  const moment = new Date(at);
+  if (Number.isNaN(moment.getTime()) || moment.toISOString() !== at) return null;
   return { helpful, at, id };
 }
 
@@ -264,7 +270,7 @@ type ReplyRow = AuthorRow & { id: string; body: string; status: string; created_
 
 /** The replies of one visible post, oldest first (at most 200); null for an unknown, hidden or deleted post. */
 export async function listReplies(db: LbDb, viewerUserId: string | null, postId: unknown): Promise<ReplyView[] | null> {
-  if (typeof postId !== 'string' || postId.length > 64) return null;
+  if (typeof postId !== 'string' || !ID_RE.test(postId)) return null;
   const [target] = await db.select({ status: communityPost.status }).from(communityPost).where(eq(communityPost.id, postId));
   if (!target || target.status !== 'visible') return null;
   const viewer = await viewerTypistId(db, viewerUserId);
@@ -307,7 +313,8 @@ export async function lastRun(
 export async function toggleHelpful(
   db: LbDb, user: SessionUser, postId: unknown,
 ): Promise<{ ok: true; helpful: boolean; count: number } | { ok: false; reason: 'bad_input' | 'not_found' }> {
-  if (typeof postId !== 'string' || postId.length > 64) return { ok: false, reason: 'bad_input' };
+  if (typeof postId !== 'string') return { ok: false, reason: 'bad_input' };
+  if (!ID_RE.test(postId)) return { ok: false, reason: 'not_found' };
   const [target] = await db.select({ id: communityPost.id }).from(communityPost).where(and(eq(communityPost.id, postId), eq(communityPost.status, 'visible')));
   if (!target) return { ok: false, reason: 'not_found' };
   const me = await ensureTypist(db, user);
@@ -329,7 +336,8 @@ export async function deleteOwn(
   const hasReply = target.replyId !== undefined && target.replyId !== null;
   if (hasPost === hasReply) return { ok: false, reason: 'bad_input' };
   const id = hasPost ? target.postId : target.replyId;
-  if (typeof id !== 'string' || id.length > 64) return { ok: false, reason: 'bad_input' };
+  if (typeof id !== 'string') return { ok: false, reason: 'bad_input' };
+  if (!ID_RE.test(id)) return { ok: false, reason: 'not_found' };
   const me = await getTypist(db, user.id);
   if (!me) return { ok: false, reason: 'not_found' };
   const done = hasPost
@@ -345,6 +353,7 @@ export async function deleteOwn(
  * Used only by scripts/community-remove.mjs, never by a route. Reports are left as they are.
  */
 export async function ownerRemove(db: LbDb, postId: string): Promise<boolean> {
+  if (!ID_RE.test(postId)) return false;
   const done = await db.update(communityPost)
     .set({ status: 'hidden', hiddenAt: sql`coalesce(${communityPost.hiddenAt}, now())`, updatedAt: sql`now()` })
     .where(and(eq(communityPost.id, postId), inArray(communityPost.status, ['visible', 'hidden']))).returning({ id: communityPost.id });

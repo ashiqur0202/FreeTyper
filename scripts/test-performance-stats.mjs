@@ -144,4 +144,12 @@ t('weak keys: most mistakes first, rare keys with fewer than 20 presses are igno
   assert.deepEqual(S.weakKeys({}), []);
 });
 
+// Found in the post-release audit: damaged saved data must not crash the panel on the main page.
+t('weak keys: entries with a missing or non-text key, or missing numbers, are skipped instead of crashing', () => {
+  const good = { key: 'q', totalPresses: 100, correctPresses: 86, incorrectPresses: 14, averageTime: 200, lastPracticed: 1 };
+  const stats = { a: { totalPresses: 50, incorrectPresses: 9 }, b: { key: 7, totalPresses: 50, incorrectPresses: 9 }, c: null, d: {}, e: { key: 'z' }, q: good };
+  assert.deepEqual(S.weakKeys(stats).map((w) => w.key), ['q']);
+  assert.deepEqual(S.weakKeys(null), []);
+});
+
 console.log(`\n${n} passed`);

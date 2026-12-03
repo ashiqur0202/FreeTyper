@@ -86,6 +86,8 @@ export function useCommunity(opts: { topic: Topic | 'all'; sort: Sort; enabled: 
     const r = await fetchFirst(useEtag);
     if (r === 'same') return true;
     if (r === null || r === 'unavailable') return false;
+    // A successful poll means the community is reachable again: clear a "not available" left by an earlier failed load.
+    setData((d) => (d.unavailable ? { ...d, unavailable: false, nextCursor: d.posts.length === 0 ? r.nextCursor : d.nextCursor } : d));
     if (sort === 'top') {
       const byId = new Map(r.posts.map((p) => [p.id, p]));
       mapPosts((cur) => cur.map((p) => byId.get(p.id) ?? p));

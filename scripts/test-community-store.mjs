@@ -472,4 +472,31 @@ await t('six reports sent at the same moment by one member on six posts: at most
   assert.equal(results.filter((r) => !r.ok && r.reason === 'rate_limited').length, 1);
 });
 
+// ---------------------------------------------------------------- found in the post-release audit: odd ids are "not found", never a database error
+await t('ids with a NUL character, spaces, path pieces or 65 characters are not found instead of failing', async () => {
+  const m = await member('oddids', { ageDays: 2, scores: 1 });
+  const odd = ['\u0000', 'a\u0000b', 'a b', '../x', '%00', 'x'.repeat(65), 'x;drop'];
+  for (const id of odd) {
+    const label = JSON.stringify(id).slice(0, 20);
+    assert.equal((await C.toggleHelpful(db, m.u, id)).reason, 'not_found', 'helpful ' + label);
+    assert.equal((await C.createReply(db, m.u, id, 'a reply here', NOW)).reason, 'not_found', 'reply ' + label);
+    assert.equal((await C.deleteOwn(db, m.u, { postId: id })).reason, 'not_found', 'delete post ' + label);
+    assert.equal((await C.deleteOwn(db, m.u, { replyId: id })).reason, 'not_found', 'delete reply ' + label);
+    assert.equal((await C.reportTarget(db, m.u, { postId: id, reason: 'Spam or links' }, NOW)).reason, 'not_found', 'report post ' + label);
+    assert.equal((await C.reportTarget(db, m.u, { replyId: id, reason: 'Spam or links' }, NOW)).reason, 'not_found', 'report reply ' + label);
+    assert.equal(await C.listReplies(db, null, id), null, 'replies ' + label);
+  }
+  assert.equal((await C.createPost(db, m.u, { body: 'a post with a strange score id', topic: 'runs', scoreId: '\u0000' }, NOW)).reason, 'not_your_score');
+  assert.equal(await C.ownerRemove(db, '\u0000'), false);
+});
+
+await t('a cursor that looks like a date but is not one is ignored, never an error', async () => {
+  for (const before of ['9999-99-99T99:99:99.999Z~abc', '2026-02-31T10:00:00.000Z~abc', '2026-13-01T00:00:00.000Z~x', '2026-12-02T25:61:61.000Z~x']) {
+    const r = await C.listPosts(db, null, { before }, NOW);
+    assert.ok(Array.isArray(r.posts), before);
+    const top = await C.listPosts(db, null, { before: '3~' + before, sort: 'top' }, NOW);
+    assert.ok(Array.isArray(top.posts), 'top ' + before);
+  }
+});
+
 console.log(`\n${n} passed`);
