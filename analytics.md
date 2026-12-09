@@ -108,6 +108,12 @@ Each item names the insight it answers (#) and the number that tells us if it wo
 
 ## Log (newest first)
 
+### 2026-12-09 (evening) — 30-day read for the ad network bars, asked for by Ashiqur (GA4 Demographic details and Pages and screens, custom range Nov 9 to Dec 8; read by Claude in the signed-in Chrome; sessions by country not read directly)
+- **Totals:** 3,611 users, 3,446 new, 5,239 engaged sessions (74.92 %), **17,349 views** (4.80 a user), 129,960 events.
+- **Tier 1:** US 1,185 users / 1,924 engaged sessions (78.08 %), Canada 144 / 264, UK 101 / 181; Australia not in the top 10 (under 74 users). **Tier 1 engaged sessions at least 2,369** (was at least 1,979 on Oct 30 to Nov 28). Sessions worked out from the engagement rates: about 3,030 tier-1 of about 6,990 (about 43 %). Tier-1 users about 40 % (was 43 %); India 862 users (23.9 %) is growing faster.
+- **Against the bars (as recorded 11-29, not re-read today):** Raptive 25,000 views with 50 % tier 1: 17,349 views (69 %), tier 1 about 40 to 43 %, so the share is now the harder part. Journey 5,000 tier-1 sessions: about 3,030 (about 61 %).
+- **Watch for ad quality:** Singapore 125 users at 14.93 % engagement and 1m 21s; UAE 84 users, 1.02 sessions each. Possibly automated (not verified).
+
 ### 2026-12-09 (later) — Analytics read on a Wednesday, Product Hunt launch day, asked for by Ashiqur (GA4 Home 7 d = Dec 2 to 8, Reports snapshot 28 d = Nov 11 to Dec 8, Realtime; GSC Performance default 3 months to Dec 6, Page indexing; Bing Search and AI Performance 12 Oct to 7 Dec, Site Explorer; all read by Claude in the signed-in Chrome; mobile share, events page and Bing backlinks page not read)
 - **GA4:** 28 d active users 3.5K, new 3.3K, engagement 20m 31s, events 126K. 7 d new users 847 (+5.5 %), returning 286 (+0.7 %). 7 d sessions: bing 886 (+6.4 %), direct 227, sentences 149 (+238.6 %, see insight 16), chatgpt 73, google 70 (+18.6 %), yahoo 59. Cities 7 d: Ladera Heights 51 (+131.8 %, a small LA area; cause not checked, possibly automated), Singapore 24, Hyderabad 21, Yangon 17. Realtime (afternoon, BD time): 10 users in 30 min, only bing as first source, **no Product Hunt visit seen yet**.
 - **Google:** 3 months 156 clicks / 290 impressions; "freetyper" 134 / 192, every other query 0 clicks (first non-brand impressions: "typing attack game" 4, "touch typing diagram" 3, finger-chart queries 1 each). **Indexed 22 (was 19)**, not indexed 13, all "Discovered - currently not indexed".
