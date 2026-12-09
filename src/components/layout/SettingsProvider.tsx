@@ -45,9 +45,9 @@ const THEME_META: Record<ThemeMode, string> = {
   paper: '#e2d3b8',
 };
 
-/** Darker accents so gold/cyan still read on pale backgrounds. */
+/** Darker accents for the light themes: each gives at least 4.5:1 as small text on the light and paper page and panel colours (gold darkened 2026-12-09 from #7a6410, which gave 3.84). Keep in step with the inline script in app/layout.tsx. */
 const ACCENT_ON_LIGHT: Record<AccentColor, string> = {
-  gold: '#7a6410',
+  gold: '#6b580d',
   blue: '#336176',
   green: '#575e4c',
   red: '#973e3e',
