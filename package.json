@@ -22,7 +22,8 @@
     "test:community-http": "node --import ./scripts/register-ts.mjs scripts/test-community-http.mjs",
     "test:community-feed": "node --import ./scripts/register-ts.mjs scripts/test-community-feed.mjs",
     "test:security-headers": "node --import ./scripts/register-ts.mjs scripts/test-security-headers.mjs",
-    "test:analytics-params": "node scripts/test-analytics-params.mjs"
+    "test:analytics-params": "node scripts/test-analytics-params.mjs",
+    "test:community-limits": "node --import ./scripts/register-ts.mjs scripts/test-community-limits.mjs"
   },
   "dependencies": {
     "better-auth": "^1.7.28",

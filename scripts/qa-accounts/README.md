@@ -38,8 +38,8 @@ Use exactly 0.3.0: it matches the PGlite version the project pins (0.6.0), and i
 
        node scripts/qa-accounts/api.mjs
 
-3b. Community page (51 checks: read as a guest, login and same-origin rules, posting limits, helpful, replies,
-   attached runs, three reports hiding a post, hidden text never sent, no email or user id in any response).
+3b. Community page (60 checks: read as a guest, login and same-origin rules, posting limits, helpful, replies,
+   attached runs, three reports hiding a post, hidden text never sent, no email or user id in any response, the 30-a-minute action limit, the guest feed cache cleared by a write).
    It edits the rig's database to make three members eligible reporters, so **start a fresh rig for every run**
    (restart step 1 and the site), and run it with the TypeScript hook because it races three reports through the store:
 

@@ -1,6 +1,7 @@
 import { getDb } from '@/lib/db';
 import { json } from '@/lib/leaderboard/http';
 import { answer } from '@/lib/community/http';
+import { afterWrite } from '@/lib/community/limits';
 import { guardedBody } from '@/lib/community/session';
 import { reportTarget } from '@/lib/community/store';
 
@@ -15,7 +16,7 @@ export async function POST(request: Request) {
   const g = await guardedBody(request);
   if (g instanceof Response) return g;
   try {
-    return answer(await reportTarget(getDb(), g.who, { postId: g.body.postId, replyId: g.body.replyId, reason: g.body.reason }));
+    return afterWrite(answer(await reportTarget(getDb(), g.who, { postId: g.body.postId, replyId: g.body.replyId, reason: g.body.reason })));
   } catch {
     return json({ error: 'server_error' }, 500);
   }

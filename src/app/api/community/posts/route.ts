@@ -2,6 +2,7 @@ import { authConfigured } from '@/lib/auth';
 import { dbReady, getDb } from '@/lib/db';
 import { json } from '@/lib/leaderboard/http';
 import { answer, etagFor } from '@/lib/community/http';
+import { afterWrite, communityMemory, feedCacheKey } from '@/lib/community/limits';
 import { guardedBody, optionalUser } from '@/lib/community/session';
 import { createPost, listPosts } from '@/lib/community/store';
 
@@ -19,7 +20,12 @@ export async function GET(request: Request) {
   const who = await optionalUser(request);
   const q = new URL(request.url).searchParams;
   try {
-    const feed = await listPosts(getDb(), who?.id ?? null, { topic: q.get('topic'), sort: q.get('sort'), before: q.get('before') });
+    // Guests all see the same feed, so it is kept for a few seconds (any write clears it); a member's has their own flags.
+    const cache = communityMemory().feed;
+    const key = feedCacheKey(q.get('topic'), q.get('sort'), q.get('before'));
+    const cached = who ? undefined : (cache.get(key) as Awaited<ReturnType<typeof listPosts>> | undefined);
+    const feed = cached ?? (await listPosts(getDb(), who?.id ?? null, { topic: q.get('topic'), sort: q.get('sort'), before: q.get('before') }));
+    if (!who && !cached) cache.set(key, feed);
     const etag = etagFor(feed);
     const headers = { ETag: etag, 'Cache-Control': 'no-store' };
     if (request.headers.get('if-none-match') === etag) return new Response(null, { status: 304, headers });
@@ -34,7 +40,7 @@ export async function POST(request: Request) {
   const g = await guardedBody(request);
   if (g instanceof Response) return g;
   try {
-    return answer(await createPost(getDb(), g.who, { body: g.body.body, topic: g.body.topic, scoreId: g.body.scoreId }));
+    return afterWrite(answer(await createPost(getDb(), g.who, { body: g.body.body, topic: g.body.topic, scoreId: g.body.scoreId })));
   } catch {
     return json({ error: 'server_error' }, 500);
   }

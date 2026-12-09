@@ -184,6 +184,23 @@ r = await call('DELETE', `/api/community/posts/${postId}`, { user: 'sam' });
 const gone = (await q('select status, body, hidden_at from community_post where id = $1', [postId]))[0];
 check('an author can delete their own hidden post; the text is cleared and the hide time kept', r.status === 200 && gone.status === 'deleted' && gone.body === '' && gone.hidden_at !== null);
 
+console.log('--- action limit and the guest feed cache');
+const guestFeed = async () => (await call('GET', '/api/community/posts')).json?.posts ?? [];
+await guestFeed(); // fills the guest cache
+r = await call('POST', '/api/community/posts', { user: 'carol', body: { body: 'cache check post from carol', topic: 'tips' } });
+const cachePostId = r.json?.id;
+check('a guest sees a new post at once (a write clears the guest feed cache)', r.status === 200 && (await guestFeed()).some((p) => p.id === cachePostId));
+const taps = [];
+for (let i = 0; i < 31; i++) taps.push((await call('POST', `/api/community/posts/${cachePostId}/like`, { user: 'dave' })).status);
+// dave tapped Helpful once earlier in this run, so his first refusal may come one tap sooner.
+const firstRefused = taps.indexOf(429);
+check('at most 30 Helpful taps a minute are answered, then each one is "too fast" (429)',
+  firstRefused >= 29 && taps.slice(0, firstRefused).every((s) => s === 200) && taps.slice(firstRefused).every((s) => s === 429), taps.join(','));
+r = await call('DELETE', `/api/community/posts/${cachePostId}`, { user: 'dave' });
+check('deletes share the same limit: 429 for that member', r.status === 429 && r.json?.error === 'rate_limited');
+r = await call('POST', `/api/community/posts/${cachePostId}/like`, { user: 'alex' });
+check('another member is not limited', r.status === 200);
+
 console.log('--- nothing private is ever sent');
 const all = everything.join('\n');
 check('no email address and no user id in any response', !/@example\.com/.test(all) && !Object.values(U).some((u) => all.includes(u.id)));

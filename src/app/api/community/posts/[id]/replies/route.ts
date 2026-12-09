@@ -2,6 +2,7 @@ import { authConfigured } from '@/lib/auth';
 import { dbReady, getDb } from '@/lib/db';
 import { json } from '@/lib/leaderboard/http';
 import { answer } from '@/lib/community/http';
+import { afterWrite } from '@/lib/community/limits';
 import { guardedBody, optionalUser } from '@/lib/community/session';
 import { createReply, listReplies } from '@/lib/community/store';
 
@@ -28,7 +29,7 @@ export async function POST(request: Request, ctx: { params: Promise<{ id: string
   if (g instanceof Response) return g;
   const { id } = await ctx.params;
   try {
-    return answer(await createReply(getDb(), g.who, id, g.body.body));
+    return afterWrite(answer(await createReply(getDb(), g.who, id, g.body.body)));
   } catch {
     return json({ error: 'server_error' }, 500);
   }
