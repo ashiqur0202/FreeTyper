@@ -55,6 +55,8 @@ const navGroups = [
       { href: '/daily-typing-challenge', label: 'daily', icon: CalendarDays },
       { href: '/typing-challenge', label: 'challenge', icon: Swords },
       { href: '/leaderboard', label: 'leaderboard', icon: Trophy },
+      { href: '/15-second-typing-test', label: '15 seconds', icon: Timer },
+      { href: '/30-second-typing-test', label: '30 seconds', icon: Timer },
       { href: '/1-minute-typing-test', label: '1 minute', icon: Timer },
       { href: '/2-minute-typing-test', label: '2 minutes', icon: Timer },
       { href: '/3-minute-typing-test', label: '3 minutes', icon: Timer },

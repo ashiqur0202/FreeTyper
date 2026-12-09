@@ -1,6 +1,7 @@
 /**
- * Guide content for the test-length pages: /1-minute-typing-test, /2-minute-typing-test,
- * /3-minute-typing-test, /5-minute-typing-test and /10-minute-typing-test.
+ * Guide content for the test-length pages: /15-second-typing-test, /30-second-typing-test,
+ * /1-minute-typing-test, /2-minute-typing-test, /3-minute-typing-test, /5-minute-typing-test and
+ * /10-minute-typing-test.
  *
  * Each page runs the same `TypingSpeedTest` with a different starting length
  * (`initialDuration`), so scoring is exactly the home page's: timer from the
@@ -14,11 +15,12 @@
  * SD 20.2, 168,960 volunteers; top 10 % above about 78, bottom 10 % below
  * about 26), checked against the paper's results table on 2026-11-08.
  *
- * Last real edit: 2026-12-02 (2 and 10 minute pages added with their own outlines and diagrams, not the 5 minute template: worked score example, warm-up arithmetic and three graph shapes for 2 minutes; fade, plan, worked example and hands for 10 minutes; challenge links cover the 15 s to 5 min presets so 10 minutes has none; earlier edit 2026-11-27) (optional account: wording about where progress is stored; earlier edit 2026-11-21) (3 and 5 minute pages got their own sections: 30-second pacing blocks, text level and the challenge link for 3 minutes; minute checkpoints, three phases and comparable runs for 5 minutes; their visible dates are 2026-11-21 and the 1 minute page keeps 2026-11-20). Earlier: 2026-11-20 (text is generated; the FAQ on repeats) (study figures, limits and the Backspace rule are said once, on the 1 minute page and the home guide)
+ * Last real edit: 2026-12-09 (15 and 30 second pages added with their own outlines: what one character is worth, why sprints read high, accuracy weight, short-run graph smoothing from runStats.ts, certificate from 30 s (certificateRules.ts), no leaderboard under 1 minute (leaderboard/client.ts); pages are now looked up by seconds) (2026-12-02: 2 and 10 minute pages added with their own outlines and diagrams, not the 5 minute template: worked score example, warm-up arithmetic and three graph shapes for 2 minutes; fade, plan, worked example and hands for 10 minutes; challenge links cover the 15 s to 5 min presets so 10 minutes has none; earlier edit 2026-11-27) (optional account: wording about where progress is stored; earlier edit 2026-11-21) (3 and 5 minute pages got their own sections: 30-second pacing blocks, text level and the challenge link for 3 minutes; minute checkpoints, three phases and comparable runs for 5 minutes; their visible dates are 2026-11-21 and the 1 minute page keeps 2026-11-20). Earlier: 2026-11-20 (text is generated; the FAQ on repeats) (study figures, limits and the Backspace rule are said once, on the 1 minute page and the home guide)
  */
 
 export type DurationPage = {
-  minutes: 1 | 2 | 3 | 5 | 10;
+  /** How the length is named in headings and labels, e.g. "2 Minute" or "30 Second". */
+  name: string;
   slug: string;
   seconds: number;
   meta: { title: string; description: string };
@@ -66,7 +68,7 @@ const bars = (label: string, caption: string, values: number[], names: string[])
 };
 
 const oneMinute: DurationPage = {
-  minutes: 1,
+  name: '1 Minute',
   slug: '1-minute-typing-test',
   seconds: 60,
   meta: {
@@ -193,7 +195,7 @@ ${sourcesHtml('')}
 };
 
 const threeMinute: DurationPage = {
-  minutes: 3,
+  name: '3 Minute',
   slug: '3-minute-typing-test',
   seconds: 180,
   meta: {
@@ -313,7 +315,7 @@ ${sourcesHtml('')}
 };
 
 const fiveMinute: DurationPage = {
-  minutes: 5,
+  name: '5 Minute',
   slug: '5-minute-typing-test',
   seconds: 300,
   meta: {
@@ -455,7 +457,7 @@ const shape = (label: string, caption: string, values: number[], ticks: number):
 const shapes = (items: string[]): string => `<div style="display:flex;flex-wrap:wrap;gap:1rem;margin:1rem 0">${items.join('')}</div>`;
 
 const twoMinute: DurationPage = {
-  minutes: 2,
+  name: '2 Minute',
   slug: '2-minute-typing-test',
   seconds: 120,
   meta: {
@@ -589,7 +591,7 @@ ${sourcesHtml('')}
 };
 
 const tenMinute: DurationPage = {
-  minutes: 10,
+  name: '10 Minute',
   slug: '10-minute-typing-test',
   seconds: 600,
   meta: {
@@ -740,6 +742,217 @@ ${sourcesHtml('<li>Comfort advice: our own posture post, linked above, which lis
 `,
 };
 
+const fifteenSecond: DurationPage = {
+  name: '15 Second',
+  slug: '15-second-typing-test',
+  seconds: 15,
+  meta: {
+    title: '15 Second Typing Test — Free Quick WPM Sprint',
+    description:
+      'Free 15 second typing test: a quick WPM sprint timed from your first key, with net WPM, accuracy and a speed graph. See what each character is worth. No signup.',
+  },
+  howToName: 'How to Take a 15 Second Typing Test',
+  faqs: [
+    {
+      question: 'How is WPM worked out in a 15 second typing test?',
+      answer:
+        'The same way as on every length: correct characters divided by five, divided by the minutes. Fifteen seconds is a quarter of a minute, so net WPM is your correct characters times 0.8. Fifty correct characters give 40 WPM, seventy-five give 60.',
+    },
+    {
+      question: 'Why is my 15 second score higher than my 1 minute score?',
+      answer:
+        'Often it is, and the test cannot prove why. A sprint gives tiredness and a lost place in the text little time to show, and you can hold a fast pace for a few seconds that you could not hold for a minute. Use the 15 second number as your top speed, not your everyday speed.',
+    },
+    {
+      question: 'Is 15 seconds enough to measure my typing speed?',
+      answer:
+        'Not on its own. In 15 seconds each correct character moves the score by 0.8 WPM, so a single hesitation or one wrong word shifts it a lot. For a number you can quote, use the 1 minute test or longer. Fifteen seconds is good for warm-ups and for practising a burst of speed.',
+    },
+    {
+      question: 'Do 15 second runs count for the leaderboard or a certificate?',
+      answer:
+        'No to both. Only runs of one minute or longer, with at least 95% accuracy, are sent to the leaderboard, and a certificate needs a speed test of at least 30 seconds with 90% accuracy. A 15 second run is still saved in your list of runs on this device, and you can send it as a challenge link.',
+    },
+    {
+      question: 'Does the graph work on such a short run?',
+      answer:
+        'Yes. Any run of 5 seconds or more gets a speed graph, and runs under 20 seconds are smoothed over shorter windows (3 seconds instead of 5) so the line still shows its shape. With so few seconds, read the shape loosely.',
+    },
+  ],
+  howToSteps: [
+    { name: 'Read the first line', text: 'The page opens with 15 seconds selected. The timer waits for your first key, so read the opening words first.' },
+    { name: 'Type one clean burst', text: 'Type as fast as you can while staying accurate. A wrong word costs more in 15 seconds than in a minute.' },
+    { name: 'Check your accuracy first', text: 'Look at accuracy before WPM. A fast run full of mistakes is not a sprint to build on.' },
+    { name: 'Repeat a few times', text: 'Take three or four runs and look at the middle result; one 15 second score moves too much to trust alone.' },
+  ],
+  previewHtml: `
+<h2>15 Second Typing Test — A Quick Sprint, and What Each Key Is Worth</h2>${byline('2026-12-09', 'December 9, 2026')}
+<p>This free 15 second typing test starts on your first key and stops a quarter of a minute later. You get net WPM, accuracy and a speed graph, the same scoring as every length on FreeTyper. It is the shortest test on the site: good for a warm-up or a top-speed burst, too short to be your real typing speed.</p>
+<p>Below: what one character is worth in 15 seconds, why sprint scores come out high, how to use short runs as drills, and what a 15 second run does not unlock.</p>
+`,
+  bodyHtml: `
+<h2 id="what-one-character-is-worth">What one character is worth in 15 seconds</h2>
+<p>Net WPM is correct characters divided by five, divided by the minutes. Fifteen seconds is 0.25 of a minute, so the rule comes down to <strong>net WPM = correct characters × 0.8</strong>. Every correct character adds 0.8 WPM. The table is that arithmetic, not user data.</p>
+<table>
+<thead><tr><th>Correct characters in 15 s</th><th>Net WPM</th><th>Same speed over 1 minute</th></tr></thead>
+<tbody>
+<tr><td>25</td><td>20</td><td>100 characters</td></tr>
+<tr><td>50</td><td>40</td><td>200 characters</td></tr>
+<tr><td>75</td><td>60</td><td>300 characters</td></tr>
+<tr><td>100</td><td>80</td><td>400 characters</td></tr>
+<tr><td>125</td><td>100</td><td>500 characters</td></tr>
+</tbody>
+</table>
+<p>So at 60 WPM a whole 15 second run is about 75 characters: roughly one line of text. Pause for one second and you lose a fifteenth of the run.</p>
+
+<h2 id="why-sprint-scores-run-high">Why a sprint score usually comes out higher</h2>
+<p>A sprint is not a smaller version of a long test. In 15 seconds there is little time for your pace to fade, for your eyes to lose their place, or for a long, awkward word to turn up. Many people can hold a pace for a few seconds that they could not hold for a minute. We have no study that measures the gap, so treat your 15 second score as your <em>top</em> speed and your 1 minute or longer score as your everyday speed.</p>
+
+<h2 id="accuracy-in-a-short-run">Accuracy weighs more in a short run</h2>
+<p>Accuracy is correct characters out of everything typed. In a short run there are few characters, so each mistake moves the percentage further. At 60 WPM you type about 75 characters in 15 seconds; one wrong character left in costs about 1.3 points of accuracy. Over a minute at the same speed it would cost about a third of a point. Backspace takes a character back out of the tally, so fixing a mistake costs time rather than accuracy. The full rule is in the <a href="/">typing speed test guide</a>.</p>
+
+<h2 id="reading-the-graph-of-a-sprint">Reading the graph of a sprint</h2>
+<p>Every run of 5 seconds or more gets a speed graph. Runs under 20 seconds are smoothed over shorter windows (a 3 second speed window instead of 5), so a 15 second line keeps its shape instead of flattening into one number. Look for two things: a slow first second or two (normal while your hands find the keys) and a dip with red mistake dots next to it (a mistake that broke your rhythm). With so few seconds, read it loosely.</p>
+
+<h2 id="fifteen-second-drills">Using 15 second runs as drills</h2>
+<p>These are our suggestions, not a researched method:</p>
+<ul>
+<li><strong>Warm-up:</strong> two or three sprints before a longer test, so the long test does not pay for a cold start.</li>
+<li><strong>Speed without mess:</strong> aim for a sprint at your top speed with 95% accuracy or better. If accuracy falls below that, slow down a little and try again.</li>
+<li><strong>One text type at a time:</strong> switch the text above the passage between words, sentences, quotes, facts, code and a mix, and sprint on the one you find hardest.</li>
+<li><strong>Then go long:</strong> follow sprints with a <a href="/1-minute-typing-test">1 minute test</a> to see how much of the speed you keep.</li>
+</ul>
+<p>For drills built around your own weak keys, use <a href="/typing-practice">typing practice</a>.</p>
+
+<h2 id="what-a-short-run-does-not-unlock">What a 15 second run does not unlock</h2>
+<ul>
+<li><strong>Leaderboard:</strong> only runs of one minute or longer with at least 95% accuracy are sent to the <a href="/leaderboard">leaderboard</a>, so a sprint is never ranked.</li>
+<li><strong>Certificate:</strong> the certificate picture needs a speed test of at least 30 seconds with 90% accuracy. The <a href="/30-second-typing-test">30 second test</a> is the shortest length that gives one.</li>
+<li><strong>Challenge links do work:</strong> after a finished run, Challenge a friend makes a link that rebuilds the same text and the 15 second length, with your score as the target. It is a game between friends; the score is not verified.</li>
+</ul>
+
+<h2 id="typical-scores">Where a score sits among typists</h2>
+<p>The study most typing sites quote, Dhakal and colleagues (CHI 2018), timed people copying short sentences, not 15 second sprints, so it is only a loose reference here. Its figures are on the <a href="/1-minute-typing-test#typical-scores">1 minute test page</a>, and <a href="/blog/good-typing-speed">what a good typing speed is</a> explains them.</p>
+
+<h2 id="limits-of-the-15-second-test">Limits of this test</h2>
+<ul>
+<li>One 15 second run moves too much to quote as your speed. Repeat it, or use a longer test.</li>
+<li>It shows a burst, not stamina. The <a href="/5-minute-typing-test">5 minute test</a> and the <a href="/10-minute-typing-test">10 minute test</a> show whether a pace holds. Limits for every length are in the <a href="/#limits-of-this-test">home guide</a>.</li>
+</ul>
+
+<h2 id="15-second-typing-test-faq">15 second typing test FAQ</h2>
+FAQ_HTML
+${sourcesHtml('')}
+`,
+};
+
+const thirtySecond: DurationPage = {
+  name: '30 Second',
+  slug: '30-second-typing-test',
+  seconds: 30,
+  meta: {
+    title: '30 Second Typing Test — Free Quick Typing Speed Test',
+    description:
+      'Free 30 second typing test: net WPM, accuracy and a speed graph in half a minute, timed from your first key. The shortest test that earns a certificate. No signup.',
+  },
+  howToName: 'How to Take a 30 Second Typing Test',
+  faqs: [
+    {
+      question: 'How is WPM worked out in a 30 second typing test?',
+      answer:
+        'Correct characters divided by five, divided by the minutes, the same rule as every length. Thirty seconds is half a minute, so net WPM is your correct characters times 0.4. A hundred correct characters give 40 WPM, a hundred and fifty give 60.',
+    },
+    {
+      question: 'Is a 30 second typing test accurate?',
+      answer:
+        'It is steadier than 15 seconds, because each correct character moves the score by 0.4 WPM instead of 0.8, but it is still a short run. A slow start or one stumble shows clearly. For a number to quote, take it a few times or use the 1 minute test.',
+    },
+    {
+      question: 'Can I get a certificate from a 30 second test?',
+      answer:
+        'Yes. A speed test of at least 30 seconds with 90% accuracy or more can save a certificate picture, and 30 seconds is the shortest length that qualifies. It is a keepsake, not a qualification: the test runs in your browser and nobody verifies it. Number row runs never get one.',
+    },
+    {
+      question: 'Does a 30 second run count for the leaderboard?',
+      answer:
+        'No. Only runs of one minute or longer, with at least 95% accuracy, are sent to the leaderboard. A 30 second run is still saved in your list of runs on this device, and you can send it as a challenge link.',
+    },
+    {
+      question: 'What should I do between 30 second runs?',
+      answer:
+        'Our suggestion: look at accuracy first, then at where the speed line dips. If a dip sits next to mistake dots, run the same length again a little slower. If the line is flat and accuracy is high, push the pace on the next run.',
+    },
+  ],
+  howToSteps: [
+    { name: 'Get ready', text: 'The page opens with 30 seconds selected. The timer starts on your first key, not when the page loads.' },
+    { name: 'Type at a pace you can hold', text: 'Half a minute is short enough to push, long enough that a flat-out start can fade before the end.' },
+    { name: 'Read both halves', text: 'On the graph, compare the first 15 seconds with the last 15. A late dip often follows a mistake.' },
+    { name: 'Save a clean run', text: 'With 90% accuracy or more you can save a certificate picture or send a challenge link.' },
+  ],
+  previewHtml: `
+<h2>30 Second Typing Test — Half a Minute, Two Halves to Compare</h2>${byline('2026-12-09', 'December 9, 2026')}
+<p>Take this free 30 second typing test and the clock starts on your first key. You get net WPM, accuracy and a speed graph, the same scoring as every length on FreeTyper. It is a quick check that is less jumpy than a 15 second sprint, and it is the shortest test that can earn a certificate.</p>
+<p>Below: your score worked out by hand, how to read the two halves of the run, how mistakes weigh at this length, and when to move to a longer test.</p>
+`,
+  bodyHtml: `
+<h2 id="your-30-second-score-by-hand">Your 30 second score, worked out by hand</h2>
+<p>Net WPM is correct characters divided by five, divided by the minutes. Thirty seconds is 0.5 of a minute, so <strong>net WPM = correct characters × 0.4</strong>. Say you typed 140 correct characters: 140 × 0.4 = <strong>56 WPM</strong>. The table is the same arithmetic for other speeds, not user data.</p>
+<table>
+<thead><tr><th>Net WPM</th><th>Correct characters in 30 s</th><th>Words (5 characters each)</th></tr></thead>
+<tbody>
+<tr><td>30</td><td>75</td><td>15</td></tr>
+<tr><td>40</td><td>100</td><td>20</td></tr>
+<tr><td>50</td><td>125</td><td>25</td></tr>
+<tr><td>60</td><td>150</td><td>30</td></tr>
+<tr><td>80</td><td>200</td><td>40</td></tr>
+</tbody>
+</table>
+
+<h2 id="fifteen-thirty-or-sixty">15, 30 or 60 seconds: how much one character moves the score</h2>
+<p>The shorter the test, the more each character is worth. That is why short scores jump around from run to run.</p>
+<table>
+<thead><tr><th>Length</th><th>One correct character adds</th><th>A 1 second pause at 60 WPM costs</th></tr></thead>
+<tbody>
+<tr><td><a href="/15-second-typing-test">15 seconds</a></td><td>0.8 WPM</td><td>4 WPM</td></tr>
+<tr><td>30 seconds</td><td>0.4 WPM</td><td>2 WPM</td></tr>
+<tr><td><a href="/1-minute-typing-test">1 minute</a></td><td>0.2 WPM</td><td>1 WPM</td></tr>
+</tbody>
+</table>
+<p>At 60 WPM you type 5 characters a second. Losing one second loses those 5 characters, worth 5 × 0.4 = 2 WPM in a 30 second test. The arithmetic is exact; how often a pause happens depends on you.</p>
+
+<h2 id="read-the-two-halves">Read the two halves of the run</h2>
+<p>Every run of 5 seconds or more gets a speed graph, smoothed over 5 second windows at this length. Put the first 15 seconds next to the last 15:</p>
+<ul>
+<li><strong>Level:</strong> you picked a pace you could hold. Try a little faster next time.</li>
+<li><strong>Rising:</strong> a slow start. Read the first line before your first key; the timer waits for you.</li>
+<li><strong>Falling, with red dots before the drop:</strong> a mistake broke the rhythm. Slow down slightly and aim for fewer errors.</li>
+</ul>
+<p>These readings are our suggestions; the graph shows what happened, not why.</p>
+
+<h2 id="mistakes-at-thirty-seconds">How much a mistake weighs at 30 seconds</h2>
+<p>Accuracy is correct characters out of everything typed. At 60 WPM you type about 150 characters in 30 seconds, so one wrong character left in costs about two thirds of a point of accuracy: twice as much as in a 1 minute test, half as much as in 15 seconds. Backspace removes the character you step back over, so fixing a mistake costs time, not accuracy. The <a href="/">typing speed test guide</a> has the full rule.</p>
+
+<h2 id="certificate-and-challenge">Certificate and challenge links</h2>
+<p>After a speed test of at least 30 seconds with 90% accuracy or more, you can save a certificate picture. Thirty seconds is the shortest length that qualifies. It is a keepsake, not a qualification: the test runs in your browser and nobody checks the result. After any finished run, Challenge a friend makes a link that rebuilds the same text and the 30 second length, with your score as the target. Runs shorter than one minute are not sent to the <a href="/leaderboard">leaderboard</a>.</p>
+
+<h2 id="when-to-move-to-longer">When to move to a longer test</h2>
+<p>Thirty seconds is fine for a daily check or a quick round between other work. If you want a number to quote, to compare with friends or to put on a form, use the <a href="/1-minute-typing-test">1 minute test</a> or the <a href="/3-minute-typing-test">3 minute test</a>: more characters, so each one moves the score less. To train the keys that slow you down, use <a href="/typing-practice">typing practice</a>.</p>
+
+<h2 id="typical-scores">Where a score sits among typists</h2>
+<p>The study most typing sites quote, Dhakal and colleagues (CHI 2018), timed people copying short sentences, so it is only a loose reference for a 30 second run. Its figures are on the <a href="/1-minute-typing-test#typical-scores">1 minute test page</a>, and <a href="/blog/good-typing-speed">what a good typing speed is</a> explains them.</p>
+
+<h2 id="limits-of-the-30-second-test">Limits of this test</h2>
+<ul>
+<li>Thirty seconds is still short: repeat it before you trust the number.</li>
+<li>It shows a short effort, not stamina. Limits for every length are in the <a href="/#limits-of-this-test">home guide</a>.</li>
+</ul>
+
+<h2 id="30-second-typing-test-faq">30 second typing test FAQ</h2>
+FAQ_HTML
+${sourcesHtml('')}
+`,
+};
+
 const withFaq = (page: DurationPage): DurationPage => ({
   ...page,
   bodyHtml: page.bodyHtml.replace(
@@ -748,8 +961,10 @@ const withFaq = (page: DurationPage): DurationPage => ({
   ),
 });
 
-export const durationPages: DurationPage[] = [oneMinute, twoMinute, threeMinute, fiveMinute, tenMinute].map(withFaq);
+export const durationPages: DurationPage[] = [fifteenSecond, thirtySecond, oneMinute, twoMinute, threeMinute, fiveMinute, tenMinute].map(withFaq);
 
-export function getDurationPage(minutes: 1 | 2 | 3 | 5 | 10): DurationPage {
-  return durationPages.find((p) => p.minutes === minutes) as DurationPage;
+export type DurationSeconds = 15 | 30 | 60 | 120 | 180 | 300 | 600;
+
+export function getDurationPage(seconds: DurationSeconds): DurationPage {
+  return durationPages.find((p) => p.seconds === seconds) as DurationPage;
 }

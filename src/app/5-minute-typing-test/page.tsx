@@ -1,7 +1,7 @@
 import DurationTestPage, { durationMetadata } from '@/components/tools/DurationTestPage';
 
-export const metadata = durationMetadata(5);
+export const metadata = durationMetadata(300);
 
 export default function Page() {
-  return <DurationTestPage minutes={5} />;
+  return <DurationTestPage seconds={300} />;
 }

@@ -8,10 +8,10 @@ import JsonLd, {
   breadcrumbSchema,
 } from '@/components/seo/JsonLd';
 import { siteConfig } from '@/config/site';
-import { getDurationPage } from '@/data/home/duration-tests-content';
+import { getDurationPage, type DurationSeconds } from '@/data/home/duration-tests-content';
 
-export function durationMetadata(minutes: 1 | 2 | 3 | 5 | 10): Metadata {
-  const page = getDurationPage(minutes);
+export function durationMetadata(seconds: DurationSeconds): Metadata {
+  const page = getDurationPage(seconds);
   const url = `${siteConfig.url}/${page.slug}`;
   return {
     title: { absolute: page.meta.title },
@@ -34,10 +34,10 @@ export function durationMetadata(minutes: 1 | 2 | 3 | 5 | 10): Metadata {
 }
 
 /** A test-length page: the same speed test, opened on a fixed length, with its own short guide. */
-export default function DurationTestPage({ minutes }: { minutes: 1 | 2 | 3 | 5 | 10 }) {
-  const page = getDurationPage(minutes);
+export default function DurationTestPage({ seconds }: { seconds: DurationSeconds }) {
+  const page = getDurationPage(seconds);
   const url = `${siteConfig.url}/${page.slug}`;
-  const name = `${minutes} Minute Typing Test`;
+  const name = `${page.name} Typing Test`;
   return (
     <div>
       <section className="flex min-h-screen flex-col justify-start px-8 pt-16 pb-12 sm:px-10 md:pt-10 lg:px-12">
@@ -51,7 +51,7 @@ export default function DurationTestPage({ minutes }: { minutes: 1 | 2 | 3 | 5 |
           <ExpandableSeoContent
             previewHtml={page.previewHtml}
             bodyHtml={page.bodyHtml}
-            readMoreLabel={`Read about the ${minutes} minute test`}
+            readMoreLabel={`Read about the ${page.name.toLowerCase()} test`}
             showLessLabel="Show less"
           />
         </div>

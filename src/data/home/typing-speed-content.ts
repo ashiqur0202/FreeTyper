@@ -9,7 +9,7 @@
  * The FAQ list below is the single source for both the visible FAQ and the
  * FAQPage JSON-LD, so they cannot drift apart.
  *
- * Last real edit: 2026-12-02 (the Code bullet links the coding typing test page; the old claim that code snippets are a small fixed set was wrong and is fixed; earlier edit 2026-12-01) (performance panel above the list of runs described in the Keep going step; result box redesigned: speed graph, stats, level ladder and weak spots now show in the box itself, the See details button is gone, so the Keep going step was rewritten; earlier edit 2026-11-27) (optional account: wording about where progress is stored; earlier edit 2026-11-27) (text types: quotes, facts and mixed added, code made by the code generator; the five difficulty levels are visible pills; challenge links carry a text version)
+ * Last real edit: 2026-12-09 (the Choose a length step links the new 15 and 30 second pages; earlier edit 2026-12-02) (the Code bullet links the coding typing test page; the old claim that code snippets are a small fixed set was wrong and is fixed; earlier edit 2026-12-01) (performance panel above the list of runs described in the Keep going step; result box redesigned: speed graph, stats, level ladder and weak spots now show in the box itself, the See details button is gone, so the Keep going step was rewritten; earlier edit 2026-11-27) (optional account: wording about where progress is stored; earlier edit 2026-11-27) (text types: quotes, facts and mixed added, code made by the code generator; the five difficulty levels are visible pills; challenge links carry a text version)
  */
 
 export const meta = {
@@ -84,7 +84,7 @@ export const previewHtml = `
 <h2>Free Typing Speed Test — Check Your WPM and Accuracy Online</h2>
 <p class="article-byline">
   <span>By <a href="/about#author"><strong>Ashiqur Rahman</strong></a></span>
-  <span>Last updated <time datetime="2026-12-01">December 1, 2026</time></span>
+  <span>Last updated <time datetime="2026-12-09">December 9, 2026</time></span>
   <span>~9 min read</span>
 </p>
 <p>This free typing speed test measures how fast and how accurately you type on your own keyboard. The timer starts on your first keystroke. When it ends you get your <strong>net WPM</strong>, <strong>accuracy</strong>, <strong>gross WPM</strong>, a count of correct and incorrect characters, a plain-language rank, and, for runs of 5 seconds or longer, a graph of your speed, a consistency score and your weak spots. You do not need an account, there is nothing to install, and your results stay in your browser unless you choose to log in to keep a copy in your account.</p>
@@ -94,7 +94,7 @@ export const previewHtml = `
 export const bodyHtml = `
 <h2 id="how-the-typing-test-works">How the typing speed test works</h2>
 <ul>
-<li><strong>Choose a length.</strong> The presets are 15 seconds, 30 seconds, 1, 2, 3, 5, 10, 15 and 30 minutes. A custom option accepts anything from 1 to 120 minutes. Five lengths also have their own page that opens on that length, with a short note on what it shows: the <a href="/1-minute-typing-test">1 minute test</a>, the <a href="/2-minute-typing-test">2 minute test</a>, the <a href="/3-minute-typing-test">3 minute test</a>, the <a href="/5-minute-typing-test">5 minute test</a> and the <a href="/10-minute-typing-test">10 minute test</a>.</li>
+<li><strong>Choose a length.</strong> The presets are 15 seconds, 30 seconds, 1, 2, 3, 5, 10, 15 and 30 minutes. A custom option accepts anything from 1 to 120 minutes. Seven lengths also have their own page that opens on that length, with a short note on what it shows: the <a href="/15-second-typing-test">15 second test</a>, the <a href="/30-second-typing-test">30 second test</a>, the <a href="/1-minute-typing-test">1 minute test</a>, the <a href="/2-minute-typing-test">2 minute test</a>, the <a href="/3-minute-typing-test">3 minute test</a>, the <a href="/5-minute-typing-test">5 minute test</a> and the <a href="/10-minute-typing-test">10 minute test</a>.</li>
 <li><strong>Or try the number row.</strong> The <a href="/number-row-typing-test">number row typing test</a> has you type digits, and optionally the shifted symbols above them, on the row above the letters. Its results are kept apart from this test and do not count toward your progress totals.</li>
 <li><strong>Or take the daily challenge.</strong> The <a href="/daily-typing-challenge">daily typing challenge</a> is a fixed 60-second test on a passage chosen by the date, so everyone gets the same text that day. It keeps a streak and your best score of the day in your browser.</li>
 <li><strong>Challenge a friend.</strong> After a test of 15 seconds to 5 minutes, the "challenge" button on that run in the performances list (and "challenge a friend" in its opened result) copies a link (on a phone it opens the share sheet). The friend's page builds the same text, in the same text type, for the same length and at the same difficulty, and shows your score as the target. The link holds a short code that picks the text, your net WPM and accuracy, the text type, the length, the difficulty and, for newer links, a version number (so an older link keeps giving the same text it always did). It has no name and no typed text, and the score is not verified, so treat it as a game between friends.</li>
