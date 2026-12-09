@@ -10,8 +10,17 @@ export const POST_MAX = 500;
 export const REPLY_MAX = 300;
 const BODY_MIN = 2;
 
-export const TOPICS = ['tips', 'runs', 'help', 'offtopic'] as const;
+/**
+ * Every stored topic. `help` is shown as "Questions"; `ideas` and `gear` came with the 2026-12-09 redesign; `runs` is
+ * from before it: still accepted, never offered (the My runs tab is a filter on posts with a run attached).
+ */
+export const TOPICS = ['tips', 'runs', 'help', 'offtopic', 'ideas', 'gear'] as const;
 export type Topic = (typeof TOPICS)[number];
+/** What the composer offers, in its order. */
+export const COMPOSER_TOPICS = ['help', 'tips', 'ideas', 'gear', 'offtopic'] as const satisfies readonly Topic[];
+/** Visible posts per tab, sent with the first page of the feed. `runs` is the My runs filter; `runsTopic` is old posts stored as runs. */
+export type TopicCounts = { all: number; help: number; tips: number; ideas: number; gear: number; offtopic: number; runs: number; runsTopic: number };
+export const REPLY_PAGE_SIZE = 50;
 export const REASONS = ['Spam or links', 'Rude or abusive', 'Off-topic', 'Something else'] as const;
 export type Reason = (typeof REASONS)[number];
 

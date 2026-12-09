@@ -6,7 +6,7 @@ import { messageFor } from '@/lib/community/messages';
 import { HIDE_THRESHOLD, REASONS, REPLY_MAX } from '@/lib/community/rules';
 import type { Author, PostView, ReplyView } from '@/lib/community/store';
 import { shareSerif } from '@/components/skills/typing/shareFonts';
-import { TOPIC_LABELS, ago, initialOf, lengthLabel, ringStyle } from './format';
+import { TOPIC_LABELS, ago, avatarStyle, initialOf, lengthLabel, topicDot } from './format';
 import type { ActionResult, Target } from './useCommunity';
 
 const SERIF = `${shareSerif.style.fontFamily}, "Times New Roman", serif`;
@@ -17,6 +17,7 @@ export interface CommunityActions {
   remove: (target: Target) => Promise<ActionResult>;
   reply: (postId: string, body: string) => Promise<ActionResult>;
   loadReplies: (postId: string) => Promise<void>;
+  moreReplies: (postId: string) => Promise<void>;
 }
 
 const btn = 'inline-flex cursor-pointer items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-[13.5px] text-text-dim transition-colors hover:bg-surface hover:text-text-bright';
@@ -24,8 +25,8 @@ const btn = 'inline-flex cursor-pointer items-center gap-1.5 rounded-lg px-2.5 p
 function Avatar({ author, small }: { author: Author; small?: boolean }) {
   return (
     <span
-      style={ringStyle(author.levelIndex)}
-      className={`grid shrink-0 place-items-center rounded-full bg-surface font-semibold text-text-bright ${small ? 'h-[26px] w-[26px] text-[11px]' : 'h-[38px] w-[38px] text-sm'}`}
+      style={avatarStyle(author.deleted ? null : author.username)}
+      className={`grid shrink-0 place-items-center rounded-full border-[1.5px] border-surface-border bg-surface font-semibold text-text-bright ${small ? 'h-[26px] w-[26px] text-[11px]' : 'h-[36px] w-[36px] text-sm'}`}
       aria-hidden="true"
     >
       {initialOf(author.username)}
@@ -40,8 +41,9 @@ function Who({ author, at, now }: { author: Author; at: string; now: number }) {
         {author.deleted ? 'deleted user' : author.username}
         {author.isMine && <span className="rounded border border-accent px-1 font-mono text-[10.5px] font-normal text-accent">YOU</span>}
       </b>
-      <small className="text-[12.5px] text-text-dim">
-        {author.deleted ? '' : `${author.level ?? 'New typist'} · `}{ago(at, now)}
+      <small className="flex flex-wrap items-center gap-1.5 text-[12.5px] text-text-dim">
+        {!author.deleted && <span className="rounded-md border border-surface-border px-1.5 font-mono text-[11.5px]">{author.level ?? 'New typist'}</span>}
+        {ago(at, now)}
       </small>
     </div>
   );
@@ -117,7 +119,7 @@ export default function PostCard({
   post, replies, loggedIn, now, actions, notify,
 }: {
   post: PostView;
-  replies: ReplyView[] | undefined;
+  replies: { list: ReplyView[]; nextCursor: string | null } | undefined;
   loggedIn: boolean;
   now: number;
   actions: CommunityActions;
@@ -153,20 +155,28 @@ export default function PostCard({
   };
 
   return (
-    <article className="grid gap-3 rounded-2xl border border-surface-border bg-surface-raised px-[18px] pb-2.5 pt-4">
-      <div className="flex items-center gap-3">
+    <article className="grid gap-3 rounded-2xl border border-surface-border bg-surface-raised px-4 pb-2 pt-3.5 transition-colors hover:border-[color-mix(in_srgb,var(--color-accent)_45%,var(--color-surface-border))]">
+      <div className="flex items-center gap-2.5">
         <Avatar author={post.author} />
         <Who author={post.author} at={post.createdAt} now={now} />
-        <span className="ml-auto whitespace-nowrap rounded-full bg-surface px-2.5 py-0.5 text-[12.5px] text-text-dim">{TOPIC_LABELS[post.topic]}</span>
+        <span className="ml-auto inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-surface py-0.5 pl-2 pr-2.5 text-xs text-text">
+          <i className="h-[7px] w-[7px] rounded-full" style={{ background: topicDot(post.topic) }} aria-hidden="true" />
+          {TOPIC_LABELS[post.topic]}
+        </span>
       </div>
       <p className="whitespace-pre-wrap text-[15.5px] leading-relaxed text-text-bright [overflow-wrap:anywhere]">{post.body}</p>
       {post.run && (
-        <div className="grid w-fit max-w-full grid-cols-[auto_1fr] items-center gap-x-4 rounded-xl border border-surface-border bg-surface px-4 py-2.5">
-          <span style={{ fontFamily: SERIF }} className="row-span-2 text-[40px] leading-none text-accent">
+        <div className="flex w-fit max-w-full items-center gap-4 rounded-xl border border-surface-border bg-surface px-4 py-2.5">
+          <span style={{ fontFamily: SERIF }} className="text-[34px] leading-none text-accent">
             {Math.round(post.run.wpm)}<small className="ml-1 font-mono text-[11px] tracking-widest text-text-dim">WPM</small>
           </span>
-          <span className="font-mono text-[12.5px] text-text">{Math.round(post.run.accuracy)}% accuracy · {lengthLabel(post.run.seconds)}</span>
-          <span className="text-[12.5px] capitalize text-text-dim">{post.run.textMode}</span>
+          <span className="grid gap-0.5 font-mono text-xs text-text-dim">
+            <span className="text-text">{Math.round(post.run.accuracy)}% accuracy · {lengthLabel(post.run.seconds)}</span>
+            <span className="capitalize">{post.run.textMode}</span>
+            <span className="mt-0.5 block h-1 w-[120px] overflow-hidden rounded bg-surface-border" aria-hidden="true">
+              <i className="block h-full rounded" style={{ width: `${Math.max(0, Math.min(100, post.run.accuracy))}%`, background: 'var(--topic-runs)' }} />
+            </span>
+          </span>
         </div>
       )}
       <div className="-mx-1.5 flex flex-wrap items-center gap-0.5 border-t border-surface-border pt-1.5">
@@ -212,7 +222,12 @@ export default function PostCard({
       {open && (
         <div className="mb-2 ml-[18px] grid gap-3 border-l border-surface-border pl-3.5">
           {replies === undefined && <p className="text-sm text-text-dim">Loading replies…</p>}
-          {replies?.map((r) => <Reply key={r.id} r={r} postId={post.id} loggedIn={loggedIn} now={now} actions={actions} notify={notify} />)}
+          {replies?.list.map((r) => <Reply key={r.id} r={r} postId={post.id} loggedIn={loggedIn} now={now} actions={actions} notify={notify} />)}
+          {replies?.nextCursor && (
+            <button type="button" onClick={() => void actions.moreReplies(post.id)} className={`${btn} justify-self-start`}>
+              Show more replies
+            </button>
+          )}
           {loggedIn ? (
             <form onSubmit={sendReply} className="flex gap-2 pl-9">
               <label className="sr-only" htmlFor={`reply-${post.id}`}>Write a reply</label>

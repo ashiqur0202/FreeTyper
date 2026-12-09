@@ -201,6 +201,18 @@ check('deletes share the same limit: 429 for that member', r.status === 429 && r
 r = await call('POST', `/api/community/posts/${cachePostId}/like`, { user: 'alex' });
 check('another member is not limited', r.status === 200);
 
+console.log('--- redesign: topics, counts, My runs filter, reply paging');
+// Every member posted seconds ago; move alex's posts back past the 60 s cooldown, as real time would.
+await q("update community_post set created_at = created_at - interval '2 minutes' where typist_id = (select id from typist where username = 'alex')");
+r = await call('POST', '/api/community/posts', { user: 'alex', body: { body: 'An idea: a weekly weak-key summary', topic: 'ideas' } });
+check('a post in the new Ideas topic is accepted', r.status === 200 && r.json?.ok === true);
+const firstPage = (await call('GET', '/api/community/posts')).json;
+check('the first page carries counts per tab, and All matches the visible posts', firstPage?.counts && firstPage.counts.all === (await q("select count(*)::int n from community_post where status = 'visible'"))[0].n && firstPage.counts.ideas >= 1);
+const runsTab = (await call('GET', '/api/community/posts?topic=runs')).json?.posts ?? [];
+check('the My runs tab lists only posts with a run or the old runs topic', runsTab.every((p) => p.run !== null || p.topic === 'runs'));
+r = await call('GET', `/api/community/posts/${alexPost.id}/replies`);
+check('replies answer with a list and a next-page cursor', r.status === 200 && Array.isArray(r.json?.replies) && 'nextCursor' in r.json);
+
 console.log('--- nothing private is ever sent');
 const all = everything.join('\n');
 check('no email address and no user id in any response', !/@example\.com/.test(all) && !Object.values(U).some((u) => all.includes(u.id)));

@@ -4,8 +4,11 @@ import {
 
 const DAY = 86_400_000;
 
-/** The rules, folded away until opened. Every number comes from the rules file, so this can never drift from what the server does. */
-export default function RulesCard() {
+/**
+ * The rules panel, opened from the Rules button in the page header. Every number comes from the rules file, so this
+ * can never drift from what the server does.
+ */
+export default function RulesCard({ id }: { id: string }) {
   const rules = [
     'Anyone can read. You need to log in to post, reply, mark a post helpful or report.',
     `Posts are up to ${POST_MAX} characters, replies up to ${REPLY_MAX}. Plain text only.`,
@@ -15,28 +18,24 @@ export default function RulesCard() {
     'Delete your account and your posts stay, shown as "deleted user".',
   ];
   return (
-    <details className="group rounded-xl border border-surface-border bg-surface-raised">
-      <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 text-sm font-medium text-text-bright">
-        <span>Community rules</span>
-        <span className="text-xs font-normal text-text-dim group-open:hidden">Show</span>
-        <span className="hidden text-xs font-normal text-text-dim group-open:inline">Hide</span>
-      </summary>
-      <div className="grid gap-4 border-t border-surface-border px-4 py-4 text-sm text-text">
-        <div>
-          <h2 className="mb-2 text-[11px] font-medium uppercase tracking-widest text-text-dim">How a report works</h2>
-          <ol className="grid gap-2">
-            <li><b className="text-text-bright">1.</b> A member taps Report and picks a reason. Reports are private.</li>
-            <li><b className="text-text-bright">2.</b> At {HIDE_THRESHOLD} reports from {HIDE_THRESHOLD} different members the post hides for everyone, at once.</li>
-            <li><b className="text-text-bright">3.</b> No one reviews it. It stays hidden, its author is told, and they can delete it or write a new one.</li>
-          </ol>
-        </div>
-        <div>
-          <h2 className="mb-2 text-[11px] font-medium uppercase tracking-widest text-text-dim">Rules</h2>
-          <ul className="grid list-disc gap-1.5 pl-5">
-            {rules.map((r) => <li key={r}>{r}</li>)}
-          </ul>
-        </div>
+    <section id={id} aria-label="Community rules" className="grid gap-4 rounded-2xl border border-surface-border bg-surface-raised px-[18px] py-4 text-sm text-text">
+      <p className="text-[15px] text-text-bright">
+        Keep it about typing and be kind. There are no moderators: members keep the place clean.
+      </p>
+      <div>
+        <h2 className="mb-2 text-[11px] font-medium uppercase tracking-widest text-accent">How a report works</h2>
+        <ol className="grid gap-2">
+          <li><b className="text-text-bright">1.</b> A member taps Report and picks a reason. Reports are private.</li>
+          <li><b className="text-text-bright">2.</b> At {HIDE_THRESHOLD} reports from {HIDE_THRESHOLD} different members the post hides for everyone, at once.</li>
+          <li><b className="text-text-bright">3.</b> No one reviews it. It stays hidden, its author is told, and they can delete it or write a new one.</li>
+        </ol>
       </div>
-    </details>
+      <div>
+        <h2 className="mb-2 text-[11px] font-medium uppercase tracking-widest text-accent">Rules</h2>
+        <ul className="grid list-disc gap-1.5 pl-5">
+          {rules.map((r) => <li key={r}>{r}</li>)}
+        </ul>
+      </div>
+    </section>
   );
 }

@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { applyPoll, reportBody } from '@/lib/community/feed';
 import { FALLBACK_MESSAGE, messageFor } from '@/lib/community/messages';
-import type { Topic } from '@/lib/community/rules';
+import type { Topic, TopicCounts } from '@/lib/community/rules';
 import type { PostView, ReplyView } from '@/lib/community/store';
 import { useAccount } from '@/lib/sync/useAccount';
 
@@ -18,7 +18,8 @@ export type ActionResult = { ok: true } | { ok: false; message: string };
 export type Target = { postId: string } | { postId: string; replyId: string };
 type Sort = 'new' | 'top';
 type Data = { key: string; posts: PostView[]; nextCursor: string | null; unavailable: boolean };
-type Page = { posts: PostView[]; nextCursor: string | null };
+type Page = { posts: PostView[]; nextCursor: string | null; counts?: TopicCounts };
+type RepliesState = { list: ReplyView[]; nextCursor: string | null };
 
 const POLL_MS = [15_000, 30_000, 60_000];
 const atTop = () => typeof window !== 'undefined' && window.scrollY < 240;
@@ -35,12 +36,15 @@ export function useCommunity(opts: { topic: Topic | 'all'; sort: Sort; enabled: 
   const [pendingNew, setPendingNew] = useState(0);
   const [paused, setPaused] = useState(false);
   const [lastRunState, setLastRun] = useState<LastRun | null>(null);
-  const [replies, setReplies] = useState<Record<string, ReplyView[]>>({});
+  const [username, setUsername] = useState<string | null>(null);
+  const [counts, setCounts] = useState<TopicCounts | null>(null);
+  const [replies, setReplies] = useState<Record<string, RepliesState>>({});
   const ready = data.key === key;
   const posts = ready ? data.posts : [];
   const postsRef = useRef<PostView[]>([]);
+  const repliesRef = useRef<Record<string, RepliesState>>({});
   const etag = useRef<string | null>(null);
-  useEffect(() => { postsRef.current = posts; });
+  useEffect(() => { postsRef.current = posts; repliesRef.current = replies; });
 
   const url = useCallback((before?: string) => {
     const q = new URLSearchParams();
@@ -76,6 +80,7 @@ export function useCommunity(opts: { topic: Topic | 'all'; sort: Sort; enabled: 
       if (stale) return;
       if (r === 'unavailable' || r === null || r === 'same') return setData({ key, posts: [], nextCursor: null, unavailable: true });
       setPendingNew(0);
+      if (r.counts) setCounts(r.counts);
       setData({ key, posts: r.posts, nextCursor: r.nextCursor, unavailable: false });
     })();
     return () => { stale = true; };
@@ -86,6 +91,7 @@ export function useCommunity(opts: { topic: Topic | 'all'; sort: Sort; enabled: 
     const r = await fetchFirst(useEtag);
     if (r === 'same') return true;
     if (r === null || r === 'unavailable') return false;
+    if (r.counts) setCounts(r.counts);
     // A successful poll means the community is reachable again: clear a "not available" left by an earlier failed load.
     setData((d) => (d.unavailable ? { ...d, unavailable: false, nextCursor: d.posts.length === 0 ? r.nextCursor : d.nextCursor } : d));
     if (sort === 'top') {
@@ -122,7 +128,7 @@ export function useCommunity(opts: { topic: Topic | 'all'; sort: Sort; enabled: 
     let stale = false;
     void fetch('/api/community/me', { cache: 'no-store' })
       .then((r) => (r.ok ? r.json() : null))
-      .then((j: { lastRun?: LastRun | null } | null) => { if (!stale) setLastRun(j?.lastRun ?? null); })
+      .then((j: { lastRun?: LastRun | null; username?: string | null } | null) => { if (!stale) { setLastRun(j?.lastRun ?? null); setUsername(j?.username ?? null); } })
       .catch(() => {});
     return () => { stale = true; };
   }, [enabled, loggedIn]);
@@ -137,15 +143,38 @@ export function useCommunity(opts: { topic: Topic | 'all'; sort: Sort; enabled: 
     }
   }, []);
 
+  /** Loads a post's replies again from the first page, keeping as many as were on screen (so a reply sent after "Show more" stays visible). */
   const loadReplies = useCallback(async (postId: string) => {
     try {
-      const res = await fetch(`/api/community/posts/${encodeURIComponent(postId)}/replies`, { cache: 'no-store' });
-      if (res.status === 404) { mapPosts((cur) => cur.filter((p) => p.id !== postId || p.status === 'hidden')); return; }
-      if (!res.ok) return;
-      const j = (await res.json()) as { replies: ReplyView[] };
-      setReplies((r) => ({ ...r, [postId]: j.replies }));
+      const shown = Math.max(1, repliesRef.current[postId]?.list.length ?? 0);
+      const list: ReplyView[] = [];
+      let after: string | null = null;
+      do {
+        const q = after ? `?after=${encodeURIComponent(after)}` : '';
+        const res = await fetch(`/api/community/posts/${encodeURIComponent(postId)}/replies${q}`, { cache: 'no-store' });
+        if (res.status === 404) { mapPosts((cur) => cur.filter((p) => p.id !== postId || p.status === 'hidden')); return; }
+        if (!res.ok) return;
+        const j = (await res.json()) as { replies: ReplyView[]; nextCursor: string | null };
+        list.push(...j.replies);
+        after = j.nextCursor;
+      } while (after && list.length < shown);
+      setReplies((r) => ({ ...r, [postId]: { list, nextCursor: after } }));
     } catch { /* the next open tries again */ }
   }, [mapPosts]);
+
+  const moreReplies = useCallback(async (postId: string) => {
+    const cur = repliesRef.current[postId];
+    if (!cur?.nextCursor) return;
+    try {
+      const res = await fetch(`/api/community/posts/${encodeURIComponent(postId)}/replies?after=${encodeURIComponent(cur.nextCursor)}`, { cache: 'no-store' });
+      if (!res.ok) return;
+      const j = (await res.json()) as { replies: ReplyView[]; nextCursor: string | null };
+      setReplies((r) => {
+        const had = r[postId]?.list ?? [];
+        return { ...r, [postId]: { list: [...had, ...j.replies.filter((x) => !had.some((h) => h.id === x.id))], nextCursor: j.nextCursor } };
+      });
+    } catch { /* the button stays; try again */ }
+  }, []);
 
   const post = useCallback(async (input: { body: string; topic: Topic; scoreId?: string }): Promise<ActionResult> => {
     const r = await send('POST', '/api/community/posts', input);
@@ -176,7 +205,10 @@ export function useCommunity(opts: { topic: Topic | 'all'; sort: Sort; enabled: 
       await refreshFirst(false);
       if ('replyId' in target) await loadReplies(target.postId);
     } else if ('replyId' in target) {
-      setReplies((all) => ({ ...all, [target.postId]: (all[target.postId] ?? []).map((x) => (x.id === target.replyId ? { ...x, iReported: true } : x)) }));
+      setReplies((all) => {
+        const cur = all[target.postId];
+        return cur ? { ...all, [target.postId]: { ...cur, list: cur.list.map((x) => (x.id === target.replyId ? { ...x, iReported: true } : x)) } } : all;
+      });
     } else {
       mapPosts((cur) => cur.map((p) => (p.id === target.postId ? { ...p, iReported: true } : p)));
     }
@@ -215,6 +247,8 @@ export function useCommunity(opts: { topic: Topic | 'all'; sort: Sort; enabled: 
     paused,
     setPaused,
     lastRun: loggedIn ? lastRunState : null,
+    username: loggedIn ? username : null,
+    counts,
     loggedIn,
     replies,
     showPending,
@@ -225,5 +259,6 @@ export function useCommunity(opts: { topic: Topic | 'all'; sort: Sort; enabled: 
     report,
     remove,
     loadReplies,
+    moreReplies,
   };
 }

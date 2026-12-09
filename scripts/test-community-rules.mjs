@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import {
   cleanBody, containsLink, linkAllowed, canReport, canPost, postingPausedUntil, levelFor, isTopic, isReason,
-  POST_MAX, REPLY_MAX, HIDE_THRESHOLD, PAGE_SIZE, TOPICS, REASONS,
+  POST_MAX, REPLY_MAX, HIDE_THRESHOLD, PAGE_SIZE, TOPICS, COMPOSER_TOPICS, REASONS,
 } from '../src/lib/community/rules.ts';
 
 let n = 0;
@@ -16,7 +16,9 @@ t('the fixed values match the design', () => {
   assert.equal(REPLY_MAX, 300);
   assert.equal(HIDE_THRESHOLD, 3);
   assert.equal(PAGE_SIZE, 20);
-  assert.deepEqual([...TOPICS], ['tips', 'runs', 'help', 'offtopic']);
+  assert.deepEqual([...TOPICS], ['tips', 'runs', 'help', 'offtopic', 'ideas', 'gear']);
+  assert.deepEqual([...COMPOSER_TOPICS], ['help', 'tips', 'ideas', 'gear', 'offtopic'], 'runs is no longer offered: My runs is a filter');
+  assert.equal(isTopic('ideas'), true);
   assert.deepEqual([...REASONS], ['Spam or links', 'Rude or abusive', 'Off-topic', 'Something else']);
   assert.equal(isTopic('tips'), true);
   assert.equal(isTopic('news'), false);

@@ -43,6 +43,25 @@ html[data-theme="paper"] {
   color-scheme: light;
 }
 
+/* Community topic dots (2026-12-09 redesign). Dark themes first; light themes get deeper tones for contrast. */
+:root {
+  --topic-help: #6aa6f0;
+  --topic-tips: #e9b23a;
+  --topic-runs: #6fcf97;
+  --topic-ideas: #b48cf0;
+  --topic-gear: #f08fb8;
+  --topic-offtopic: #9b9a93;
+}
+html[data-theme="light"],
+html[data-theme="paper"] {
+  --topic-help: #2f69b0;
+  --topic-tips: #96620c;
+  --topic-runs: #2a6e45;
+  --topic-ideas: #7449ad;
+  --topic-gear: #a83c6b;
+  --topic-offtopic: #625e52;
+}
+
 html[data-theme="light"] {
   /* Sage mist (2026-11-20, chosen by Ashiqur from three demos): a grey-green with little blue and about 20 % less brightness than the old linen, for eye comfort. Text, dim and pending text keep 4.8:1 or more on the page colour. */
   --color-surface: #d0d5cb;

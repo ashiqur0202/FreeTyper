@@ -499,4 +499,56 @@ await t('a cursor that looks like a date but is not one is ignored, never an err
   }
 });
 
+// ---------------------------------------------------------------- 2026-12-09 redesign: topics, My runs filter, counts, reply paging
+
+await t('the new topics ideas and gear are accepted; old runs is still accepted; an unknown one is not', async () => {
+  const m = await member('topics1');
+  assert.equal((await post(m, { topic: 'ideas', body: 'an idea for the site' }, at(20_000_000))).ok, true);
+  assert.equal((await post(m, { topic: 'gear', body: 'which keyboard do you use' }, at(20_061_000))).ok, true);
+  assert.equal((await post(m, { topic: 'runs', body: 'an old style runs post' }, at(20_122_000))).ok, true);
+  assert.equal((await post(m, { topic: 'questions', body: 'not a stored topic name' }, at(20_183_000))).reason, 'bad_topic');
+});
+await t('the My runs filter shows posts with a run attached and old runs posts, and nothing else', async () => {
+  const runner = await member('runsfilter', { scores: 1 });
+  const withRun = await post(runner, { topic: 'help', body: 'a question with my run attached', scoreId: 'sc-runsfilter-0' }, at(21_000_000));
+  const plain = await post(runner, { topic: 'help', body: 'a question without a run' }, at(21_061_000));
+  const ids = [];
+  let cursor;
+  do {
+    const page = await C.listPosts(db, null, { topic: 'runs', before: cursor }, NOW);
+    ids.push(...page.posts.map((p) => p.id));
+    for (const p of page.posts) assert.ok(p.run !== null || p.topic === 'runs', `post ${p.id} has a run or the runs topic`);
+    cursor = page.nextCursor;
+  } while (cursor);
+  assert.ok(ids.includes(withRun.id), 'the post with a run is listed');
+  assert.ok(!ids.includes(plain.id), 'the plain question is not');
+});
+await t('the first page carries visible-post counts per tab; a later page does not', async () => {
+  const first = await C.listPosts(db, null, {}, NOW);
+  const c = first.counts;
+  assert.ok(c, 'counts on the first page');
+  const [{ n: visible }] = (await client.query(`select count(*)::int n from community_post where status = 'visible'`)).rows;
+  assert.equal(c.all, visible);
+  assert.equal(c.help + c.tips + c.ideas + c.gear + c.offtopic + c.runsTopic, visible, 'the stored topics add up to all');
+  const [{ n: runs }] = (await client.query(`select count(*)::int n from community_post where status = 'visible' and (topic = 'runs' or score_id is not null)`)).rows;
+  assert.equal(c.runs, runs);
+  assert.equal(first.nextCursor ? (await C.listPosts(db, null, { before: first.nextCursor }, NOW)).counts : undefined, undefined);
+});
+await t('replies come in pages of 50, oldest first, with no overlap and no gap', async () => {
+  const author = await member('replypager');
+  const p = await post(author, { topic: 'help', body: 'a post with many replies' }, at(22_000_000));
+  const repliers = [];
+  for (let i = 0; i < 3; i++) repliers.push(await member('rpl' + i));
+  const made = [];
+  for (let i = 0; i < 60; i++) made.push((await C.createReply(db, repliers[i % 3].u, p.id, 'reply number ' + i, at(22_000_000 + 20_000 * (i + 1)))).id);
+  const page1 = await C.listRepliesPage(db, null, p.id);
+  assert.equal(page1.replies.length, 50);
+  assert.ok(page1.nextCursor);
+  const page2 = await C.listRepliesPage(db, null, p.id, page1.nextCursor);
+  assert.equal(page2.replies.length, 10);
+  assert.equal(page2.nextCursor, null);
+  assert.deepEqual([...page1.replies, ...page2.replies].map((r) => r.id), made);
+  assert.equal((await C.listRepliesPage(db, null, p.id, 'not a cursor')).replies.length, 50, 'a bad cursor is ignored');
+});
+
 console.log(`\n${n} passed`);

@@ -3,7 +3,7 @@ import { and, desc, eq, gte, inArray, isNotNull, max, sql } from 'drizzle-orm';
 import { communityLike, communityPost, communityReply, communityReport, score } from '@/lib/db/schema';
 import { ensureTypist, getTypist, type LbDb } from '@/lib/leaderboard/store';
 import {
-  canPost, canReport, cleanBody, containsLink, DUPLICATE_WINDOW_MS, HIDE_THRESHOLD, isReason, isTopic, levelFor, linkAllowed, PAGE_SIZE, POST_MAX, postingPausedUntil, REPLY_MAX, STRIKE_WINDOW_MS, type Topic,
+  canPost, canReport, cleanBody, containsLink, DUPLICATE_WINDOW_MS, HIDE_THRESHOLD, isReason, isTopic, levelFor, linkAllowed, PAGE_SIZE, POST_MAX, postingPausedUntil, REPLY_MAX, REPLY_PAGE_SIZE, STRIKE_WINDOW_MS, type Topic, type TopicCounts,
 } from './rules';
 
 /**
@@ -219,7 +219,7 @@ type FeedRow = AuthorRow & {
 
 export async function listPosts(
   db: LbDb, viewerUserId: string | null, q: { topic?: unknown; sort?: unknown; before?: unknown }, now = new Date(),
-): Promise<{ posts: PostView[]; nextCursor: string | null }> {
+): Promise<{ posts: PostView[]; nextCursor: string | null; counts?: TopicCounts }> {
   void now;
   const viewer = await viewerTypistId(db, viewerUserId);
   const topic = isTopic(q.topic) ? q.topic : null;
@@ -237,7 +237,7 @@ export async function listPosts(
     from community_post p
     join typist t on t.id = p.typist_id
     left join score sc on sc.id = p.score_id
-    where p.status in ('visible', 'hidden') ${topic ? sql`and p.topic = ${topic}::text` : sql``}`;
+    where p.status in ('visible', 'hidden') ${topic === 'runs' ? sql`and (p.topic = 'runs' or p.score_id is not null)` : topic ? sql`and p.topic = ${topic}::text` : sql``}`;
   const after = !cursor ? sql`` : sort === 'top'
     ? sql`where (helpful, created_at, id) < (${cursor.helpful}::int, ${cursor.at}::timestamptz, ${cursor.id}::text)`
     : sql`where (created_at, id) < (${cursor.at}::timestamptz, ${cursor.id}::text)`;
@@ -263,14 +263,40 @@ export async function listPosts(
   });
   const last = page[page.length - 1];
   const nextCursor = rows.length > PAGE_SIZE && last ? (sort === 'top' ? `${last.helpful}~${iso(last.created_at)}~${last.id}` : `${iso(last.created_at)}~${last.id}`) : null;
-  return { posts, nextCursor };
+  return cursor ? { posts, nextCursor } : { posts, nextCursor, counts: await topicCounts(db) };
+}
+
+/** Visible posts per tab (hidden and deleted posts are not counted). */
+export async function topicCounts(db: LbDb): Promise<TopicCounts> {
+  const [r] = rowsOf<Record<string, number>>(await db.execute(sql`
+    select count(*)::int as all,
+      count(*) filter (where topic = 'help')::int as help,
+      count(*) filter (where topic = 'tips')::int as tips,
+      count(*) filter (where topic = 'ideas')::int as ideas,
+      count(*) filter (where topic = 'gear')::int as gear,
+      count(*) filter (where topic = 'offtopic')::int as offtopic,
+      count(*) filter (where topic = 'runs' or score_id is not null)::int as runs,
+      count(*) filter (where topic = 'runs')::int as runs_topic
+    from community_post where status = 'visible'`));
+  return { all: r.all, help: r.help, tips: r.tips, ideas: r.ideas, gear: r.gear, offtopic: r.offtopic, runs: r.runs, runsTopic: r.runs_topic };
 }
 
 type ReplyRow = AuthorRow & { id: string; body: string; status: string; created_at: Date | string; i_reported: boolean };
 
-/** The replies of one visible post, oldest first (at most 200); null for an unknown, hidden or deleted post. */
+/** The first page of a visible post's replies, oldest first; null for an unknown, hidden or deleted post. */
 export async function listReplies(db: LbDb, viewerUserId: string | null, postId: unknown): Promise<ReplyView[] | null> {
+  return (await listRepliesPage(db, viewerUserId, postId))?.replies ?? null;
+}
+
+/**
+ * One page of a visible post's replies (REPLY_PAGE_SIZE, oldest first) and the cursor for the next page, or null for
+ * an unknown, hidden or deleted post. The cursor is "<created at>~<id>" of the last reply; a bad one is ignored.
+ */
+export async function listRepliesPage(
+  db: LbDb, viewerUserId: string | null, postId: unknown, after?: unknown,
+): Promise<{ replies: ReplyView[]; nextCursor: string | null } | null> {
   if (typeof postId !== 'string' || !ID_RE.test(postId)) return null;
+  const cursor = parseCursor(after, 'new');
   const [target] = await db.select({ status: communityPost.status }).from(communityPost).where(eq(communityPost.id, postId));
   if (!target || target.status !== 'visible') return null;
   const viewer = await viewerTypistId(db, viewerUserId);
@@ -281,9 +307,13 @@ export async function listReplies(db: LbDb, viewerUserId: string | null, postId:
     from community_reply r
     join typist t on t.id = r.typist_id
     where r.post_id = ${postId}::text and r.status in ('visible', 'hidden')
+      ${cursor ? sql`and (r.created_at, r.id) > (${cursor.at}::timestamptz, ${cursor.id}::text)` : sql``}
     order by r.created_at asc, r.id asc
-    limit 200`));
-  return rows.map((r): ReplyView => {
+    limit ${REPLY_PAGE_SIZE + 1}`));
+  const page = rows.slice(0, REPLY_PAGE_SIZE);
+  const last = page[page.length - 1];
+  const nextCursor = rows.length > REPLY_PAGE_SIZE && last ? `${iso(last.created_at)}~${last.id}` : null;
+  const replies = page.map((r): ReplyView => {
     const hidden = r.status === 'hidden';
     return {
       id: r.id,
@@ -294,6 +324,7 @@ export async function listReplies(db: LbDb, viewerUserId: string | null, postId:
       iReported: hidden ? false : r.i_reported,
     };
   });
+  return { replies, nextCursor };
 }
 
 /** The member's newest counted score: what "Attach my last run" attaches. The numbers come from the score, never from the browser. */
