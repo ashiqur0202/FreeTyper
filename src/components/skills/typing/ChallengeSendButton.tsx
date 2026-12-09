@@ -45,7 +45,7 @@ export default function ChallengeSendButton({
 
   const send = async () => {
     const url = buildUrl();
-    trackEvent('challenge_link_share', { has_target: hasTarget, source });
+    trackEvent('challenge_link_share', { has_target: hasTarget, placement: source });
     const coarse = typeof window.matchMedia === 'function' && window.matchMedia('(pointer: coarse)').matches;
     if (coarse && typeof navigator.share === 'function') {
       try {

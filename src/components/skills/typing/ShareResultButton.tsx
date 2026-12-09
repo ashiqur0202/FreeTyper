@@ -23,7 +23,7 @@ export default function ShareResultButton({ run }: { run: TypingSession }) {
   const onClick = async () => {
     if (state === 'busy') return;
     // Counted when the button is used, even if the browser blocks the clipboard.
-    trackEvent('share_result', { source: shareSourceOf(run.mode) });
+    trackEvent('share_result', { placement: shareSourceOf(run.mode) });
     setState('busy');
     const outcome = await shareResult(run);
     if (outcome === 'cancelled') {

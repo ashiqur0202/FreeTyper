@@ -226,7 +226,7 @@ function ShareTray({ run, rank, period, previousWpm, average }: { run: TypingSes
     setDone(key);
     setTimeout(() => setDone(''), 1500);
   };
-  const track = (kind: string) => trackEvent('share_result', { source: 'finished_box', kind });
+  const track = (kind: string) => trackEvent('share_result', { placement: 'finished_box', kind });
   const act = async (key: 'save' | 'copy' | 'native') => {
     track(`image_${key}`);
     const outcome = await shareResult(run, extra, key === 'native' ? 'auto' : key);

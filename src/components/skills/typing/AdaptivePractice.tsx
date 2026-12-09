@@ -210,14 +210,14 @@ export default function AdaptivePractice({
       addSession(withoutRun({ ...session, mode: 'practice' as const, modeDetail: label }));
       trackEvent('practice_complete', {
         category: 'adaptive',
-        source: sourceRef.current,
+        text_source: sourceRef.current,
         kind: kindRef.current,
         wpm: session.wpm,
         accuracy: session.accuracy,
         keys: end.state.unlocked,
         difficulty: end.state.difficulty,
       });
-      if (end.unlockedKey) trackEvent('smart_key_unlock', { keys: end.state.unlocked, source: 'practice' });
+      if (end.unlockedKey) trackEvent('smart_key_unlock', { keys: end.state.unlocked, placement: 'practice' });
       const tone: CoachTone = end.unlockedKey ? 'best' : session.accuracy >= 95 ? 'up' : session.accuracy < 88 ? 'warn' : 'steady';
       const entry: PracticeLogEntry = {
         ...session,
@@ -248,7 +248,7 @@ export default function AdaptivePractice({
   const { chars, currentIndex, wpm, accuracy, isRunning, isComplete, restart, handleInput, handleBackspace } = useTypingEngine({
     text,
     onStart: () => {
-      trackEvent('practice_start', { category: 'adaptive', source: sourceRef.current });
+      trackEvent('practice_start', { category: 'adaptive', text_source: sourceRef.current });
     },
     onComplete: handleComplete,
     onKeyStats: (key, correct, ctx) => {
