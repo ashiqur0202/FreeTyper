@@ -48,6 +48,7 @@ Daily dump on the server disk (Coolify, `freetyper-db`, Backups: list, Download)
 - **Database down:** the site stays up (checked: every page 200); accounts answer an error and clients retry after a minute; the log shows one `[db] migration check failed` line (30 second cooldown). Check `freetyper-db` in Coolify.
 - **`State not found` lines in the log:** a Google return trip arrived with a one-time code already used (a repeated callback); harmless unless login fails every time.
 - **Someone asks for deletion:** they can use Delete account on /account; otherwise delete their row in `user` (sessions, link and progress cascade).
+- **Server disk full (happened 2026-12-10):** the 38 GB disk hit 100% (`coolify`, `coolify-db` and one app went unhealthy). Cause: old app images (about 2 GB each, five apps) and build cache piling up between once-a-day cleanups; gointimacy built 5 times in 7 hours. Fix, run on the server: `docker image prune -a -f`, `docker builder prune -f`, `journalctl --vacuum-size=100M` (freed 15 GB; running containers and volumes are untouched). Prevention set the same day: Coolify, Servers, localhost, Docker Cleanup, frequency `0 * * * *` (hourly), Force on, threshold 80, Delete Unused Volumes OFF; each app, Rollback, Images to keep = 1 (running plus the newest other image). The kept image is the newest by date, not checked for success: a build that fails produces no image, but one that builds and then fails to start becomes the kept rollback. Set an app back to 2 if that happens often.
 
 ## 7. Decisions (keep)
 
