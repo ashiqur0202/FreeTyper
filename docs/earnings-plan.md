@@ -120,3 +120,11 @@ Lower in practice: few ads per page by our rules, India share, ad blockers, inva
 - Raptive eligibility: https://help.raptive.com/hc/en-us/articles/360032840891-How-do-I-apply-to-Raptive · SEJ on the 25K change: https://www.searchenginejournal.com/raptive-drops-traffic-requirement-by-75-to-25000-views/558780/
 - Ezoic: https://support.ezoic.com/kb/article/getting-started-ezoics-requirements · NitroPay: https://nitropay.com/docs · Monumetric: https://www.monumetric.com/propel-payment/
 - Playwire: https://www.playwire.com/qualification-criteria · Freestar: https://freestar.com/publisher-quality-requirements/ · Publift: https://www.publift.com/publift-requirements · Snigel: https://snigel.com/faq
+
+## UPDATE 2026-12-17: NitroPay official pages read (fetch agent; nitropay.com, /docs, /faq, /publishers, /terms, /privacy, special-ad-formats, ad-layout-best-practices, ads.txt, creating-an-ad-placement, us-privacy-law)
+- **Eligibility:** no published minimum; manual review of "traffic amount (sessions and pageviews), traffic location... and the content"; form buckets start at "Below 50K"; Bangladesh is in the country list; GA4 access "can assist" approval; approval takes about 5 to 7 business days to go live; asks for a Google Ad Manager network code (Google MCM) at onboarding.
+- **Not published:** revenue share, RPM, and the Advertising Representative Agreement (the real contract). Read it before signing.
+- **Terms:** 12-month initial term, auto-renews yearly, exit with 90 days' written notice; exclusive (any ads.txt line or script that interacts with theirs breaches it; direct-sold ads and referral links are allowed); 90-day test period recommended, first month spent optimising.
+- **Pay:** net-7; no minimum beyond covering the fee; Trolley ACH or SWIFT; SWIFT 10 USD, USD-to-USD SWIFT 25 USD; Bangladesh payout not stated.
+- **Layout:** self-serve placements, no minimum ad count found; anchor (sticky, blocks interaction in its own strip), article, rails; "stay away from elements that users interact with regularly" (recommendation); refresh "at a reasonable pace" (no interval given).
+- **Consent:** IAB TCF participant (CMP 242); publisher must obtain lawful basis for EU/UK; CCPA link tag needed; privacy policy must be updated.
