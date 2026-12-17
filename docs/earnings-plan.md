@@ -141,3 +141,9 @@ Lower in practice: few ads per page by our rules, India share, ad blockers, inva
 - **Watch:** Singapore and UAE traffic quality; layout rules near the typing area; Raptive and Journey are blocked for at least 90 days after notice (exclusive).
 - **How we will know about the decision:** email to `arshawon.me@gmail.com` (check spam and promotions); expected about 12-26 to 12-30; if nothing by about 12-31, email publisher-support@nitropay.com (24-hour response on business days). Rejection notification method is not published.
 - **AdSense code stays until approval and a signed contract** (it is the fallback).
+
+## NITROPAY REJECTED 2026-12-17 (same day as the application)
+- **Email** from `nitro@overwolf.com` to `arshawon.me@gmail.com`, subject "Nitro - Application Submission", 9:33 PM: "Thanks for submitting an application to Nitro. Unfortunately your site does not meet our requirements for onboarding at this time. Please let us know if you have any questions." **No reason, no number given.** The "IF NITROPAY APPROVES" plan above is void for now.
+- **What it tells us:** NitroPay publishes no minimum, but the form bucket "Below 50K" and about 19K views a month were not enough. Likely traffic volume (a guess; they gave no reason). Nothing was signed, so Raptive and Journey are not blocked. No ads changed; AdSense script and `ads.txt` stay as they were.
+- **Optional:** reply to Nitro and ask what the requirement is (free, may get a number). Do not reapply before traffic is clearly higher (suggestion: 50K monthly views or more).
+- **Plan again:** back to the 11-29 plan: grow to Raptive's 25K views (50 % tier 1) or Journey's 5,000 premium-country sessions, whichever bar comes first; read GA4 on the monthly 30-day window; one sourced post a week; keep the "regularly updated content" signal alive.
