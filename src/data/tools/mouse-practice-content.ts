@@ -10,7 +10,7 @@
  *
  * The FAQ list is the single source for the visible FAQ and the FAQPage JSON-LD.
  *
- * Last real edit: 2026-12-02 (SEO pass: new section and FAQs using the search phrases people type, shorter description, main keywords kept; earlier edit 2026-11-27) (optional account: wording about where progress is stored; earlier edit 2026-11-21) (new page)
+ * Last real edit: 2026-12-23 (title and description reworded to match the Bing queries "mouse practice" and "free mouse practice"; visible date bumped; earlier edit 2026-12-02) (SEO pass: new section and FAQs using the search phrases people type, shorter description, main keywords kept; earlier edit 2026-11-27) (optional account: wording about where progress is stored; earlier edit 2026-11-21) (new page)
  */
 
 export const faqs: { question: string; answer: string }[] = [
@@ -81,16 +81,16 @@ const faqHtml = faqs
   .join('\n');
 
 export const meta = {
-  title: 'Mouse Practice Trainer — Free Click, Scroll & Aim Drills',
+  title: 'Mouse Practice — Free Online Drills for Click, Drag & Scroll',
   description:
-    'Free mouse practice and trackpad drills: eight skills in non-stop 30-second rounds, ten levels and a map of where you miss. For beginners and adults, no signup.',
+    'Free mouse practice online: eight skills in 30-second rounds, ten levels and a map of where you miss. Good for beginners, no signup.',
 };
 
 export const previewHtml = `
 <h2>Mouse Practice Trainer: Non-Stop Drills</h2>
 <p class="article-byline">
   <span>By <a href="/about#author"><strong>Ashiqur Rahman</strong></a></span>
-  <span>Last updated <time datetime="2026-12-02">December 2, 2026</time></span>
+  <span>Last updated <time datetime="2026-12-23">December 23, 2026</time></span>
   <span>~4 min read</span>
 </p>
 <p>This page is for repeating mouse skills until your hand is fast and steady. Pick one of eight skills, such as clicking circles, double-clicking, scrolling a list to find an item, dragging, or following a moving dot, and press Start. Rounds last 30 seconds and keep coming until you stop. The levels run from 1 (easy) to 10 (hard) and open one at a time as you do well, and a map of nine squares shows where on the screen you miss or are slow. It is free, needs no signup, and your progress stays in your browser.</p>

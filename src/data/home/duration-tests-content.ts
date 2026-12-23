@@ -15,7 +15,7 @@
  * SD 20.2, 168,960 volunteers; top 10 % above about 78, bottom 10 % below
  * about 26), checked against the paper's results table on 2026-11-08.
  *
- * Last real edit: 2026-12-09 (15 and 30 second pages added with their own outlines: what one character is worth, why sprints read high, accuracy weight, short-run graph smoothing from runStats.ts, certificate from 30 s (certificateRules.ts), no leaderboard under 1 minute (leaderboard/client.ts); pages are now looked up by seconds) (2026-12-02: 2 and 10 minute pages added with their own outlines and diagrams, not the 5 minute template: worked score example, warm-up arithmetic and three graph shapes for 2 minutes; fade, plan, worked example and hands for 10 minutes; challenge links cover the 15 s to 5 min presets so 10 minutes has none; earlier edit 2026-11-27) (optional account: wording about where progress is stored; earlier edit 2026-11-21) (3 and 5 minute pages got their own sections: 30-second pacing blocks, text level and the challenge link for 3 minutes; minute checkpoints, three phases and comparable runs for 5 minutes; their visible dates are 2026-11-21 and the 1 minute page keeps 2026-11-20). Earlier: 2026-11-20 (text is generated; the FAQ on repeats) (study figures, limits and the Backspace rule are said once, on the 1 minute page and the home guide)
+ * Last real edit: 2026-12-23 (5 minute page: title and description reworded to match the Bing query "typing test 5 minutes"; visible date bumped) (2026-12-09: 15 and 30 second pages added with their own outlines: what one character is worth, why sprints read high, accuracy weight, short-run graph smoothing from runStats.ts, certificate from 30 s (certificateRules.ts), no leaderboard under 1 minute (leaderboard/client.ts); pages are now looked up by seconds) (2026-12-02: 2 and 10 minute pages added with their own outlines and diagrams, not the 5 minute template: worked score example, warm-up arithmetic and three graph shapes for 2 minutes; fade, plan, worked example and hands for 10 minutes; challenge links cover the 15 s to 5 min presets so 10 minutes has none; earlier edit 2026-11-27) (optional account: wording about where progress is stored; earlier edit 2026-11-21) (3 and 5 minute pages got their own sections: 30-second pacing blocks, text level and the challenge link for 3 minutes; minute checkpoints, three phases and comparable runs for 5 minutes; their visible dates are 2026-11-21 and the 1 minute page keeps 2026-11-20). Earlier: 2026-11-20 (text is generated; the FAQ on repeats) (study figures, limits and the Backspace rule are said once, on the 1 minute page and the home guide)
  */
 
 export type DurationPage = {
@@ -319,9 +319,9 @@ const fiveMinute: DurationPage = {
   slug: '5-minute-typing-test',
   seconds: 300,
   meta: {
-    title: '5 Minute Typing Test — Free Online Typing Test, 5 Minutes WPM',
+    title: 'Typing Test 5 Minutes — Free 5 Minute WPM Test With Graph',
     description:
-      'Free online typing test for 5 minutes: type for 300 seconds and see your WPM, accuracy and whether your speed holds. English text, speed graph, no signup.',
+      'Free typing test for 5 minutes: 300 seconds, your WPM and accuracy, and a graph that shows whether your speed holds. No signup.',
   },
   howToName: 'How to Take a 5 Minute Typing Test',
   faqs: [
@@ -375,7 +375,7 @@ const fiveMinute: DurationPage = {
     },
   ],
   previewHtml: `
-<h2>5 Minute Typing Test — Free Online Typing Test for 5 Minutes</h2>${byline('2026-12-02', 'December 2, 2026')}
+<h2>5 Minute Typing Test — Free Online Typing Test for 5 Minutes</h2>${byline('2026-12-23', 'December 23, 2026')}
 <p>Need a typing test for 5 minutes? This free online typing speed test, in English, times 300 seconds from your first key and gives you net WPM, accuracy, a speed graph and a consistency score. Five minutes is long enough to show whether your pace holds or slips.</p>
 <p>Below: how to read your run as five one-minute blocks, a checkpoint table, who uses a test this long, and how to share or rank a 5 minute result.</p>
 `,
